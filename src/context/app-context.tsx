@@ -1,7 +1,11 @@
 import * as React from "react";
+import { flushSync } from "react-dom";
+import { turnGlassTheme, type GlassTheme } from "@/lib/liquid-glass/theme-turn";
+import { useLanguageTransition } from "@/hooks/use-language-transition";
+import { SYNC_SCROLL_HEADER_EVENT } from "@/components/shell/scroll-hide-header";
 
 export type Locale = "zh" | "en";
-export type Theme = "light" | "dark";
+export type Theme = GlassTheme;
 
 interface AppContextValue {
   locale: Locale;
@@ -9,7 +13,7 @@ interface AppContextValue {
   toggleLocale: () => void;
   t: (zh: string, en: string) => string;
   theme: Theme;
-  toggleTheme: () => void;
+  toggleTheme: (source?: HTMLElement) => void;
   route: string;
   navigate: (to: string) => void;
   searchOpen: boolean;
@@ -35,14 +39,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   });
 
-  const [theme, setTheme] = React.useState<Theme>(() =>
+  const [theme, setThemeState] = React.useState<Theme>(() =>
     document.documentElement.classList.contains("dark") ? "dark" : "light",
   );
 
   const [route, setRoute] = React.useState<string>(() => readInitialRoute());
   const [searchOpen, setSearchOpen] = React.useState(false);
 
-  const setLocale = React.useCallback((next: Locale) => {
+  const commitLocale = React.useCallback((next: Locale) => {
     setLocaleState(next);
     document.documentElement.lang = next === "zh" ? "zh-CN" : "en";
     try {
@@ -52,22 +56,44 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const setLocale = useLanguageTransition(locale, route, commitLocale);
+
   const toggleLocale = React.useCallback(() => {
     setLocale(locale === "zh" ? "en" : "zh");
   }, [locale, setLocale]);
 
-  const toggleTheme = React.useCallback(() => {
-    setTheme((prev) => {
-      const next: Theme = prev === "dark" ? "light" : "dark";
+  const commitTheme = React.useCallback((next: Theme) => {
+    flushSync(() => {
+      setThemeState(next);
       document.documentElement.classList.toggle("dark", next === "dark");
-      try {
-        localStorage.setItem("cuekit-theme", next);
-      } catch {
-        // Ignore storage failures
-      }
-      return next;
     });
+    try {
+      localStorage.setItem("cuekit-theme", next);
+    } catch {
+      // Ignore storage failures
+    }
+    // Finish CSS color transitions before paint so the WebGL2 sweep captures clean colors.
+    const swap = new ResizeObserver(() => {
+      swap.disconnect();
+      for (const animation of document.getAnimations()) {
+        if (animation instanceof CSSTransition) animation.finish();
+      }
+    });
+    swap.observe(document.documentElement);
   }, []);
+
+  const toggleTheme = React.useCallback(
+    (source?: HTMLElement) => {
+      const next: Theme = document.documentElement.classList.contains("dark") ? "light" : "dark";
+      const control =
+        source ??
+        Array.from(document.querySelectorAll<HTMLElement>("[data-theme-toggle]")).find(
+          (element) => element.getClientRects().length > 0,
+        );
+      turnGlassTheme(next, control, () => commitTheme(next));
+    },
+    [commitTheme],
+  );
 
   const navigate = React.useCallback((to: string) => {
     const normalized = to.startsWith("/") ? to : `/${to}`;
@@ -76,6 +102,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
     setRoute(normalized);
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    window.dispatchEvent(new Event(SYNC_SCROLL_HEADER_EVENT));
   }, []);
 
   React.useEffect(() => {
@@ -84,7 +111,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
-  // Global keyboard shortcuts: D toggles theme (LeiBox convention), Cmd/Ctrl+K opens search
+  // Global keyboard shortcuts: D triggers Liquid Glass sweep theme toggle, Cmd/Ctrl+K opens search
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {

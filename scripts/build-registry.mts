@@ -2,7 +2,62 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
+import { codeToHtml, type ThemeRegistration } from "shiki";
 import type { ComponentMeta } from "../registry/schema.ts";
+
+function monochromeTheme(
+  name: string,
+  colors: { base: string; strong: string; muted: string; faint: string; bg: string },
+): ThemeRegistration {
+  const { base, strong, muted, faint, bg } = colors;
+  return {
+    name,
+    type: name.endsWith("dark") ? "dark" : "light",
+    colors: { "editor.background": bg, "editor.foreground": base },
+    settings: [
+      { settings: { foreground: base } },
+      { scope: ["comment", "punctuation.definition.comment"], settings: { foreground: faint } },
+      {
+        scope: ["string", "string.template", "punctuation.definition.string", "constant.numeric", "constant.language", "constant.character"],
+        settings: { foreground: muted },
+      },
+      {
+        scope: ["keyword", "storage.type", "storage.modifier", "keyword.control", "keyword.operator.new", "keyword.operator.expression"],
+        settings: { foreground: strong },
+      },
+      {
+        scope: ["entity.name.function", "entity.name.type", "entity.name.class", "entity.name.tag", "support.function", "support.class", "support.type"],
+        settings: { foreground: strong },
+      },
+      { scope: ["punctuation", "meta.brace", "keyword.operator", "punctuation.definition.tag"], settings: { foreground: muted } },
+      { scope: ["variable", "variable.parameter", "entity.other.attribute-name", "support.variable"], settings: { foreground: base } },
+    ],
+  };
+}
+
+const monoLight = monochromeTheme("cuekit-mono-light", {
+  base: "#404040",
+  strong: "#0a0a0a",
+  muted: "#737373",
+  faint: "#a3a3a3",
+  bg: "transparent",
+});
+
+const monoDark = monochromeTheme("cuekit-mono-dark", {
+  base: "#b3b3b3",
+  strong: "#fafafa",
+  muted: "#8a8a8a",
+  faint: "#595959",
+  bg: "transparent",
+});
+
+async function highlightTsx(source: string): Promise<string> {
+  return codeToHtml(source, {
+    lang: "tsx",
+    themes: { light: monoLight, dark: monoDark },
+    defaultColor: false,
+  });
+}
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const COMPONENTS_DIR = path.join(ROOT, "registry", "components");
@@ -53,7 +108,8 @@ async function main() {
 
   const registryItems: Array<{
     meta: ComponentMeta;
-    files: Array<{ fileName: string; content: string; sha256: string }>;
+    files: Array<{ fileName: string; content: string; sha256: string; highlightedHtml: string }>;
+    usageHighlightedHtml: string;
     demoSource: string;
   }> = [];
 
@@ -67,17 +123,19 @@ async function main() {
     }
 
     const fileNames = meta.files?.length ? meta.files : ["index.tsx"];
-    const files: Array<{ fileName: string; content: string; sha256: string }> = [];
+    const files: Array<{ fileName: string; content: string; sha256: string; highlightedHtml: string }> = [];
     for (const fileName of fileNames) {
       const content = await fs.readFile(path.join(dir, fileName), "utf8");
       files.push({
         fileName: fileName === "index.tsx" ? `${slug}.tsx` : fileName,
         content,
         sha256: sha256(content),
+        highlightedHtml: await highlightTsx(content),
       });
     }
+    const usageHighlightedHtml = await highlightTsx(meta.usage);
     const demoSource = await fs.readFile(path.join(dir, "demo.tsx"), "utf8");
-    registryItems.push({ meta, files, demoSource });
+    registryItems.push({ meta, files, usageHighlightedHtml, demoSource });
   }
 
   // 1. Build shadcn-compatible Registry (/public/r/registry.json & /public/r/<slug>.json)
@@ -364,7 +422,7 @@ async function main() {
   // 5. Generate typed app module src/generated/registry.ts
   const imports: string[] = [];
   const entries: string[] = [];
-  registryItems.forEach(({ meta, files, demoSource }, idx) => {
+  registryItems.forEach(({ meta, files, usageHighlightedHtml, demoSource }, idx) => {
     const id = `c${idx}`;
     imports.push(`import { meta as ${id}_meta } from "../../registry/components/${meta.slug}/meta";`);
     imports.push(`import ${id}_demo from "../../registry/components/${meta.slug}/demo";`);
@@ -372,6 +430,7 @@ async function main() {
     meta: ${id}_meta,
     Demo: ${id}_demo,
     files: ${JSON.stringify(files)},
+    usageHighlightedHtml: ${JSON.stringify(usageHighlightedHtml)},
     demoSource: ${JSON.stringify(demoSource)},
   }`);
   });
@@ -385,12 +444,14 @@ export interface RegisteredComponentFile {
   fileName: string;
   content: string;
   sha256: string;
+  highlightedHtml: string;
 }
 
 export interface RegisteredComponent {
   meta: ComponentMeta;
   Demo: ComponentType<{ compact?: boolean }>;
   files: RegisteredComponentFile[];
+  usageHighlightedHtml: string;
   demoSource: string;
 }
 

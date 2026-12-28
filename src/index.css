@@ -135,3 +135,20 @@
   background-image: radial-gradient(color-mix(in oklch, var(--foreground) 8%, transparent) 1px, transparent 1px);
   background-size: 16px 16px;
 }
+
+/* Monochrome Shiki syntax highlighting (4-step neutral scale, inspired by LeiBox) */
+.cuekit-shiki .shiki {
+  margin: 0;
+  background-color: transparent !important;
+  font-family: var(--font-site-mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.cuekit-shiki .shiki,
+.cuekit-shiki .shiki span {
+  color: var(--shiki-light);
+}
+.dark .cuekit-shiki .shiki,
+.dark .cuekit-shiki .shiki span {
+  color: var(--shiki-dark);
+}

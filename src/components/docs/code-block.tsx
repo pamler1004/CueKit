@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 
 interface CodeBlockProps {
   code: string;
+  highlightedHtml?: string;
   label?: string;
   className?: string;
   maxHeightClass?: string;
@@ -13,6 +14,7 @@ interface CodeBlockProps {
 
 export function CodeBlock({
   code,
+  highlightedHtml,
   label,
   className,
   maxHeightClass = "max-h-[460px]",
@@ -34,11 +36,11 @@ export function CodeBlock({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-xl border border-border/80 bg-muted/35",
+        "overflow-hidden rounded-xl border border-border/80 bg-card",
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-muted/40 px-3.5 py-2">
+      <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-muted/35 px-3.5 py-2">
         <span className="font-mono text-xs text-muted-foreground">{label ?? "tsx"}</span>
         <div className="flex items-center gap-1.5">
           {extraAction}
@@ -61,14 +63,22 @@ export function CodeBlock({
           </button>
         </div>
       </div>
-      <pre
-        className={cn(
-          "overflow-auto p-4 font-mono text-[12.5px] leading-6 text-foreground/90",
-          maxHeightClass,
-        )}
-      >
-        <code>{code}</code>
-      </pre>
+
+      {highlightedHtml ? (
+        <div
+          className={cn("cuekit-shiki overflow-auto p-4", maxHeightClass)}
+          dangerouslySetInnerHTML={{ __html: highlightedHtml }}
+        />
+      ) : (
+        <pre
+          className={cn(
+            "overflow-auto p-4 font-mono text-[12.5px] leading-6 text-foreground/85",
+            maxHeightClass,
+          )}
+        >
+          <code>{code}</code>
+        </pre>
+      )}
     </div>
   );
 }

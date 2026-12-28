@@ -4,6 +4,7 @@ import { BookOpen, ChevronRight, Download, LayoutGrid, Sparkles, X } from "lucid
 import { CUE_CATEGORIES, type CueCategoryId } from "@registry/schema";
 import { REGISTERED_COMPONENTS } from "@/generated/registry";
 import { useApp } from "@/context/app-context";
+import { DocsCategoryPanel } from "@/components/docs/docs-category-panel";
 import { cn } from "@/lib/utils";
 
 interface DocsSidebarProps {
@@ -21,6 +22,7 @@ export function DocsSidebar({
 }: DocsSidebarProps) {
   const { t, locale, route, navigate } = useApp();
   const reduced = Boolean(useReducedMotion());
+  const navId = React.useId();
 
   const activeSlug = route.startsWith("/components/") ? route.replace("/components/", "") : null;
   const activeComponentCategory = React.useMemo(() => {
@@ -127,76 +129,70 @@ export function DocsSidebar({
           {grouped.map((group) => {
             const isOpen = expanded.has(group.id);
             const isCatSelected = route === "/components" && activeCategory === group.id;
+            const panelId = `${navId}-cat-${group.id}`;
             return (
               <li key={group.id} className="pt-0.5">
-                <div className="flex items-center">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      toggleCategory(group.id);
-                      if (onSelectCategory) {
-                        onSelectCategory(group.id);
-                        if (route !== "/components") navigate("/components");
-                      }
-                    }}
-                    className={cn(
-                      "flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-[13.5px] transition-colors",
-                      isCatSelected
-                        ? "bg-muted font-medium text-foreground"
-                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-                    )}
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <ChevronRight
-                        className={cn(
-                          "size-3.5 transition-transform duration-200",
-                          isOpen && "rotate-90",
-                        )}
-                      />
-                      <span>{group.label[locale]}</span>
-                    </span>
-                    <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                      {group.items.length}
-                    </span>
-                  </button>
-                </div>
-
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.ul
-                      initial={reduced ? false : { height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={reduced ? undefined : { height: 0, opacity: 0 }}
-                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                      className="overflow-hidden pl-4"
-                    >
-                      <div className="space-y-0.5 border-l border-border/70 py-1 pl-2">
-                        {group.items.map(({ meta }) => {
-                          const current = activeSlug === meta.slug;
-                          return (
-                            <li key={meta.slug}>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  navigate(`/components/${meta.slug}`);
-                                  onCloseMobile?.();
-                                }}
-                                className={cn(
-                                  "block w-full cursor-pointer truncate rounded-lg px-2 py-1.5 text-left text-[13px] transition-colors",
-                                  current
-                                    ? "bg-muted font-medium text-foreground"
-                                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-                                )}
-                              >
-                                {meta.name[locale]}
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </div>
-                    </motion.ul>
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  onClick={() => {
+                    toggleCategory(group.id);
+                    if (onSelectCategory) {
+                      onSelectCategory(group.id);
+                      if (route !== "/components") navigate("/components");
+                    }
+                  }}
+                  className={cn(
+                    "flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-[13.5px] transition-colors",
+                    isCatSelected
+                      ? "bg-muted font-medium text-foreground"
+                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                   )}
-                </AnimatePresence>
+                >
+                  <span className="flex items-center gap-1.5">
+                    <ChevronRight
+                      className={cn(
+                        "size-3.5 transition-transform duration-200",
+                        isOpen && "rotate-90",
+                      )}
+                    />
+                    <span>{group.label[locale]}</span>
+                  </span>
+                  <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                    {group.items.length}
+                  </span>
+                </button>
+
+                <DocsCategoryPanel
+                  id={panelId}
+                  category={group.id}
+                  expanded={isOpen}
+                  reducedMotion={reduced}
+                >
+                  {group.items.map(({ meta }) => {
+                    const current = activeSlug === meta.slug;
+                    return (
+                      <li key={meta.slug}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigate(`/components/${meta.slug}`);
+                            onCloseMobile?.();
+                          }}
+                          className={cn(
+                            "block w-full cursor-pointer truncate rounded-lg px-2 py-1.5 text-left text-[13px] transition-colors",
+                            current
+                              ? "bg-muted font-medium text-foreground"
+                              : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                          )}
+                        >
+                          {meta.name[locale]}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </DocsCategoryPanel>
               </li>
             );
           })}
@@ -207,12 +203,10 @@ export function DocsSidebar({
 
   return (
     <>
-      {/* Desktop floating rounded sidebar (240px, LeiBox DESIGN.md layout) */}
       <aside className="sticky top-[72px] hidden h-[calc(100vh-88px)] w-[240px] shrink-0 rounded-2xl border border-border/70 bg-background/85 backdrop-blur-md lg:block">
         {navContent}
       </aside>
 
-      {/* Mobile slide-over drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">

@@ -1,6 +1,8 @@
 import * as React from "react";
-import { Languages, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useApp } from "@/context/app-context";
+import { warmThemeSweep } from "@/lib/liquid-glass/theme-turn";
+import { ScrollHideHeader } from "@/components/shell/scroll-hide-header";
 import { cn } from "@/lib/utils";
 
 export function CueKitMark({ className = "size-6" }: { className?: string }) {
@@ -36,7 +38,10 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md">
+    <ScrollHideHeader
+      route={route}
+      className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md"
+    >
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-3">
           {onOpenMobileNav && (
@@ -57,7 +62,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
             <CueKitMark className="size-6" />
             <span>CueKit</span>
             <span className="hidden rounded-full border border-border px-1.5 py-0.5 font-mono text-[10px] font-normal text-muted-foreground sm:inline-block">
-              v0.1
+              v0.2
             </span>
           </button>
         </div>
@@ -95,26 +100,33 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
 
           <button
             type="button"
+            data-language-toggle
             onClick={toggleLocale}
-            title={t("切换中英文", "Switch language")}
-            className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border/70 px-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            lang={locale === "zh" ? "en" : "zh-CN"}
+            title={locale === "zh" ? "Switch to English" : "切换为中文"}
+            aria-label={locale === "zh" ? "Switch to English" : "切换为中文"}
+            className="inline-flex h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border/70 px-2.5 text-xs font-medium text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-95 motion-reduce:transition-none"
           >
-            <Languages className="size-3.5" />
-            <span>{locale === "zh" ? "EN" : "中"}</span>
+            {locale === "zh" ? "EN" : "中"}
           </button>
 
           <button
             type="button"
-            onClick={toggleTheme}
+            data-theme-toggle
+            aria-pressed={theme === "dark"}
+            onPointerEnter={warmThemeSweep}
+            onFocus={warmThemeSweep}
+            onClick={(event) => toggleTheme(event.currentTarget)}
             title={t("切换明暗主题 (快捷键 D)", "Toggle theme (press D)")}
             aria-label={t("切换明暗主题", "Toggle theme")}
-            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
+            className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border border-border/70 text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.96] motion-reduce:transition-none"
           >
-            {theme === "dark" ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
+            {theme === "dark" ? <Moon className="size-3.5" /> : <Sun className="size-3.5" />}
           </button>
 
           <button
             type="button"
+            aria-expanded={mobileMenu}
             onClick={() => setMobileMenu((prev) => !prev)}
             aria-label="Menu"
             className="inline-flex size-8 items-center justify-center rounded-full border border-border/70 text-muted-foreground md:hidden"
@@ -148,6 +160,6 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
           </div>
         </div>
       )}
-    </header>
+    </ScrollHideHeader>
   );
 }

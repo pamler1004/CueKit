@@ -244,6 +244,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
           </p>
           <CodeBlock
             code={activeFile.content}
+            highlightedHtml={activeFile.highlightedHtml}
             label={activeFile.fileName}
             className="mt-3"
           />
@@ -252,7 +253,12 @@ export function ComponentDetail({ slug }: { slug: string }) {
         {/* Usage Section */}
         <section id="usage" className="mt-10 scroll-mt-24">
           <h2 className="text-lg font-semibold tracking-tight">{t("使用示例", "Usage")}</h2>
-          <CodeBlock code={meta.usage} label="example.tsx" className="mt-3" />
+          <CodeBlock
+            code={meta.usage}
+            highlightedHtml={entry.usageHighlightedHtml}
+            label="example.tsx"
+            className="mt-3"
+          />
         </section>
 
         {/* AI Recreation Prompt */}
