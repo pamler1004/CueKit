@@ -1,0 +1,7 @@
+interface:
+  display_name: "CueKit"
+  short_description: "按用途检索并拉取 CueKit 的 AI 应用与微交互 React 组件源码。"
+  default_prompt: "使用 CueKit 按当前界面需求推荐并接入合适的 AI 微交互组件。"
+
+policy:
+  allow_implicit_invocation: true

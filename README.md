@@ -1,0 +1,55 @@
+# CueKit
+
+**为你的 AI 应用，挑一箱顺手的微交互。**
+
+CueKit 是基于 **React 19 + TypeScript + Tailwind CSS v4 + Motion** 构建的个人开源组件库，吸收了 LeiBox 的「纯中性美术馆画廊 + 零后端 AI Skill 分发」设计精髓，同时以「一组件一目录」的极简架构彻底消除脚本膨胀与仓库臃肿。
+
+## 核心特点
+
+- **纯中性画廊美学（亮/暗双主题）**：OKLCH 无色偏灰阶令牌，按 `D` 键秒切明暗主题，按 `⌘K` 全局检索，原生无缝融入任意项目。
+- **优先 AI 应用专属微交互**：首批内置 5 个高质感独立组件（全部支持 `prefers-reduced-motion` 与干净卸载）：
+  1. `thinking-pill` — AI 思考状态胶囊（状态形变、呼吸点、扫光与计时）
+  2. `reasoning-trace` — 推理轨迹折叠卡（弹簧展开、步骤时间轴、耗时统计）
+  3. `prompt-composer` — 智能 Prompt 输入框（弹簧模式切换、附件胶囊、发送/停止形变）
+  4. `tool-call-card` — 工具调用追踪卡（运行扫光、延迟标签、入参/输出 JSON 检查器）
+  5. `streaming-actions` — 流式输出操作栏（输出中停止胶囊 → 复制/重试/赞踩工具栏）
+- **一套源码，三路分发**：
+  1. **在线试玩展示站**：交互演示、复制源码、下载 ZIP、一键「复制给 AI」
+  2. **shadcn Registry 兼容**：自动生成 `/r/registry.json` 与 `/r/<slug>.json`
+  3. **零后端 AI Skill**：自动生成 `/ai/search-index.json`、`/ai/packages/<slug>/react.json`、`/.well-known/skills/index.json` 与 `/llms.txt`，配合零依赖 CLI `cuekit.mjs` 实现 `recommend / search / show / pull`（SHA-256 校验 + 冲突保护）
+
+## 本地运行
+
+需要 Node.js 22+：
+
+```sh
+npm install
+npm run dev
+```
+
+打开 [http://127.0.0.1:5178](http://127.0.0.1:5178) 即可浏览并实时试玩所有组件。
+
+## 常用命令
+
+```sh
+npm run registry:build   # 扫描 registry/components/ 并重建所有索引、Registry 与 AI Skill 静态目录
+npm run build            # 重建 Registry + TypeScript 校验 + Vite 生产静态打包（输出至 dist/）
+npm run test:ai          # 运行 AI Skill CLI 自动化测试（recommend / exclude-tag / pull 校验与冲突保护）
+```
+
+## 新增组件（零中心配置）
+
+只需新建一个目录：
+
+```text
+registry/components/<your-slug>/
+├── meta.ts      # 名称、分类、Props、AI 检索词与注意事项
+├── index.tsx    # 独立 React 组件本体（零站点耦合）
+└── demo.tsx     # 展示站交互试玩用例
+```
+
+运行 `npm run registry:build` 后，展示站、shadcn Registry 与 AI Skill 静态目录将全部自动更新。
+
+## 开源协议
+
+[MIT](./LICENSE)

@@ -1,0 +1,167 @@
+import * as React from "react";
+import { ArrowRight, Check, Copy, Sparkles, Terminal } from "lucide-react";
+import { REGISTERED_COMPONENTS } from "@/generated/registry";
+import { useApp } from "@/context/app-context";
+import { CueKitMark } from "@/components/shell/site-header";
+import { ThinkingPill } from "@registry/components/thinking-pill";
+import { StreamingActions } from "@registry/components/streaming-actions";
+
+export function HomePage() {
+  const { t, locale, navigate } = useApp();
+  const [copiedCmd, setCopiedCmd] = React.useState(false);
+  const [pillState, setPillState] = React.useState<"thinking" | "searching" | "tool" | "done">("thinking");
+
+  const skillCmd = "npx skills add https://cuekit.dev --skill cuekit";
+
+  React.useEffect(() => {
+    const seq: Array<"thinking" | "searching" | "tool" | "done"> = [
+      "thinking",
+      "searching",
+      "tool",
+      "done",
+    ];
+    let idx = 0;
+    const timer = window.setInterval(() => {
+      idx = (idx + 1) % seq.length;
+      setPillState(seq[idx]);
+    }, 2200);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const copySkill = async () => {
+    try {
+      await navigator.clipboard.writeText(skillCmd);
+      setCopiedCmd(true);
+      window.setTimeout(() => setCopiedCmd(false), 1500);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
+
+  return (
+    <main className="mx-auto max-w-5xl px-4 pb-24 pt-16 sm:px-6 sm:pt-24">
+      {/* Centered minimalist gallery hero (LeiBox aesthetic) */}
+      <section className="flex flex-col items-center text-center">
+        <CueKitMark className="size-11 shadow-sm" />
+
+        <h1 className="mt-7 max-w-2xl whitespace-pre-line text-4xl font-semibold tracking-[-0.035em] text-foreground sm:text-6xl sm:leading-[1.12]">
+          {t("为你的 AI 应用，\n挑一箱顺手的微交互", "Tactile micro-interactions\nfor AI apps.")}
+        </h1>
+
+        <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-[17px]">
+          {t(
+            "开源的 React + Tailwind v4 组件画廊。在线试玩、按需复制源码、兼容 shadcn CLI，也支持装上 Skill 让 AI 自动搜组件接入项目。",
+            "Open-source React + Tailwind v4 micro-interaction gallery. Play live, copy clean code, install via shadcn CLI, or let your coding agent pull components automatically.",
+          )}
+        </p>
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate("/components")}
+            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-all hover:opacity-90 active:scale-[0.97]"
+          >
+            <span>{t("浏览组件", "Browse Components")}</span>
+            <ArrowRight className="size-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate("/docs/ai")}
+            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-medium text-foreground transition-colors hover:bg-muted active:scale-[0.97]"
+          >
+            <Sparkles className="size-4" />
+            <span>{t("AI Skill 接入", "AI Skill Setup")}</span>
+          </button>
+        </div>
+
+        {/* One-line AI Skill install command bar */}
+        <button
+          type="button"
+          onClick={copySkill}
+          className="mt-5 inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-border/80 bg-muted/40 px-4 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <Terminal className="size-3.5" />
+          <span>{skillCmd}</span>
+          {copiedCmd ? (
+            <Check className="size-3.5 text-emerald-500" />
+          ) : (
+            <Copy className="size-3.5 opacity-70" />
+          )}
+        </button>
+      </section>
+
+      {/* Gallery Showcase Preview Frame */}
+      <section className="mt-16 overflow-hidden rounded-3xl border border-border/80 bg-card shadow-[0_12px_48px_rgba(0,0,0,0.05)] dark:shadow-[0_12px_48px_rgba(0,0,0,0.4)]">
+        <div className="flex items-center justify-between border-b border-border/70 px-5 py-3">
+          <div className="flex items-center gap-2">
+            <span className="size-2.5 rounded-full bg-border" />
+            <span className="size-2.5 rounded-full bg-border" />
+            <span className="size-2.5 rounded-full bg-border" />
+            <span className="ml-2 font-mono text-xs text-muted-foreground">
+              cuekit · {REGISTERED_COMPONENTS.length} components · MIT
+            </span>
+          </div>
+          <div className="hidden items-center gap-2 sm:flex">
+            <ThinkingPill state={pillState} elapsedSeconds={1.2} />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 p-5 sm:grid-cols-2 lg:grid-cols-3">
+          {REGISTERED_COMPONENTS.map(({ meta, Demo }) => (
+            <div
+              key={meta.slug}
+              className="group flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-background transition-colors hover:border-foreground/25"
+            >
+              <div className="cuekit-stage-grid relative flex h-56 items-center justify-center overflow-hidden bg-stage p-3">
+                <div className="flex w-[420px] shrink-0 origin-center scale-[0.74] items-center justify-center">
+                  <Demo />
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate(`/components/${meta.slug}`)}
+                className="flex flex-1 cursor-pointer flex-col items-start justify-between p-4 text-left"
+              >
+                <div>
+                  <h2 className="text-[15px] font-medium tracking-tight text-foreground">
+                    {meta.name[locale]}
+                  </h2>
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                    {meta.description[locale]}
+                  </p>
+                </div>
+                <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
+                  {t("试玩并查看源码", "Inspect & Copy")}
+                  <ArrowRight className="size-3" />
+                </span>
+              </button>
+            </div>
+          ))}
+
+          {/* Live micro-bar preview tile */}
+          <div className="flex flex-col justify-between rounded-2xl border border-dashed border-border bg-muted/25 p-5">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                <Sparkles className="size-3" />
+                AI-Native Registry
+              </span>
+              <h3 className="mt-3 text-[15px] font-medium text-foreground">
+                {t("一套源码，三路分发", "One Folder, Three Channels")}
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                {t(
+                  "每个组件独立一个目录，构建时自动产出展示站、shadcn Registry 与零后端 AI Skill 静态目录。",
+                  "Each component lives in one self-contained folder that compiles automatically into the gallery, shadcn registry, and static AI Skill index.",
+                )}
+              </p>
+            </div>
+            <div className="mt-5 flex justify-center">
+              <StreamingActions streaming={false} content="CueKit AI-Native Registry" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

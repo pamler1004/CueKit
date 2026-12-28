@@ -1,0 +1,88 @@
+import { REGISTRY_REVISION, REGISTERED_COMPONENTS, SITE_ORIGIN } from "@/generated/registry";
+import { useApp } from "@/context/app-context";
+import { CodeBlock } from "@/components/docs/code-block";
+
+export function AiDocsPage() {
+  const { t } = useApp();
+
+  const endpoints = [
+    { path: "/ai/search-index.json", desc: t("轻量任务索引（不含源码，按用途词快速推荐 1–3 个候选）", "Compact task index (no source code, fast intent matching)") },
+    { path: "/ai/catalog.json", desc: t("完整组件目录与元信息", "Full component catalog metadata") },
+    { path: "/ai/components/{slug}.json", desc: t("单组件详情、Props、注意事项与源码包地址", "Per-component details, props, caveat, and package ref") },
+    { path: "/ai/packages/{slug}/react.json", desc: t("单组件完整 React 源码 + SHA-256 校验值", "Complete React source bundle with SHA-256 checksums") },
+    { path: "/.well-known/skills/index.json", desc: t("AI 编程工具 Skill 自动发现入口", "Standard Agent Skill discovery endpoint") },
+    { path: "/llms.txt", desc: t("面向大模型的纯文本站内索引", "Plain-text index for LLM crawlers and agents") },
+  ];
+
+  return (
+    <article className="mx-auto max-w-3xl pb-24">
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+        {t("AI Skill 与静态检索接入", "AI Skill & Static Discovery")}
+      </h1>
+      <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+        {t(
+          "借鉴 LeiBox 的零后端静态目录设计：不需要部署数据库、不需要 MCP Server、不需要 API Key。部署静态站后，所有安装了 CueKit Skill 的 AI 编程工具都会实时读取最新组件目录。",
+          "Zero-backend static discovery: no database, no MCP server, no API keys. Any agent with the CueKit Skill reads the live static index and pulls verified source files directly into your project.",
+        )}
+      </p>
+
+      <section className="mt-8">
+        <h2 className="text-lg font-semibold tracking-tight">{t("1. 安装 Skill", "1. Install Skill")}</h2>
+        <CodeBlock
+          className="mt-3"
+          label="sh"
+          code={`npx skills add ${SITE_ORIGIN} --skill cuekit`}
+        />
+      </section>
+
+      <section className="mt-8">
+        <h2 className="text-lg font-semibold tracking-tight">{t("2. CLI 检索与安全拉取", "2. CLI Commands")}</h2>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          {t(
+            "Skill 自带零依赖 Node 18+ 脚本 cuekit.mjs：查询全只读，pull 严格核对 SHA-256 且绝不覆盖内容不同的本地文件。",
+            "Zero-dependency Node 18+ script cuekit.mjs: read-only search/recommend; pull verifies SHA-256 and never overwrites modified local files.",
+          )}
+        </p>
+        <CodeBlock
+          className="mt-3"
+          label="sh"
+          code={`# 按用途推荐 1–3 个候选
+node integrations/skills/cuekit/scripts/cuekit.mjs recommend "AI 思考状态反馈" --limit 3
+
+# 查看依赖与接入注意事项
+node integrations/skills/cuekit/scripts/cuekit.mjs show thinking-pill
+
+# 校验 SHA-256 并写入目标项目
+node integrations/skills/cuekit/scripts/cuekit.mjs pull thinking-pill --out src/components/cuekit`}
+        />
+      </section>
+
+      <section className="mt-8">
+        <h2 className="text-lg font-semibold tracking-tight">
+          {t("3. 实时静态端点", "3. Static Endpoints")}
+        </h2>
+        <p className="mt-1.5 text-xs font-mono text-muted-foreground">
+          Total: {REGISTERED_COMPONENTS.length} · Revision: {REGISTRY_REVISION.slice(0, 16)}
+        </p>
+        <div className="mt-3 overflow-hidden rounded-xl border border-border/80">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-border/80 bg-muted/40 text-muted-foreground">
+              <tr>
+                <th className="px-4 py-2.5 font-medium">Endpoint</th>
+                <th className="px-4 py-2.5 font-medium">{t("用途", "Purpose")}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/60">
+              {endpoints.map((ep) => (
+                <tr key={ep.path}>
+                  <td className="px-4 py-3 font-mono text-foreground">{ep.path}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{ep.desc}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </article>
+  );
+}
