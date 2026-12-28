@@ -27,6 +27,12 @@
 - 修复首页/组件列表 3 列窄卡 + `scale-[0.74]` 导致的字号与按钮失真问题。
 - 将 `demo.tsx` 拆分为 `compact` 纯净卡片预览与详情页完整试玩；画廊改为 2 列满宽 1:1 像素渲染。
 
+### 2026-12-28 · Sprint 1.5（去雷同 · 4 套 CueKit 签名动效对比实验页）
+- [x] 与 Codex 协同新增 `src/lib/motion/theme-transitions.ts`：实现 **1A 光圈脉冲（Cue Iris，520ms View Transitions 圆形光圈 + 极细单色光环）** 与 **1B 中心单色折射波（Center Ripple，220+1100ms 冰银色中心波纹）**，彻底区别于 LeiBox 的 2.7s 顶到底彩虹带。
+- [x] 升级 `src/hooks/use-language-transition.ts`：实现 **2A 机械微距纵滑（Vertical Slot，8px 无模糊 220/300ms）** 与 **2B 流式水平扫换（Stream Wipe，300/360ms AI 流式展开）**，告别原站原地模糊淡化。
+- [x] 新增实时对比页 `/#/lab`（`src/pages/lab-page.tsx`），选择任意方案即时全站生效并写入 `localStorage` 持久化，待 Leon 实测拍板后收敛为唯一正式默认引擎。
+- [x] 验收：`npm run build` 零错误、`npm run test:ai` 3/3 通过、Chrome 实测 4 种切换 + 宽窄屏 + 减动效 + 清理全通过。
+
 ### 2026-12-28 · Sprint 1（本次完成）
 - [x] 建立完整活文档体系：`AGENTS.md`、`DESIGN.md`、`docs/PROGRESS.md`、`docs/ARCHITECTURE.md`、`docs/COMPONENTS-ROADMAP.md`。
 - [x] 移植原版 MIT Liquid Glass 昼夜彩色光带扫屏切换引擎至 `src/lib/liquid-glass/`（保留原作者 `LICENSE`），懒加载独立分包（gzip 59.8 KB），支持点击主题按钮与 `D` 快捷键，悬停预热，减动效/不支持环境自动降级。

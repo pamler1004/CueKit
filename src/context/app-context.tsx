@@ -1,7 +1,8 @@
 import * as React from "react";
 import { flushSync } from "react-dom";
-import { turnGlassTheme, type GlassTheme } from "@/lib/liquid-glass/theme-turn";
-import { useLanguageTransition } from "@/hooks/use-language-transition";
+import { runThemeTransition, type ThemeMotionMode } from "@/lib/motion/theme-transitions";
+import type { GlassTheme } from "@/lib/liquid-glass/theme-turn";
+import { useLanguageTransition, type LangMotionMode } from "@/hooks/use-language-transition";
 import { SYNC_SCROLL_HEADER_EVENT } from "@/components/shell/scroll-hide-header";
 
 export type Locale = "zh" | "en";
@@ -9,11 +10,15 @@ export type Theme = GlassTheme;
 
 interface AppContextValue {
   locale: Locale;
-  setLocale: (locale: Locale) => void;
-  toggleLocale: () => void;
+  langMotion: LangMotionMode;
+  setLangMotion: (mode: LangMotionMode) => void;
+  setLocale: (locale: Locale, overrideMode?: LangMotionMode) => void;
+  toggleLocale: (overrideMode?: LangMotionMode) => void;
   t: (zh: string, en: string) => string;
   theme: Theme;
-  toggleTheme: (source?: HTMLElement) => void;
+  themeMotion: ThemeMotionMode;
+  setThemeMotion: (mode: ThemeMotionMode) => void;
+  toggleTheme: (source?: HTMLElement, overrideMode?: ThemeMotionMode) => void;
   route: string;
   navigate: (to: string) => void;
   searchOpen: boolean;
@@ -27,6 +32,25 @@ function readInitialRoute(): string {
   if (hash.startsWith("/")) return hash;
   const pathname = window.location.pathname;
   return pathname && pathname !== "/" ? pathname : "/";
+}
+
+function useMotionPreference<T extends string>(key: string, initial: T, alternate: T) {
+  const [value, setValue] = React.useState<T>(() => {
+    try {
+      return localStorage.getItem(key) === alternate ? alternate : initial;
+    } catch {
+      return initial;
+    }
+  });
+  const save = React.useCallback((mode: T) => {
+    setValue(mode);
+    try {
+      localStorage.setItem(key, mode);
+    } catch {
+      // The selection still applies for this session.
+    }
+  }, [key]);
+  return [value, save] as const;
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
@@ -43,6 +67,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.classList.contains("dark") ? "dark" : "light",
   );
 
+  const [themeMotion, setThemeMotion] = useMotionPreference("cuekit-theme-motion", "iris", "ripple");
+  const [langMotion, setLangMotion] = useMotionPreference("cuekit-lang-motion", "slot", "wipe");
   const [route, setRoute] = React.useState<string>(() => readInitialRoute());
   const [searchOpen, setSearchOpen] = React.useState(false);
 
@@ -56,10 +82,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const setLocale = useLanguageTransition(locale, route, commitLocale);
+  const setLocale = useLanguageTransition(locale, route, commitLocale, langMotion);
 
-  const toggleLocale = React.useCallback(() => {
-    setLocale(locale === "zh" ? "en" : "zh");
+  const toggleLocale = React.useCallback((overrideMode?: LangMotionMode) => {
+    setLocale(locale === "zh" ? "en" : "zh", overrideMode);
   }, [locale, setLocale]);
 
   const commitTheme = React.useCallback((next: Theme) => {
@@ -83,16 +109,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleTheme = React.useCallback(
-    (source?: HTMLElement) => {
+    (source?: HTMLElement, overrideMode?: ThemeMotionMode) => {
       const next: Theme = document.documentElement.classList.contains("dark") ? "light" : "dark";
       const control =
         source ??
         Array.from(document.querySelectorAll<HTMLElement>("[data-theme-toggle]")).find(
           (element) => element.getClientRects().length > 0,
         );
-      turnGlassTheme(next, control, () => commitTheme(next));
+      runThemeTransition(overrideMode ?? themeMotion, next, control, () => commitTheme(next));
     },
-    [commitTheme],
+    [commitTheme, themeMotion],
   );
 
   const navigate = React.useCallback((to: string) => {
@@ -111,7 +137,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
-  // Global keyboard shortcuts: D triggers Liquid Glass sweep theme toggle, Cmd/Ctrl+K opens search
+  // Global keyboard shortcuts: D toggles the theme, Cmd/Ctrl+K opens search
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -148,6 +174,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         locale,
         setLocale,
         toggleLocale,
+        langMotion,
+        setLangMotion,
+        themeMotion,
+        setThemeMotion,
         t,
         theme,
         toggleTheme,

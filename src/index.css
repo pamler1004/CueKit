@@ -152,3 +152,19 @@
 .dark .cuekit-shiki .shiki span {
   color: var(--shiki-dark);
 }
+
+html[data-cuekit-theme-iris="active"]::view-transition-group(*),
+html[data-cuekit-theme-iris="active"]::view-transition-old(root),
+html[data-cuekit-theme-iris="active"]::view-transition-new(root),
+html[data-cuekit-theme-iris="active"]::view-transition-new(cue-iris-ring) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-cuekit-theme-iris="active"]::view-transition-group(cue-iris-ring) {
+  z-index: 1;
+}
+html[data-cuekit-theme-iris="active"]::view-transition-new(cue-iris-ring) {
+  border-radius: 50%;
+  outline: 1.5px solid var(--foreground);
+  outline-offset: -7px;
+}
