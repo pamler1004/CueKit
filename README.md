@@ -7,10 +7,11 @@ CueKit 是基于 **React 19 + TypeScript + Tailwind CSS v4 + Motion** 构建的�
 ## 核心特点
 
 - **纯中性画廊美学（亮/暗双主题）**：OKLCH 无色偏灰阶令牌；按 `D` 键触发原创 **Cue Iris 光圈脉冲**切换明暗主题；点 `EN / 中` 触发 **Vertical Slot 机械微距纵滑**切换中英文；按 `⌘K` 全局检索。
-- **优先 AI 应用专属微交互**：已内置 **10 个**高质感独立组件（全部支持 `prefers-reduced-motion` 与干净卸载）：
-  - **AI 思考与反馈**：`thinking-pill`、`reasoning-trace`、`thinking-orb`（180 粒子物理球）、`ai-image-reveal`（生图扩散渐显卡）
-  - **AI 输入与操作**：`prompt-composer`、`streaming-actions`、`attachment-dissolve`（附件粒子聚散托盘）
-  - **AI 工具与交互表面**：`tool-call-card`、`magnetic-command-dock`（磁性快捷指令坞）、`spotlight-feature-card`（指针聚光功能卡）
+- **AI 专属 + 日常高质感双轨组件**：已严格按 [DESIGN.md](./DESIGN.md) 六大设计宪法内置 **15 个**独立组件（全部支持亮/暗双主题、`prefers-reduced-motion` 与干净卸载）：
+  - **AI 思考与反馈**：`thinking-pill`、`reasoning-trace`、`thinking-orb`、`ai-image-reveal`
+  - **AI 输入与操作**：`prompt-composer`、`streaming-actions`、`attachment-dissolve`
+  - **AI 工具与轨迹**：`tool-call-card`、`diff-viewer-card`
+  - **通用交互控件与表面**：`tactile-switch`、`spring-segmented`、`magnetic-command-dock`、`command-palette`、`spotlight-feature-card`、`glass-toast`
 - **一套源码，三路分发**：
   1. **在线试玩展示站**：1:1 真实尺寸预览、构建期 Shiki 四阶单色高亮、下载 ZIP、一键「复制给 AI」
   2. **shadcn Registry 兼容**：自动生成 `/r/registry.json` 与 `/r/<slug>.json`

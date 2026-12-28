@@ -14,6 +14,8 @@
 
 ## 2. 新增一个组件的标准流程
 
+> **强制前置检查**：动工前必须阅读 [DESIGN.md](DESIGN.md) 第一节《组件本体六大顶层设计宪法》，确保视觉克制、几何圆角/字阶、精密快阻尼手感、受控/非受控 API、无障碍与 `compact` 1:1 契约全部达标。
+
 1. 创建 `registry/components/<slug>/`：
    - `meta.ts`：符合 `registry/schema.ts`，写清中英文名、描述、Props、Usage、AI 复现 Prompt 以及诚实的 `discovery`（`useCases`、`searchTerms`、`visualTags`、`interactions`、`caveat`）。
    - `index.tsx`：100% 独立单文件组件（仅依赖 `react` / `motion/react` / `lucide-react` 等已声明依赖，禁止引用站点内部 `@/` 工具），必须尊重 `prefers-reduced-motion` 并清理所有定时器/监听。

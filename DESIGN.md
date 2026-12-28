@@ -1,34 +1,70 @@
-# CueKit 界面与动效设计规范
+# CueKit 界面与组件设计规范（Design Constitution）
 
-本规范是 CueKit 展示站（画廊外壳）与组件本体的视觉、令牌与动效真源。品牌主张：**「让每一次 AI 响应，都有恰到好处的反馈。」**（`Tactile cues for AI interfaces.`）
+本规范是 CueKit **全站外壳**与**所有组件本体**的最高设计真源。品牌主张：**「让每一次 AI 响应，都有恰到好处的反馈。」**（`Tactile cues for AI interfaces.`）
 
-## 1. 画廊中性色板（OKLCH 无色偏灰阶）
+后续新增任何组件（无论由主控 Agent 还是协作 Agent 编写），均须严格遵守以下顶层规则，严禁凭感觉自由发挥导致风格漂移。
 
+---
+
+## 一、组件本体六大顶层设计宪法（Component Constitution）
+
+### 1. 视觉克制原则（Neutral First · 零色偏优先）
+- **语义令牌优先**：所有组件必须使用 `bg-card`、`bg-background`、`bg-muted`、`border-border`、`text-foreground`、`text-muted-foreground`、`ring-ring` 等中性语义变量，**严禁硬编码 `#fff`/`#000`/`gray-xxx`**，确保亮/暗双主题天生一致。
+- **高对比黑白为主激活态**：选中、主按钮、激活开关默认使用 `bg-foreground text-background`；**彩色只用于表达真实语义状态**（成功 `emerald`、信息/检索 `sky`、警告/工具 `amber`、危险/删除 `rose`），禁止无意义彩虹渐变。
+- **克制层次**：依靠 `1px` 细描边（`border-border`）与极轻投影（常态 `shadow-[0_1px_2px_rgba(0,0,0,0.04)]`，浮层最大 `0_8px_30px`）建立层次，不做厚重阴影或过曝发光。
+
+### 2. 统一几何与字阶标尺（Unified Geometry Scale）
+- **圆角严格四档**：
+  - 键帽 / 微标：`rounded-md`（6px）
+  - 内嵌芯片 / 小标签 / 列表项：`rounded-lg`（8px）或 `rounded-xl`（12px）
+  - 独立卡片 / 面板容器：`rounded-2xl`（16px）
+  - 胶囊按钮 / 开关 / 状态指示：`rounded-full`
+- **交互热区底线**：
+  - 常规按钮 / 选项卡 / 详情调试控件：**不小于 `h-8 px-3.5 text-[13px]`**
+  - 图标按钮：`size-8`（32px）或紧凑栏内 `size-7`（28px）
+  - 所有数字、计时、百分比、延迟、行号必须加 `font-mono tabular-nums`，杜绝数字变化时横向抖动。
+
+### 3. 精密快阻尼手感（Tactile Precision · 绝不拖泥带水）
+- **CueKit 专属动效气质**：像精密相机拨盘与轻脆机械开关——**利落、跟手、几乎零多余回弹晃动**。
+- **统一动效参数基准**：
+  - 按压反馈：`active:scale-[0.96]`（`120–150ms`）
+  - 微状态切换 / 浮层展开：`200–300ms`，`ease: [0.22, 1, 0.36, 1]`；收起 `140–180ms`，`ease: [0.4, 0, 1, 1]`
+  - 共享滑块 / 布局形变弹簧：`stiffness: 420–460, damping: 32–34`
+  - 连续物理交互（指针倾斜/磁性/粒子）：3D 微倾斜上限 `≤ 3.5°`，离开后平稳复位，严禁让人眩晕。
+
+### 4. 可玩性与工程可用性双达标（Playable × Production-Ready）
+- **每个组件必须有 1 个清晰的招牌微交互记忆点**，但不能为了炫技牺牲真实业务接入能力。
+- **标准 React API 约定**：交互型通用控件必须同时支持**受控（`value` + `onValueChange` / `checked` + `onCheckedChange`）与非受控（`defaultValue` / `defaultChecked`）**，业务行为通过清晰回调暴露，组件本体内不得写死业务文案或假网络请求。
+
+### 5. 无障碍与性能铁律（A11y & Resource Hygiene）
+- 必须完整支持键盘导航（`Tab`、`Enter`、`Space`、方向键、`Escape`）、语义 ARIA 属性（`role`、`aria-checked`、`aria-selected`、`aria-expanded`、`aria-live`）与 `focus-visible:ring-2 focus-visible:ring-ring`。
+- 必须响应 `prefers-reduced-motion: reduce`（停用位移、循环粒子、脉冲与 3D 倾斜，保留清晰状态变化）。
+- Canvas / `requestAnimationFrame` / 定时器 / Observer 必须在组件卸载时 100% 清理，视口外自动休眠。
+
+### 6. 单目录自包含与 1:1 展示契约
+- `index.tsx` 必须是 100% 独立可复制文件，仅依赖 `react` / `motion/react` / `lucide-react` 等已声明外部包，**严禁引用站点内部 `@/` 工具**。
+- `demo.tsx` 必须支持 `{ compact?: boolean }`：`compact=true` 用于首页与列表 1:1 真实尺寸纯净展示（零调试按钮、严禁 CSS `scale()` 压小失真）；`compact=false` 提供详情页完整交互试玩。
+- `meta.ts` 必须提供丰富的中英文自然语言 `searchTerms` 与诚实的 `caveat` 限制说明。
+
+---
+
+## 二、展示站画廊外壳规范
+
+### 1. 画廊中性色板（OKLCH 无色偏灰阶）
 - **亮色模式**：纯白画布 `oklch(1 0 0)`，极浅灰演示台 `oklch(0.968 0 0)`，主文字 `oklch(0.145 0 0)`，次级文字 `oklch(0.52 0 0)`，极细描边 `oklch(0.915 0 0)`。
 - **暗色模式**：深炭画布 `oklch(0.145 0 0)`，抬升卡片 `oklch(0.185 0 0)`，主文字 `oklch(0.985 0 0)`，次级文字 `oklch(0.68 0 0)`，半透明描边 `oklch(1 0 0 / 10%)`。
 - **代码高亮四阶单色板（Shiki 构建期预渲染）**：
   - 亮色：`strong #0a0a0a` / `base #404040` / `muted #737373` / `faint #a3a3a3`
   - 暗色：`strong #fafafa` / `base #b3b3b3` / `muted #8a8a8a` / `faint #595959`
 
-## 2. 昼夜主题切换 — Cue Iris 光圈脉冲
+### 2. 昼夜切换 — Cue Iris 光圈脉冲
+实现位于 [theme-transitions.ts](src/lib/motion/theme-transitions.ts)：主题按钮与 `D` 快捷键通过原生 View Transitions API，以按钮中心为圆心在 `520ms cubic-bezier(0.22, 1, 0.36, 1)` 内扩开圆形光圈与单色细光环揭开新主题。
 
-实现位于 [theme-transitions.ts](src/lib/motion/theme-transitions.ts)（100% 原创，零 WebGL 依赖）：
-- 主题按钮与 `D` 快捷键触发原生 View Transitions API。
-- 以主题按钮中心为圆心，在 `520ms cubic-bezier(0.22, 1, 0.36, 1)` 内以圆形 `clip-path` 光圈平滑揭开新主题，并叠加一道极细单色脉冲光环（`cue-iris-ring`）。
-- 开启 `prefers-reduced-motion`、页面隐藏或浏览器不支持 `startViewTransition` 时自动降级为瞬时切换。
+### 3. 中英切换 — Vertical Slot 机械微距纵滑
+实现位于 [use-language-transition.ts](src/hooks/use-language-transition.ts)：无模糊，`8px` 微距上滑退场（`220ms power2.in`）+ 下方上浮入场（`300ms power3.out`），从上到下 `0..100ms` 错峰 + `420ms` FLIP 布局补位。
 
-## 3. 中英切换 — Vertical Slot 机械微距纵滑
-
-实现位于 [use-language-transition.ts](src/hooks/use-language-transition.ts)（GSAP + Web Animations API，无模糊）：
-- 切换前克隆视口内可见文本至固定幽灵层，`flushSync` 提交新语言后按从上到下 `0..100ms` 轻微错峰：
-  - 旧文本：向上微移 `-8px` 并 `220ms power2.in` 利落淡出。
-  - 新文本：延迟 `100ms`，从下方 `+8px` 以 `300ms power3.out` 清晰上浮到位。
-  - 受高度变化影响的板块：以 `420ms power3.inOut` 做 FLIP 平滑补位。
-- 任意滚动、点击、按键或窗口缩放立即安全收尾，绝不阻塞操作。
-
-## 4. 全站精密阻尼曲线（CueKit 原创节奏）
-
-- **侧栏分类折叠**（[docs-category-panel.tsx](src/components/docs/docs-category-panel.tsx)）：展开 `360ms power3.out`，收起 `260ms power2.inOut`，文字 `-6px -> 0`（`280ms`），快速连续点选无缝反向。
-- **顶栏滚动隐藏与滑回**（[scroll-hide-header.tsx](src/components/shell/scroll-hide-header.tsx)）：下滚 > 24px 隐藏让位，上滚 > 6px 以 `280ms power3.out` 干脆滑回，菜单展开或键盘聚焦时锁定显示。
-- **通用下拉浮层**（[motion-config.ts](src/lib/motion-config.ts)）：展开 `220ms cubic-bezier(0.22, 1, 0.36, 1)`，收起 `140ms cubic-bezier(0.4, 0, 1, 1)`。
-- **画廊卡片 1:1 原则**：首页与组件列表采用 2 列满宽网格，卡片内始终 1:1 原始像素渲染组件纯净预览（`compact`），严禁 `scale()` 压小失真，严禁将详情页调试按钮放入卡片。
+### 4. 侧栏、顶栏与画廊布局
+- **侧栏分类折叠**（[docs-category-panel.tsx](src/components/docs/docs-category-panel.tsx)）：展开 `360ms power3.out`，收起 `260ms power2.inOut`，快速连续点击无缝反向。
+- **顶栏滚动隐藏与滑回**（[scroll-hide-header.tsx](src/components/shell/scroll-hide-header.tsx)）：下滚 > 24px 隐藏，上滚 > 6px 以 `280ms power3.out` 滑回。
+- **通用下拉浮层**（[motion-config.ts](src/lib/motion-config.ts)）：展开 `220ms cubic-bezier(0.22, 1, 0.36, 1)`，收起 `140ms`。
+- **画廊网格**：首页精选 6 张 2×3 展品窗，组件列表采用 2 列满宽、统一固定高度 `h-[320px]` 的 1:1 纯净展示卡。
