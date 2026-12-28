@@ -43,11 +43,11 @@ export function ScrollHideHeader({
       if (instant || !show) {
         gsap.set(content, { y: 0 });
       } else {
-        if (offscreen) gsap.set(content, { y: -12 });
+        if (offscreen) gsap.set(content, { y: -8 });
         gsap.to(content, {
           y: 0,
-          duration: 0.45,
-          ease: "back.out(1.5)",
+          duration: 0.28,
+          ease: "power3.out",
           overwrite: true,
         });
       }

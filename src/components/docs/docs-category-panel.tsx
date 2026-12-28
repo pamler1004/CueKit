@@ -2,11 +2,11 @@ import { gsap } from "gsap";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 const CATEGORY_MOTION = {
-  openDuration: 0.62,
-  closeDuration: 0.484,
-  revealDuration: 0.43,
-  hideDuration: 0.22,
-  offset: -7,
+  openDuration: 0.36,
+  closeDuration: 0.26,
+  revealDuration: 0.28,
+  hideDuration: 0.16,
+  offset: -6,
 } as const;
 
 /**
@@ -58,7 +58,7 @@ export function DocsCategoryPanel({
         : expanded
           ? CATEGORY_MOTION.openDuration
           : CATEGORY_MOTION.closeDuration,
-      ease: expanded ? "back.out(1.2)" : "power2.inOut",
+      ease: expanded ? "power3.out" : "power2.inOut",
       overwrite: true,
       onComplete: finish,
     });

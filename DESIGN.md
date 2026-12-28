@@ -1,6 +1,6 @@
 # CueKit 界面与动效设计规范
 
-本规范是 CueKit 展示站（画廊外壳）与组件本体的视觉、令牌与动效真源。深度借鉴 LeiBox 的「纯中性美术馆白墙 + 顶级全站微交互引擎」设计哲学，并确保所有组件原生复用宿主的语义化 CSS 变量。
+本规范是 CueKit 展示站（画廊外壳）与组件本体的视觉、令牌与动效真源。品牌主张：**「让每一次 AI 响应，都有恰到好处的反馈。」**（`Tactile cues for AI interfaces.`）
 
 ## 1. 画廊中性色板（OKLCH 无色偏灰阶）
 
@@ -10,32 +10,25 @@
   - 亮色：`strong #0a0a0a` / `base #404040` / `muted #737373` / `faint #a3a3a3`
   - 暗色：`strong #fafafa` / `base #b3b3b3` / `muted #8a8a8a` / `faint #595959`
 
-## 2. 昼夜主题扫屏切换（MIT Liquid Glass 引擎）
+## 2. 昼夜主题切换 — Cue Iris 光圈脉冲
 
-主题按钮与 `D` 快捷键共用 Liquid Glass 原版扫屏引擎（`src/lib/liquid-glass/`，MIT License，保留原作者 Bilal Abdullah Gürşen 署名）：
-- 先朝按钮中心收拢蓄力 `620ms`，随后以 `440ms` 冲击、`220ms` 释放、`2700ms` 彩色余弦光带从顶部扫向底部揭开新主题。
-- 切深色为橙红紫靛余弦配色，切浅色为青蓝靛余弦配色。
-- 开启 `prefers-reduced-motion`、页面隐藏或浏览器缺少 WebGL2 / View Transitions API 时自动降级为立即切换。
+实现位于 [theme-transitions.ts](src/lib/motion/theme-transitions.ts)（100% 原创，零 WebGL 依赖）：
+- 主题按钮与 `D` 快捷键触发原生 View Transitions API。
+- 以主题按钮中心为圆心，在 `520ms cubic-bezier(0.22, 1, 0.36, 1)` 内以圆形 `clip-path` 光圈平滑揭开新主题，并叠加一道极细单色脉冲光环（`cue-iris-ring`）。
+- 开启 `prefers-reduced-motion`、页面隐藏或浏览器不支持 `startViewTransition` 时自动降级为瞬时切换。
 
-## 3. 中英切换「重力聚焦模糊转场」
+## 3. 中英切换 — Vertical Slot 机械微距纵滑
 
-实现位于 `src/hooks/use-language-transition.ts`（GSAP + Web Animations API）：
-- 切换前捕获视口内可见文本节点克隆为固定定位幽灵层；`flushSync` 提交新语言后：
-  - 旧文本：沿位移方向微移并 `0.35s power1.inOut` 模糊（`blur(1px)`）淡出。
-  - 新文本：延迟 `0.15s`，从反向微移 + `blur(1px)` 以 `0.5s power2.out` 聚焦显现。
-  - 受高度变化影响的下方板块：以 `550ms power3.inOut` 做 FLIP 平滑补位。
+实现位于 [use-language-transition.ts](src/hooks/use-language-transition.ts)（GSAP + Web Animations API，无模糊）：
+- 切换前克隆视口内可见文本至固定幽灵层，`flushSync` 提交新语言后按从上到下 `0..100ms` 轻微错峰：
+  - 旧文本：向上微移 `-8px` 并 `220ms power2.in` 利落淡出。
+  - 新文本：延迟 `100ms`，从下方 `+8px` 以 `300ms power3.out` 清晰上浮到位。
+  - 受高度变化影响的板块：以 `420ms power3.inOut` 做 FLIP 平滑补位。
 - 任意滚动、点击、按键或窗口缩放立即安全收尾，绝不阻塞操作。
 
-## 4. 左侧分类栏与顶栏动效
+## 4. 全站精密阻尼曲线（CueKit 原创节奏）
 
-- **桌面左侧悬浮栏**：宽 `240px`，`rounded-2xl`，细边框半透明背景。二级分类使用 `DocsCategoryPanel`（GSAP 实现）：
-  - 展开高度：`620ms`，`back.out(1.2)`（轻微 5.3% 弹性回弹后恢复 `height: auto`）
-  - 内容入场：`430ms`，`power3.out`，`y: -7px -> 0`，`opacity: 0 -> 1`
-  - 收起高度：`484ms`，`power2.inOut`；内容退场：`220ms`，`power3.out`
-  - 快速连续点击可从当前中断姿态无缝反向。
-- **顶栏滚动隐藏与回弹**：`ScrollHideHeader`（GSAP），向下滚动 > 24px 平滑隐藏，向上滚动 > 6px 滑回且内部控件带 `0.45s back.out(1.5)` 轻弹；菜单展开或键盘聚焦时锁定显示。
-
-## 5. 通用浮层与画廊卡片规则
-
-- **下拉浮层（「复制给 AI」等）**：展开 `280ms cubic-bezier(0.34, 1.56, 0.64, 1)`（从 `opacity: 0, y: -4px, scale: 0.96` 轻弹）；收起 `160ms cubic-bezier(0.4, 0, 1, 1)`。
+- **侧栏分类折叠**（[docs-category-panel.tsx](src/components/docs/docs-category-panel.tsx)）：展开 `360ms power3.out`，收起 `260ms power2.inOut`，文字 `-6px -> 0`（`280ms`），快速连续点选无缝反向。
+- **顶栏滚动隐藏与滑回**（[scroll-hide-header.tsx](src/components/shell/scroll-hide-header.tsx)）：下滚 > 24px 隐藏让位，上滚 > 6px 以 `280ms power3.out` 干脆滑回，菜单展开或键盘聚焦时锁定显示。
+- **通用下拉浮层**（[motion-config.ts](src/lib/motion-config.ts)）：展开 `220ms cubic-bezier(0.22, 1, 0.36, 1)`，收起 `140ms cubic-bezier(0.4, 0, 1, 1)`。
 - **画廊卡片 1:1 原则**：首页与组件列表采用 2 列满宽网格，卡片内始终 1:1 原始像素渲染组件纯净预览（`compact`），严禁 `scale()` 压小失真，严禁将详情页调试按钮放入卡片。

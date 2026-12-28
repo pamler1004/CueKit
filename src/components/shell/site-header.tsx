@@ -1,7 +1,6 @@
 import * as React from "react";
 import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useApp } from "@/context/app-context";
-import { warmThemeSweep } from "@/lib/motion/theme-transitions";
 import { ScrollHideHeader } from "@/components/shell/scroll-hide-header";
 import { cn } from "@/lib/utils";
 
@@ -21,13 +20,12 @@ export function CueKitMark({ className = "size-6" }: { className?: string }) {
 }
 
 export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }) {
-  const { t, locale, toggleLocale, theme, themeMotion, toggleTheme, route, navigate, setSearchOpen } = useApp();
+  const { t, locale, toggleLocale, theme, toggleTheme, route, navigate, setSearchOpen } = useApp();
   const [mobileMenu, setMobileMenu] = React.useState(false);
 
   const navItems = [
     { href: "/", label: t("首页", "Home") },
     { href: "/components", label: t("组件库", "Components") },
-    { href: "/lab", label: t("动效实验", "Lab") },
     { href: "/docs/ai", label: t("AI 接入", "AI Skill") },
     { href: "/docs/install", label: t("安装", "Install") },
   ];
@@ -68,7 +66,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
           </button>
         </div>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
           {navItems.map((item) => (
             <button
               key={item.href}
@@ -102,7 +100,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
           <button
             type="button"
             data-language-toggle
-            onClick={() => toggleLocale()}
+            onClick={toggleLocale}
             lang={locale === "zh" ? "en" : "zh-CN"}
             title={locale === "zh" ? "Switch to English" : "切换为中文"}
             aria-label={locale === "zh" ? "Switch to English" : "切换为中文"}
@@ -115,8 +113,6 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
             type="button"
             data-theme-toggle
             aria-pressed={theme === "dark"}
-            onPointerEnter={themeMotion === "ripple" ? warmThemeSweep : undefined}
-            onFocus={themeMotion === "ripple" ? warmThemeSweep : undefined}
             onClick={(event) => toggleTheme(event.currentTarget)}
             title={t("切换明暗主题 (快捷键 D)", "Toggle theme (press D)")}
             aria-label={t("切换明暗主题", "Toggle theme")}
@@ -130,7 +126,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
             aria-expanded={mobileMenu}
             onClick={() => setMobileMenu((prev) => !prev)}
             aria-label="Menu"
-            className="inline-flex size-8 items-center justify-center rounded-full border border-border/70 text-muted-foreground lg:hidden"
+            className="inline-flex size-8 items-center justify-center rounded-full border border-border/70 text-muted-foreground md:hidden"
           >
             {mobileMenu ? <X className="size-4" /> : <Menu className="size-4" />}
           </button>
@@ -138,7 +134,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
       </div>
 
       {mobileMenu && (
-        <div className="border-t border-border/60 bg-background px-4 py-2 lg:hidden">
+        <div className="border-t border-border/60 bg-background px-4 py-2 md:hidden">
           <div className="flex flex-wrap gap-1.5">
             {navItems.map((item) => (
               <button

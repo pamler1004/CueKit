@@ -23,8 +23,8 @@ CueKit/
 │   └── cuekit-skill.test.mjs   # Skill CLI 自动化测试
 └── src/
     ├── generated/registry.ts   # 自动生成（被 .gitignore 忽略）
-    ├── lib/liquid-glass/       # MIT 昼夜光带扫屏引擎（保留原作者 LICENSE）
-    ├── hooks/                  # 语言重力聚焦转场、主题扫屏切换 Hook
+    ├── lib/motion/             # CueKit 原创昼夜光圈引擎（theme-transitions.ts）
+    ├── hooks/                  # Vertical Slot 语言切换转场 Hook
     ├── components/             # 站壳（滚隐顶栏、GSAP 侧栏、复制给 AI、单色代码块）
     └── pages/                  # 首页、组件库、AI 接入文档、安装指南
 ```
@@ -37,8 +37,8 @@ CueKit/
 3. **shadcn Registry**：生成 `public/r/registry.json` 与 `public/r/<slug>.json`。
 4. **AI Skill 静态目录**：生成 `public/ai/search-index.json`（轻量无源码）、`catalog.json`、`components/<slug>.json|md`、`packages/<slug>/react.json`（含 SHA-256）、`/.well-known/skills/index.json`、`/.well-known/agent-skills/index.json` 与 `/llms.txt`。
 
-## 3. 全站交互引擎说明
+## 3. 全站原创交互引擎说明
 
-- **昼夜扫屏引擎（`src/lib/liquid-glass/`）**：源自 `bilalgursen/liquid-glass`（MIT 协议，保留 `LICENSE`）。通过 `turnGlassTheme()` 驱动页面向按钮收拢蓄力 620ms，随后由 WebGL2 + View Transitions API 扫过彩色余弦光带揭开新主题；在 `prefers-reduced-motion` 或不支持浏览器中自动降级为瞬时切换。
-- **语言切换转场（`src/hooks/use-language-transition.ts`）**：基于 GSAP + Web Animations API。切换前克隆视口内可见文本至幽灵层，`flushSync` 提交新语言后执行旧文模糊飘散、新文聚焦浮入与受影响区块的 FLIP 位置补间；任意点击/滚动/按键立即安全收尾，不阻塞用户操作。
-- **侧栏与顶栏动效**：侧栏使用 `DocsCategoryPanel`（GSAP `back.out(1.2)` 620ms 轻弹，支持中途无缝反向）；顶栏使用 `ScrollHideHeader`（下滚隐藏、上滚带内容 `back.out(1.5)` 回弹，菜单展开或键盘聚焦时自动锁定不隐藏）。
+- **昼夜切换（`src/lib/motion/theme-transitions.ts`）**：`Cue Iris` 原创光圈脉冲引擎，完全基于原生 View Transitions API，零 WebGL 包体负担，在不支持环境或减动效模式下自动瞬时切换。
+- **语言切换（`src/hooks/use-language-transition.ts`）**：`Vertical Slot` 机械微距纵滑转场（GSAP + Web Animations API），无模糊，支持 FLIP 平滑布局补位及任意交互即时安全收尾。
+- **侧栏与顶栏动效**：`DocsCategoryPanel`（GSAP `360ms power3.out` 展开 / `260ms power2.inOut` 收起）与 `ScrollHideHeader`（下滚隐藏、上滚 `280ms power3.out` 滑回）。

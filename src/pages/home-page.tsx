@@ -45,7 +45,7 @@ export function HomePage() {
         <CueKitMark className="size-11 shadow-sm" />
 
         <h1 className="mt-7 max-w-2xl whitespace-pre-line text-4xl font-semibold tracking-[-0.035em] text-foreground sm:text-6xl sm:leading-[1.12]">
-          {t("为你的 AI 应用，\n挑一箱顺手的微交互", "Tactile micro-interactions\nfor AI apps.")}
+          {t("让每一次 AI 响应，\n都有恰到好处的反馈", "Tactile cues\nfor AI interfaces.")}
         </h1>
 
         <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-[17px]">

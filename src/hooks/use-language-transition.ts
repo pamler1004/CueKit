@@ -4,8 +4,6 @@ import { flushSync } from "react-dom";
 
 export type TransitionLocale = "zh" | "en";
 
-export type LangMotionMode = "slot" | "wipe";
-
 type Rect = { x: number; y: number; width: number; height: number };
 type TextSnapshot = { node: HTMLElement; text: string; rect: Rect; copy: HTMLElement };
 
@@ -117,24 +115,28 @@ function captureText(): TextSnapshot[] {
     });
 }
 
+/**
+ * Vertical Slot — CueKit's signature language transition.
+ * Zero blur: old lines glide upward (-8px, 220ms) while translated lines rise
+ * cleanly into place (+8px -> 0, 300ms) in a top-to-bottom staggered wave with FLIP layout smoothing.
+ */
 export function useLanguageTransition(
   locale: TransitionLocale,
   route: string,
   commit: (next: TransitionLocale) => void,
-  defaultMode: LangMotionMode,
 ) {
   const activeCleanup = useRef<(() => void) | null>(null);
 
   useLayoutEffect(() => () => activeCleanup.current?.(), [route]);
 
   return useCallback(
-    (next: TransitionLocale, mode = defaultMode) => {
+    (next: TransitionLocale) => {
       activeCleanup.current?.();
       if (next === locale) return;
 
       const root = document.documentElement;
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-      if (reduced.matches || document.hidden || root.matches("[data-sweep], [data-cuekit-theme-iris]")) {
+      if (reduced.matches || document.hidden || root.hasAttribute("data-cuekit-theme-iris")) {
         commit(next);
         return;
       }
@@ -204,7 +206,7 @@ export function useLanguageTransition(
         (pair.node.closest("header") ? headerLayer : layer).append(pair.copy);
       }
       document.body.append(layer, headerLayer);
-      root.dataset.languageTransition = mode;
+      root.dataset.languageTransition = "slot";
 
       let context: gsap.Context | null = null;
       let startFrame = 0;
@@ -259,7 +261,7 @@ export function useLanguageTransition(
             offset: i / 32,
             ...frame(ease(i / 32)),
           }));
-          const animation = node.animate(keyframes, { duration: 550, fill: "both" });
+          const animation = node.animate(keyframes, { duration: 420, fill: "both" });
           animation.pause();
           animation.currentTime = 0;
           layoutAnimations.push(animation);
@@ -274,29 +276,28 @@ export function useLanguageTransition(
         }
 
         pairs.forEach((pair, index) => {
-          const delay = (index / Math.max(1, pairs.length - 1)) * (mode === "slot" ? 0.10 : 0.12);
+          const delay = (index / Math.max(1, pairs.length - 1)) * 0.1;
           if (layoutRoots.some((panel) => panel.node.contains(pair.node))) {
             const dx = pair.after.x - pair.rect.x;
             const dy = pair.after.y - pair.rect.y;
-            // Keep FLIP independent of the slot's own translateY transform.
             layoutMotion(pair.copy, (progress) => ({
               translate: `${dx * progress}px ${dy * progress}px`,
             }));
           }
 
-          if (mode === "slot") {
-            timeline.to(pair.copy, { y: -8, autoAlpha: 0, duration: 0.22, ease: "power2.in" }, delay);
-            timeline.fromTo(pair.node, { y: 8, autoAlpha: 0 },
-              { y: 0, autoAlpha: 1, duration: 0.30, ease: "power3.out" }, delay + 0.10);
-          } else {
-            const full = "inset(0 0% 0 0%)";
-            timeline.fromTo(pair.copy, { clipPath: full },
-              { clipPath: "inset(0 0% 0 100%)", duration: 0.30, ease: "power2.inOut" }, delay);
-            timeline.fromTo(pair.node, { clipPath: "inset(0 100% 0 0%)" },
-              { clipPath: full, duration: 0.36, ease: "power2.out" }, delay);
-          }
+          timeline.to(
+            pair.copy,
+            { y: -8, autoAlpha: 0, duration: 0.22, ease: "power2.in" },
+            delay,
+          );
+          timeline.fromTo(
+            pair.node,
+            { y: 8, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.3, ease: "power3.out" },
+            delay + 0.1,
+          );
         });
-        if (layoutRoots.length) timeline.to({}, { duration: 0.55 }, 0);
+        if (layoutRoots.length) timeline.to({}, { duration: 0.42 }, 0);
 
         startFrame = requestAnimationFrame(() => {
           layoutAnimations.forEach((anim) => anim.play());
@@ -304,6 +305,6 @@ export function useLanguageTransition(
         });
       }, document.body);
     },
-    [locale, commit, defaultMode],
+    [locale, commit],
   );
 }

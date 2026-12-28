@@ -1,24 +1,19 @@
 import * as React from "react";
 import { flushSync } from "react-dom";
-import { runThemeTransition, type ThemeMotionMode } from "@/lib/motion/theme-transitions";
-import type { GlassTheme } from "@/lib/liquid-glass/theme-turn";
-import { useLanguageTransition, type LangMotionMode } from "@/hooks/use-language-transition";
+import { runCueIrisThemeTransition, type CueTheme } from "@/lib/motion/theme-transitions";
+import { useLanguageTransition } from "@/hooks/use-language-transition";
 import { SYNC_SCROLL_HEADER_EVENT } from "@/components/shell/scroll-hide-header";
 
 export type Locale = "zh" | "en";
-export type Theme = GlassTheme;
+export type Theme = CueTheme;
 
 interface AppContextValue {
   locale: Locale;
-  langMotion: LangMotionMode;
-  setLangMotion: (mode: LangMotionMode) => void;
-  setLocale: (locale: Locale, overrideMode?: LangMotionMode) => void;
-  toggleLocale: (overrideMode?: LangMotionMode) => void;
+  setLocale: (locale: Locale) => void;
+  toggleLocale: () => void;
   t: (zh: string, en: string) => string;
   theme: Theme;
-  themeMotion: ThemeMotionMode;
-  setThemeMotion: (mode: ThemeMotionMode) => void;
-  toggleTheme: (source?: HTMLElement, overrideMode?: ThemeMotionMode) => void;
+  toggleTheme: (source?: HTMLElement) => void;
   route: string;
   navigate: (to: string) => void;
   searchOpen: boolean;
@@ -32,25 +27,6 @@ function readInitialRoute(): string {
   if (hash.startsWith("/")) return hash;
   const pathname = window.location.pathname;
   return pathname && pathname !== "/" ? pathname : "/";
-}
-
-function useMotionPreference<T extends string>(key: string, initial: T, alternate: T) {
-  const [value, setValue] = React.useState<T>(() => {
-    try {
-      return localStorage.getItem(key) === alternate ? alternate : initial;
-    } catch {
-      return initial;
-    }
-  });
-  const save = React.useCallback((mode: T) => {
-    setValue(mode);
-    try {
-      localStorage.setItem(key, mode);
-    } catch {
-      // The selection still applies for this session.
-    }
-  }, [key]);
-  return [value, save] as const;
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
@@ -67,8 +43,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.classList.contains("dark") ? "dark" : "light",
   );
 
-  const [themeMotion, setThemeMotion] = useMotionPreference("cuekit-theme-motion", "iris", "ripple");
-  const [langMotion, setLangMotion] = useMotionPreference("cuekit-lang-motion", "slot", "wipe");
   const [route, setRoute] = React.useState<string>(() => readInitialRoute());
   const [searchOpen, setSearchOpen] = React.useState(false);
 
@@ -82,10 +56,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const setLocale = useLanguageTransition(locale, route, commitLocale, langMotion);
+  const setLocale = useLanguageTransition(locale, route, commitLocale);
 
-  const toggleLocale = React.useCallback((overrideMode?: LangMotionMode) => {
-    setLocale(locale === "zh" ? "en" : "zh", overrideMode);
+  const toggleLocale = React.useCallback(() => {
+    setLocale(locale === "zh" ? "en" : "zh");
   }, [locale, setLocale]);
 
   const commitTheme = React.useCallback((next: Theme) => {
@@ -98,7 +72,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage failures
     }
-    // Finish CSS color transitions before paint so the WebGL2 sweep captures clean colors.
     const swap = new ResizeObserver(() => {
       swap.disconnect();
       for (const animation of document.getAnimations()) {
@@ -109,16 +82,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleTheme = React.useCallback(
-    (source?: HTMLElement, overrideMode?: ThemeMotionMode) => {
+    (source?: HTMLElement) => {
       const next: Theme = document.documentElement.classList.contains("dark") ? "light" : "dark";
       const control =
         source ??
         Array.from(document.querySelectorAll<HTMLElement>("[data-theme-toggle]")).find(
           (element) => element.getClientRects().length > 0,
         );
-      runThemeTransition(overrideMode ?? themeMotion, next, control, () => commitTheme(next));
+      runCueIrisThemeTransition(control, () => commitTheme(next));
     },
-    [commitTheme, themeMotion],
+    [commitTheme],
   );
 
   const navigate = React.useCallback((to: string) => {
@@ -137,7 +110,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
-  // Global keyboard shortcuts: D toggles the theme, Cmd/Ctrl+K opens search
+  // Global keyboard shortcuts: D triggers Cue Iris theme toggle, Cmd/Ctrl+K opens search
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -174,10 +147,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         locale,
         setLocale,
         toggleLocale,
-        langMotion,
-        setLangMotion,
-        themeMotion,
-        setThemeMotion,
         t,
         theme,
         toggleTheme,
