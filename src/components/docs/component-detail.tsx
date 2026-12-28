@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 type PackageManager = "shadcn" | "npm" | "pnpm" | "yarn" | "bun";
 
 export function ComponentDetail({ slug }: { slug: string }) {
-  const { t, locale, navigate } = useApp();
+  const { t, locale, theme, navigate } = useApp();
   const entry = COMPONENT_BY_SLUG.get(slug);
   const [demoSeed, setDemoSeed] = React.useState(0);
   const [stageInverted, setStageInverted] = React.useState(false);
@@ -141,7 +141,10 @@ export function ComponentDetail({ slug }: { slug: string }) {
           <div
             className={cn(
               "relative flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-stage",
-              stageInverted && "dark bg-neutral-950 text-neutral-50",
+              stageInverted &&
+                (theme === "dark"
+                  ? "bg-neutral-50 text-neutral-950 [--background:oklch(1_0_0)] [--foreground:oklch(0.145_0_0)] [--card:oklch(1_0_0)] [--card-foreground:oklch(0.145_0_0)] [--muted:oklch(0.962_0_0)] [--muted-foreground:oklch(0.52_0_0)] [--border:oklch(0.915_0_0)] [--stage:oklch(0.968_0_0)]"
+                  : "dark bg-neutral-950 text-neutral-50"),
             )}
           >
             <div
@@ -171,8 +174,20 @@ export function ComponentDetail({ slug }: { slug: string }) {
                   onClick={() => setStageInverted((v) => !v)}
                   className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
                 >
-                  {stageInverted ? <Sun className="size-3" /> : <Moon className="size-3" />}
-                  <span>{stageInverted ? t("恢复跟随", "Follow Theme") : t("深色舞台", "Dark Stage")}</span>
+                  {stageInverted ? (
+                    theme === "dark" ? <Moon className="size-3" /> : <Sun className="size-3" />
+                  ) : theme === "dark" ? (
+                    <Sun className="size-3" />
+                  ) : (
+                    <Moon className="size-3" />
+                  )}
+                  <span>
+                    {stageInverted
+                      ? t("恢复跟随", "Follow Theme")
+                      : theme === "dark"
+                        ? t("浅色舞台", "Light Stage")
+                        : t("深色舞台", "Dark Stage")}
+                  </span>
                 </button>
               </div>
             </div>

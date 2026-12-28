@@ -108,69 +108,77 @@ export function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 p-5 md:grid-cols-2">
-          {REGISTERED_COMPONENTS.map(({ meta, Demo }) => (
-            <div
-              key={meta.slug}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-background transition-colors hover:border-foreground/25"
-            >
+          {[
+            "thinking-orb",
+            "ai-image-reveal",
+            "magnetic-command-dock",
+            "attachment-dissolve",
+            "spotlight-feature-card",
+            "prompt-composer",
+          ]
+            .map((slug) => REGISTERED_COMPONENTS.find((c) => c.meta.slug === slug))
+            .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
+            .map(({ meta, Demo }) => (
               <div
-                onClick={() => navigate(`/components/${meta.slug}`)}
-                role="link"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    navigate(`/components/${meta.slug}`);
-                  }
-                }}
-                className="cuekit-stage-grid relative flex min-h-[260px] cursor-pointer items-center justify-center overflow-hidden bg-stage p-6"
+                key={meta.slug}
+                className="group flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-background transition-colors hover:border-foreground/25"
               >
-                <div className="pointer-events-none flex w-full items-center justify-center" aria-hidden="true">
-                  <Demo compact />
+                <div
+                  onClick={() => navigate(`/components/${meta.slug}`)}
+                  role="link"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      navigate(`/components/${meta.slug}`);
+                    }
+                  }}
+                  className="cuekit-stage-grid relative flex min-h-[280px] cursor-pointer items-center justify-center overflow-hidden bg-stage p-6"
+                >
+                  <div className="pointer-events-none flex w-full items-center justify-center" aria-hidden="true">
+                    <Demo compact />
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/components/${meta.slug}`)}
+                  className="flex flex-1 cursor-pointer flex-col items-start justify-between p-4 text-left"
+                >
+                  <div>
+                    <h2 className="text-[15.5px] font-medium tracking-tight text-foreground">
+                      {meta.name[locale]}
+                    </h2>
+                    <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
+                      {meta.description[locale]}
+                    </p>
+                  </div>
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
+                    {t("试玩并查看源码", "Inspect & Copy")}
+                    <ArrowRight className="size-3.5" />
+                  </span>
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => navigate(`/components/${meta.slug}`)}
-                className="flex flex-1 cursor-pointer flex-col items-start justify-between p-4 text-left"
-              >
-                <div>
-                  <h2 className="text-[15.5px] font-medium tracking-tight text-foreground">
-                    {meta.name[locale]}
-                  </h2>
-                  <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
-                    {meta.description[locale]}
-                  </p>
-                </div>
-                <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
-                  {t("试玩并查看源码", "Inspect & Copy")}
-                  <ArrowRight className="size-3.5" />
-                </span>
-              </button>
-            </div>
-          ))}
+            ))}
+        </div>
 
-          {/* Live AI-Native Registry summary card (balances 5+1 into clean 2x3 grid) */}
-          <div className="flex min-h-[260px] flex-col justify-between rounded-2xl border border-dashed border-border bg-muted/25 p-6">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 font-mono text-xs text-muted-foreground">
-                <Sparkles className="size-3.5" />
-                AI-Native Registry
-              </span>
-              <h3 className="mt-4 text-base font-medium text-foreground">
-                {t("一套源码，三路分发", "One Folder, Three Channels")}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {t(
-                  "每个组件独立一个目录，构建时自动产出展示站、shadcn Registry 与零后端 AI Skill 静态目录。",
-                  "Each component lives in one self-contained folder that compiles automatically into the gallery, shadcn registry, and static AI Skill index.",
-                )}
-              </p>
-            </div>
-            <div className="mt-6 flex justify-start">
-              <StreamingActions streaming={false} content="CueKit AI-Native Registry" />
-            </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border/70 bg-muted/25 px-6 py-4">
+          <div className="flex items-center gap-3">
+            <StreamingActions streaming={false} content="CueKit AI-Native Registry" />
+            <span className="hidden text-xs text-muted-foreground sm:inline">
+              {t(
+                `共收录 ${REGISTERED_COMPONENTS.length} 个组件 · 一套源码同步分发展示站 / shadcn / AI Skill`,
+                `${REGISTERED_COMPONENTS.length} components · One source for Gallery, shadcn CLI & AI Skill`,
+              )}
+            </span>
           </div>
+          <button
+            type="button"
+            onClick={() => navigate("/components")}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90 active:scale-95"
+          >
+            <span>{t(`浏览全部 ${REGISTERED_COMPONENTS.length} 个组件`, `View all ${REGISTERED_COMPONENTS.length} components`)}</span>
+            <ArrowRight className="size-3.5" />
+          </button>
         </div>
       </section>
     </main>

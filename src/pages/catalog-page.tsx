@@ -173,7 +173,7 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
                             navigate(`/components/${meta.slug}`);
                           }
                         }}
-                        className="cuekit-stage-grid relative flex min-h-[290px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-border/80 bg-stage p-6 transition-colors group-hover:border-foreground/25"
+                        className="cuekit-stage-grid relative flex h-[320px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-border/80 bg-stage p-6 transition-colors group-hover:border-foreground/25"
                       >
                         <div
                           className="pointer-events-none flex w-full items-center justify-center"
