@@ -11,11 +11,17 @@
 | Sprint 1 | 站点原创灵魂动效、Shiki 单色高亮、去雷同与活文档体系 | ✅ 已完成 | 正式定稿 `Cue Iris` + `Vertical Slot` + 原创品牌主张与快阻尼节奏 |
 | Sprint 2 | 5 个招牌创意 AI 微交互组件（把玩感 & 视觉惊艳度） | ✅ 已完成 | 累计 10 个组件，全部 100% 原创 MIT |
 | Sprint 3 | 制定《组件本体六大顶层设计宪法》+ 5 个日常通用高质感控件 | ✅ 已完成 | 顶层设计宪法写入 `DESIGN.md` & `AGENTS.md`；累计 **15 个**组件全部验收 |
-| Sprint 4 | 静态部署上线 + 接入 Leon 本机 Skill 真实自用验证 | ⏳ 下一步 | Cloudflare Pages / Vercel 部署、绑定域名、本机 Skill 接入 |
+| Sprint 4 | 静态部署上线（Cloudflare Pages）+ 本机 Skill 接入准备 | ✅ 线上已发布 | 已上线 [https://cuekit-ddi.pages.dev](https://cuekit-ddi.pages.dev)（81 静态文件 + `_headers` CORS），全部公开 AI / shadcn 端点实测 200 |
 
 ---
 
 ## 详细迭代日志
+
+### 2026-12-28 · Sprint 4（Cloudflare Pages 首次正式上线）
+- [x] 新增 `public/_headers`（`/assets/*` 1 年强缓存；`/ai/*`、`/r/*`、`/.well-known/*`、`/llms.txt` 开启全站 CORS `*` 与 5 分钟边缘缓存）。
+- [x] 升级 `scripts/build-registry.mts` 与 `src/pages/home-page.tsx`：全站 `npx skills add`、`shadcn` Registry 与 `cuekit.mjs` 的默认 `DEFAULT_ORIGIN` 全部跟随 `VITE_SITE_URL` 自动注入。
+- [x] 通过 `wrangler pages` 创建并部署 `cuekit` 项目至线上地址：`https://cuekit-ddi.pages.dev`（新增 `docs/DEPLOY-CF.md` 与 `npm run deploy:cf` 一键脚本）。
+- [x] 线上实测：首页、`/ai/search-index.json`、`/r/registry.json`、`/.well-known/skills/index.json`、`/llms.txt` 及远程 `cuekit.mjs recommend` 全部 200 通过。
 
 ### 2026-12-28 · Sprint 3（`v0.4` · 设计宪法定稿 + Phase 3 5 个通用高质感控件）
 - [x] 在 `DESIGN.md` 正式确立《组件本体六大顶层设计宪法》（视觉克制、统一几何与字阶标尺、精密快阻尼手感、可玩×可用双达标、无障碍与性能铁律、单目录自包含与 1:1 契约），并在 `AGENTS.md` 设为所有新增组件强制门禁。

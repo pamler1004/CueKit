@@ -336,16 +336,25 @@ async function main() {
     JSON.stringify({ schemaVersion: 1, revision, total: catalogItems.length, items: catalogItems }, null, 2),
   );
 
-  // 3. Copy AI Skill & publish .well-known discovery endpoints
+  // 3. Copy AI Skill & publish .well-known discovery endpoints (rewriting DEFAULT_ORIGIN to live SITE_URL)
   const skillFiles = ["SKILL.md", "scripts/cuekit.mjs", "agents/openai.yaml"];
+  const readSkillFile = async (rel: string) => {
+    const content = await fs.readFile(path.join(SKILL_SRC_DIR, rel), "utf8");
+    if (rel === "scripts/cuekit.mjs") {
+      return content.replace(
+        /const DEFAULT_ORIGIN = "[^"]+";/,
+        `const DEFAULT_ORIGIN = ${JSON.stringify(SITE_URL)};`,
+      );
+    }
+    return content;
+  };
   for (const rel of skillFiles) {
-    const src = path.join(SKILL_SRC_DIR, rel);
     const dst = path.join(PUBLIC_AI_DIR, rel);
     await fs.mkdir(path.dirname(dst), { recursive: true });
-    await fs.copyFile(src, dst);
+    await fs.writeFile(dst, await readSkillFile(rel), "utf8");
   }
 
-  const skillMarkdown = await fs.readFile(path.join(SKILL_SRC_DIR, "SKILL.md"), "utf8");
+  const skillMarkdown = await readSkillFile("SKILL.md");
   const descMatch = skillMarkdown.match(/^description:\s*(.+)$/m);
   const skillDescription = descMatch ? descMatch[1].trim() : "CueKit AI component library discovery and pull tool.";
 
@@ -355,7 +364,7 @@ async function main() {
     for (const rel of skillFiles) {
       const dst = path.join(base, "cuekit", rel);
       await fs.mkdir(path.dirname(dst), { recursive: true });
-      await fs.copyFile(path.join(SKILL_SRC_DIR, rel), dst);
+      await fs.writeFile(dst, await readSkillFile(rel), "utf8");
     }
     await fs.writeFile(
       path.join(base, "index.json"),

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { ArrowRight, Check, Copy, Sparkles, Terminal } from "lucide-react";
-import { REGISTERED_COMPONENTS } from "@/generated/registry";
+import { REGISTERED_COMPONENTS, SITE_ORIGIN } from "@/generated/registry";
 import { useApp } from "@/context/app-context";
 import { CueKitMark } from "@/components/shell/site-header";
 import { ThinkingPill } from "@registry/components/thinking-pill";
@@ -11,7 +11,7 @@ export function HomePage() {
   const [copiedCmd, setCopiedCmd] = React.useState(false);
   const [pillState, setPillState] = React.useState<"thinking" | "searching" | "tool" | "done">("thinking");
 
-  const skillCmd = "npx skills add https://cuekit.dev --skill cuekit";
+  const skillCmd = `npx skills add ${SITE_ORIGIN} --skill cuekit`;
 
   React.useEffect(() => {
     const seq: Array<"thinking" | "searching" | "tool" | "done"> = [

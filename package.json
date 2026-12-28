@@ -10,6 +10,7 @@
     "registry:build": "node --experimental-strip-types scripts/build-registry.mts",
     "build": "npm run registry:build && tsc -b && vite build",
     "preview": "vite preview",
+    "deploy:cf": "VITE_SITE_URL=${VITE_SITE_URL:-https://cuekit-ddi.pages.dev} npm run build && wrangler pages deploy dist --project-name cuekit --branch master",
     "typecheck": "tsc --noEmit",
     "test:ai": "node --test scripts/cuekit-skill.test.mjs"
   },

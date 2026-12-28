@@ -1,0 +1,21 @@
+# CueKit Cloudflare Pages Headers
+# Enable CORS and smart caching for AI Skill discovery, shadcn Registry, and static assets.
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/ai/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, stale-while-revalidate=600
+
+/r/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, stale-while-revalidate=600
+
+/.well-known/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, stale-while-revalidate=600
+
+/llms.txt
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, stale-while-revalidate=600
