@@ -77,7 +77,7 @@ export function TactileSwitch({
         isOn
           ? "border-foreground bg-foreground"
           : "border-border bg-muted",
-        disabled ? "cursor-not-allowed opacity-45" : "",
+        disabled ? "cursor-not-allowed opacity-55" : "",
       ].join(" ")}
     >
       <motion.span

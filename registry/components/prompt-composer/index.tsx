@@ -185,7 +185,7 @@ export function PromptComposer({
                           ? { duration: 0 }
                           : { type: "spring", stiffness: 460, damping: 34 }
                       }
-                      className="absolute inset-0 rounded-full bg-background shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                      className="absolute inset-0 rounded-full border border-border/80 bg-card shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
                     />
                   )}
                   <Icon className="relative z-10 size-3" />

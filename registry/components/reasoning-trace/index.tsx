@@ -77,9 +77,9 @@ export function ReasoningTrace({
           </span>
         </span>
 
-        <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+        <span className="flex shrink-0 items-center gap-2 text-xs leading-none text-muted-foreground">
           {typeof durationSeconds === "number" && (
-            <span className="font-mono text-[11px] tabular-nums">
+            <span className="font-mono text-[12px] leading-none tabular-nums">
               {durationSeconds.toFixed(1)}s
             </span>
           )}

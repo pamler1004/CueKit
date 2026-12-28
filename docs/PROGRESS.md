@@ -17,6 +17,13 @@
 
 ## 详细迭代日志
 
+### 2026-12-28 · Sprint 4.5（全库 15 组件深度质感自查与精修）
+- [x] `ai-image-reveal`：彻底移除 75ms `setInterval` 步进与逐帧 CSS `blur` 重绘，改为 60/120fps `requestAnimationFrame` + 双层预模糊 GPU `opacity`/`translate3d` 合成，重绘 3 套更精致 SVG 场景并统一状态胶囊与底栏 `leading-none` 光学基线对齐。
+- [x] `thinking-pill` & `streaming-actions`：彻底移除外层 `layout` 防止字体缩放变形，改用 `ResizeObserver` 实测真实像素 `width` 过渡；校准 `13px` 正文 + `h-3 w-px` 分隔线 + `12px tabular-nums` 计时器基线并提亮扫光光学字重。
+- [x] `command-palette`：修复暗色模式选中行刺眼纯白与 `layoutId` 悬停发飘问题，改为 Raycast/Linear 风格柔和中性底色（`bg-muted ring-border/70`）与零延迟跟手 hover。
+- [x] 同步巡检并修复 `glass-toast`（`LoaderCircle` 旋转加载态 + `cursor-pointer`）、`spotlight-feature-card`（微倾斜收束至 `2.8°` + `rounded-2xl` + Safari `-webkit-mask-composite`）、`attachment-dissolve`（`rose`/`emerald` 语义色 + Canvas 离屏停播）、`prompt-composer`、`diff-viewer-card`、`tool-call-card`、`reasoning-trace`、`tactile-switch`、`thinking-orb`。
+- [x] 将「60fps 零逐帧模糊重绘」「严禁 `layout` 拉伸文字」「列表克制高亮零飘移」反哺写入 `DESIGN.md` 顶层宪法。
+
 ### 2026-12-28 · Sprint 4（Cloudflare Pages 首次正式上线）
 - [x] 新增 `public/_headers`（`/assets/*` 1 年强缓存；`/ai/*`、`/r/*`、`/.well-known/*`、`/llms.txt` 开启全站 CORS `*` 与 5 分钟边缘缓存）。
 - [x] 升级 `scripts/build-registry.mts` 与 `src/pages/home-page.tsx`：全站 `npx skills add`、`shadcn` Registry 与 `cuekit.mjs` 的默认 `DEFAULT_ORIGIN` 全部跟随 `VITE_SITE_URL` 自动注入。

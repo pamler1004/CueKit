@@ -10,7 +10,7 @@
 
 ### 1. 视觉克制原则（Neutral First · 零色偏优先）
 - **语义令牌优先**：所有组件必须使用 `bg-card`、`bg-background`、`bg-muted`、`border-border`、`text-foreground`、`text-muted-foreground`、`ring-ring` 等中性语义变量，**严禁硬编码 `#fff`/`#000`/`gray-xxx`**，确保亮/暗双主题天生一致。
-- **高对比黑白为主激活态**：选中、主按钮、激活开关默认使用 `bg-foreground text-background`；**彩色只用于表达真实语义状态**（成功 `emerald`、信息/检索 `sky`、警告/工具 `amber`、危险/删除 `rose`），禁止无意义彩虹渐变。
+- **高对比黑白为主激活态，列表选中行必须克制**：主按钮、激活开关使用 `bg-foreground text-background`；**但列表项/命令面板的 hover 与选中行必须使用柔和中性底色（`bg-muted text-foreground ring-1 ring-inset ring-border/70`）**，严禁在暗色模式下出现整条刺眼纯白高亮块；**彩色只用于表达真实语义状态**（成功 `emerald`、信息/检索 `sky`、警告/工具 `amber`、危险/删除 `rose`），禁止无意义彩虹渐变。
 - **克制层次**：依靠 `1px` 细描边（`border-border`）与极轻投影（常态 `shadow-[0_1px_2px_rgba(0,0,0,0.04)]`，浮层最大 `0_8px_30px`）建立层次，不做厚重阴影或过曝发光。
 
 ### 2. 统一几何与字阶标尺（Unified Geometry Scale）
@@ -31,6 +31,8 @@
   - 微状态切换 / 浮层展开：`200–300ms`，`ease: [0.22, 1, 0.36, 1]`；收起 `140–180ms`，`ease: [0.4, 0, 1, 1]`
   - 共享滑块 / 布局形变弹簧：`stiffness: 420–460, damping: 32–34`
   - 连续物理交互（指针倾斜/磁性/粒子）：3D 微倾斜上限 `≤ 3.5°`，离开后平稳复位，严禁让人眩晕。
+  - **丝滑 60/120fps 硬红线**：严禁用 `setInterval` 步进驱动连续动画，严禁每帧重算 CSS `filter: blur()` 或 `backdrop-filter`；连续动画必须走 `requestAnimationFrame` + GPU 合成属性（`transform` / `opacity`）。
+  - **文字绝不拉伸变形**：带文字的胶囊（如 `ThinkingPill`、`StreamingActions`）变宽时必须通过实测 `width` 平滑过渡，严禁在外层使用 Framer `layout`（其底层 `scaleX/scaleY` 会扭曲字体）。列表鼠标 hover 高亮须即时跟手，禁用拖尾飘移弹簧。
 
 ### 4. 可玩性与工程可用性双达标（Playable × Production-Ready）
 - **每个组件必须有 1 个清晰的招牌微交互记忆点**，但不能为了炫技牺牲真实业务接入能力。

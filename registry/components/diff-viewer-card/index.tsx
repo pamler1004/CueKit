@@ -98,7 +98,7 @@ export function DiffViewerCard({
                 isAdd
                   ? "bg-emerald-500/[0.09] text-foreground"
                   : isRemove
-                    ? "bg-rose-500/[0.09] text-muted-foreground line-through decoration-rose-500/40"
+                    ? "bg-rose-500/[0.08] text-muted-foreground/85"
                     : "text-muted-foreground",
               ].join(" ")}
             >

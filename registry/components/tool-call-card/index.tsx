@@ -103,25 +103,25 @@ export function ToolCallCard({
             </span>
           </span>
 
-          <span className="flex shrink-0 items-center gap-2">
+          <span className="flex shrink-0 items-center gap-2 leading-none">
             {status === "success" && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+              <span className="inline-flex h-5 items-center gap-1 rounded-full bg-emerald-500/12 px-2 text-[11px] font-medium leading-none text-emerald-700 dark:text-emerald-400">
                 <Check className="size-2.5 stroke-[2.8]" />
                 OK
               </span>
             )}
             {status === "running" && (
-              <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+              <span className="inline-flex h-5 items-center rounded-full bg-muted px-2 text-[11px] font-medium leading-none text-muted-foreground">
                 运行中
               </span>
             )}
             {status === "error" && (
-              <span className="rounded-full bg-rose-500/12 px-2 py-0.5 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+              <span className="inline-flex h-5 items-center rounded-full bg-rose-500/12 px-2 text-[11px] font-medium leading-none text-rose-600 dark:text-rose-400">
                 失败
               </span>
             )}
             {typeof latencyMs === "number" && status !== "running" && (
-              <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+              <span className="font-mono text-[11.5px] leading-none tabular-nums text-muted-foreground">
                 {latencyMs}ms
               </span>
             )}

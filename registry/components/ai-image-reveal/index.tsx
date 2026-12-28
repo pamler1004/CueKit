@@ -21,23 +21,29 @@ function ProceduralArt({ preset }: { preset: RevealPreset }) {
     return (
       <svg viewBox="0 0 640 400" className="size-full object-cover" aria-hidden="true">
         <defs>
-          <linearGradient id="ck-cy-bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#efe9df" />
-            <stop offset="55%" stopColor="#dfd5c6" />
-            <stop offset="100%" stopColor="#c9bba8" />
+          <linearGradient id="ck-cy-sky" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#f3ede3" />
+            <stop offset="52%" stopColor="#e5dac9" />
+            <stop offset="100%" stopColor="#cfc0ab" />
           </linearGradient>
-          <linearGradient id="ck-cy-sun" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#d96b38" stopOpacity="0.92" />
-            <stop offset="100%" stopColor="#f0a875" stopOpacity="0.45" />
+          <radialGradient id="ck-cy-sun" cx="74%" cy="28%" r="28%">
+            <stop offset="0%" stopColor="#fff7eb" stopOpacity="0.95" />
+            <stop offset="45%" stopColor="#e89a68" stopOpacity="0.58" />
+            <stop offset="100%" stopColor="#e89a68" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="ck-cy-wall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#faf6f0" />
+            <stop offset="100%" stopColor="#e7dfd3" />
           </linearGradient>
         </defs>
-        <rect width="640" height="400" fill="url(#ck-cy-bg)" />
-        <circle cx="468" cy="112" r="64" fill="url(#ck-cy-sun)" />
-        <path d="M0 292 L640 232 L640 400 L0 400 Z" fill="#b7a793" />
-        <rect x="74" y="102" width="186" height="238" rx="4" fill="#f7f3ec" />
-        <path d="M126 340 V206 A41 41 0 0 1 208 206 V340 Z" fill="#2c2824" />
-        <path d="M260 144 L390 184 L390 340 L260 340 Z" fill="#d3c5b3" />
-        <polygon points="126,340 260,340 370,400 180,400" fill="#24201c" opacity="0.22" />
+        <rect width="640" height="400" fill="url(#ck-cy-sky)" />
+        <rect width="640" height="400" fill="url(#ck-cy-sun)" />
+        <path d="M0 286 L640 236 L640 400 L0 400 Z" fill="#c3b29d" />
+        <rect x="68" y="88" width="212" height="252" rx="2" fill="url(#ck-cy-wall)" />
+        <path d="M132 340 V204 A42 42 0 0 1 216 204 V340 Z" fill="#2a2520" />
+        <path d="M132 340 V204 A42 42 0 0 1 216 204 V340 Z" fill="none" stroke="#d8ccbc" strokeWidth="2" />
+        <path d="M280 132 L416 174 L416 340 L280 340 Z" fill="#d9cbb9" />
+        <polygon points="132,340 280,340 402,400 202,400" fill="#25201b" opacity="0.16" />
       </svg>
     );
   }
@@ -46,29 +52,31 @@ function ProceduralArt({ preset }: { preset: RevealPreset }) {
     return (
       <svg viewBox="0 0 640 400" className="size-full object-cover" aria-hidden="true">
         <defs>
-          <linearGradient id="ck-ob-sky" x1="0" y1="0" x2="0.4" y2="1">
-            <stop offset="0%" stopColor="#0e111a" />
-            <stop offset="60%" stopColor="#1b2236" />
-            <stop offset="100%" stopColor="#2c3348" />
+          <linearGradient id="ck-ob-sky" x1="0.2" y1="0" x2="0.6" y2="1">
+            <stop offset="0%" stopColor="#090c14" />
+            <stop offset="55%" stopColor="#141a2b" />
+            <stop offset="100%" stopColor="#252e45" />
           </linearGradient>
-          <radialGradient id="ck-ob-glow" cx="50%" cy="62%" r="48%">
-            <stop offset="0%" stopColor="#818cf8" stopOpacity="0.42" />
-            <stop offset="100%" stopColor="#818cf8" stopOpacity="0" />
+          <radialGradient id="ck-ob-glow" cx="50%" cy="66%" r="52%">
+            <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.28" />
+            <stop offset="55%" stopColor="#6366f1" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="#6366f1" stopOpacity="0" />
           </radialGradient>
         </defs>
         <rect width="640" height="400" fill="url(#ck-ob-sky)" />
         <rect width="640" height="400" fill="url(#ck-ob-glow)" />
-        <g fill="none" stroke="#e2e8f0" strokeOpacity="0.22">
-          <circle cx="320" cy="40" r="145" strokeWidth="1" />
-          <circle cx="320" cy="40" r="215" strokeWidth="1" strokeDasharray="4 6" />
-          <circle cx="320" cy="40" r="290" strokeWidth="1" />
+        <g fill="none" stroke="#e2e8f0" strokeOpacity="0.18">
+          <circle cx="320" cy="24" r="148" strokeWidth="1" />
+          <circle cx="320" cy="24" r="222" strokeWidth="1" strokeDasharray="3 7" />
+          <circle cx="320" cy="24" r="302" strokeWidth="0.9" />
         </g>
-        <circle cx="480" cy="96" r="2.2" fill="#f8fafc" />
-        <circle cx="156" cy="84" r="1.8" fill="#cbd5e1" />
-        <circle cx="238" cy="136" r="1.5" fill="#94a3b8" />
-        <path d="M0 328 Q170 278 320 306 T640 296 L640 400 L0 400 Z" fill="#10131c" />
-        <path d="M262 312 A58 58 0 0 1 378 312 Z" fill="#e2e8f0" fillOpacity="0.92" />
-        <rect x="315" y="256" width="10" height="56" fill="#1b2236" />
+        <circle cx="484" cy="92" r="2" fill="#f8fafc" />
+        <circle cx="152" cy="82" r="1.6" fill="#cbd5e1" />
+        <circle cx="242" cy="142" r="1.4" fill="#94a3b8" />
+        <circle cx="426" cy="158" r="1.2" fill="#94a3b8" />
+        <path d="M0 326 Q170 282 320 304 T640 294 L640 400 L0 400 Z" fill="#0d111a" />
+        <path d="M262 310 A58 58 0 0 1 378 310 Z" fill="#e5e9f0" fillOpacity="0.92" />
+        <rect x="316" y="254" width="8" height="56" fill="#182034" />
       </svg>
     );
   }
@@ -77,36 +85,47 @@ function ProceduralArt({ preset }: { preset: RevealPreset }) {
     <svg viewBox="0 0 640 400" className="size-full object-cover" aria-hidden="true">
       <defs>
         <linearGradient id="ck-ms-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#dfe7ee" />
-          <stop offset="55%" stopColor="#edf1f4" />
-          <stop offset="100%" stopColor="#d7dee5" />
+          <stop offset="0%" stopColor="#d9e2ec" />
+          <stop offset="50%" stopColor="#ebeef2" />
+          <stop offset="100%" stopColor="#d2dae2" />
         </linearGradient>
+        <radialGradient id="ck-ms-sun" cx="76%" cy="24%" r="24%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.96" />
+          <stop offset="55%" stopColor="#ffffff" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
         <linearGradient id="ck-ms-m1" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#8fa1b3" />
-          <stop offset="100%" stopColor="#b8c5d1" />
+          <stop offset="0%" stopColor="#90a2b4" />
+          <stop offset="100%" stopColor="#bcc8d4" />
         </linearGradient>
         <linearGradient id="ck-ms-m2" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#4f6072" />
-          <stop offset="100%" stopColor="#77899b" />
+          <stop offset="0%" stopColor="#526476" />
+          <stop offset="100%" stopColor="#7a8c9e" />
         </linearGradient>
         <linearGradient id="ck-ms-m3" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#26313c" />
-          <stop offset="100%" stopColor="#171d24" />
+          <stop offset="100%" stopColor="#141a21" />
         </linearGradient>
       </defs>
       <rect width="640" height="400" fill="url(#ck-ms-sky)" />
-      <circle cx="488" cy="96" r="40" fill="#ffffff" fillOpacity="0.88" />
-      <path d="M0 245 Q130 164 275 215 T640 198 L640 400 L0 400 Z" fill="url(#ck-ms-m1)" />
-      <path d="M0 288 Q190 218 360 272 T640 250 L640 400 L0 400 Z" fill="url(#ck-ms-m2)" />
-      <path d="M0 338 Q160 296 340 332 T640 318 L640 400 L0 400 Z" fill="url(#ck-ms-m3)" />
+      <rect width="640" height="400" fill="url(#ck-ms-sun)" />
+      <path d="M0 242 Q145 162 290 212 T640 194 L640 400 L0 400 Z" fill="url(#ck-ms-m1)" />
+      <path d="M0 286 Q195 216 365 268 T640 248 L640 400 L0 400 Z" fill="url(#ck-ms-m2)" />
+      <path d="M0 338 Q165 294 345 330 T640 316 L640 400 L0 400 Z" fill="url(#ck-ms-m3)" />
     </svg>
   );
 }
 
+const LATENT_PALETTES: Record<RevealPreset, string> = {
+  mist: "radial-gradient(circle at 74% 26%, rgba(255,255,255,0.85), transparent 46%), radial-gradient(circle at 26% 78%, rgba(44,58,74,0.72), transparent 58%), linear-gradient(180deg, #cfd8e2 0%, #8e9fae 56%, #293440 100%)",
+  courtyard: "radial-gradient(circle at 74% 28%, rgba(236,158,108,0.7), transparent 48%), radial-gradient(circle at 28% 72%, rgba(48,41,34,0.58), transparent 54%), linear-gradient(135deg, #efe7da 0%, #d4c4ae 60%, #9b8974 100%)",
+  observatory: "radial-gradient(circle at 50% 62%, rgba(129,140,248,0.36), transparent 54%), linear-gradient(180deg, #0b0e17 0%, #1d253c 55%, #111520 100%)",
+};
+
 function phaseLabel(p: number): string {
-  if (p >= 100) return "生成完成";
-  if (p >= 76) return "细节定影";
-  if (p >= 38) return "去噪细化";
+  if (p >= 99.5) return "生成完成";
+  if (p >= 74) return "细节定影";
+  if (p >= 36) return "去噪细化";
   return "潜在空间采样";
 }
 
@@ -122,108 +141,124 @@ export function AiImageReveal({
   const reduced = Boolean(useReducedMotion());
   const clamped = Math.max(0, Math.min(100, progress));
   const ratio = clamped / 100;
-  const done = clamped >= 100;
-  const blurPx = reduced ? 0 : (1 - ratio) * (1 - ratio) * 24;
-  const scale = reduced ? 1 : 1 + (1 - ratio) * 0.06;
-  const veilOpacity = done ? 0 : Math.max(0, (1 - ratio) * 0.92);
+  const done = clamped >= 99.5;
+
+  // 100% GPU-composited reveal: zero per-frame CSS filter or backdrop-filter recalculation.
+  // Crossfade a pre-blurred static soft layer + latent color mist into the sharp image along a smooth frontier.
+  const softOpacity = reduced ? (done ? 0 : 0.4) : Math.pow(1 - ratio, 1.35);
+  const mistOpacity = reduced ? 0 : Math.pow(1 - ratio, 2.2) * 0.85;
+  const imageScale = reduced ? 1 : 1 + (1 - ratio) * 0.035;
+
+  const artwork = children ? (
+    children
+  ) : src ? (
+    <img src={src} alt={alt} className="size-full object-cover" />
+  ) : (
+    <ProceduralArt preset={preset} />
+  );
 
   return (
     <div
       className={[
-        "relative w-full max-w-[400px] overflow-hidden rounded-2xl border border-border bg-card shadow-[0_2px_12px_rgba(0,0,0,0.05)]",
+        "relative w-full max-w-[400px] overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
     >
       <div className="relative aspect-16/10 w-full overflow-hidden bg-muted">
-        {/* Underlying Artwork */}
+        {/* Layer 1: Crisp final artwork (GPU transform only) */}
         <div
-          className="size-full transition-[filter,transform] duration-150 ease-out"
-          style={{
-            filter: `blur(${blurPx.toFixed(1)}px) saturate(${(0.7 + ratio * 0.3).toFixed(2)})`,
-            transform: `scale(${scale.toFixed(3)})`,
-          }}
+          className="size-full will-change-transform"
+          style={{ transform: `scale(${imageScale.toFixed(4)})` }}
         >
-          {children ? (
-            children
-          ) : src ? (
-            <img src={src} alt={alt} className="size-full object-cover" />
-          ) : (
-            <ProceduralArt preset={preset} />
-          )}
+          {artwork}
         </div>
 
-        {/* Diffusion pixel-dot veil dissolving with progress */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 transition-opacity duration-200"
-          style={{
-            opacity: veilOpacity,
-            backgroundImage:
-              "radial-gradient(rgba(255,255,255,0.45) 1px, transparent 1px), radial-gradient(rgba(0,0,0,0.12) 1px, transparent 1px)",
-            backgroundSize: "10px 10px, 14px 14px",
-            backgroundPosition: "0 0, 5px 5px",
-            backdropFilter: reduced ? undefined : `blur(${((1 - ratio) * 8).toFixed(1)}px)`,
-          }}
-        />
-
-        {/* Denoising scan frontier beam */}
-        {!done && !reduced && (
+        {/* Layer 2: Pre-blurred static soft layer (fixed blur, GPU opacity fade only -> silky 60/120fps) */}
+        {!done && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 h-10 -translate-y-1/2"
+            className="pointer-events-none absolute inset-[-20px] will-change-[opacity]"
             style={{
-              top: `${Math.min(98, Math.max(2, clamped))}%`,
-              background:
-                "linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.55) 50%, transparent 100%)",
+              opacity: softOpacity,
+              filter: reduced ? undefined : "blur(18px) saturate(1.08)",
             }}
           >
-            <div className="absolute inset-x-0 top-1/2 h-px bg-white/85 shadow-[0_0_12px_rgba(255,255,255,0.9)]" />
+            {artwork}
           </div>
         )}
 
-        {/* Top-left floating status pill */}
+        {/* Layer 3: Latent atmospheric mist dissolving early */}
+        {!done && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 will-change-[opacity]"
+            style={{
+              opacity: mistOpacity,
+              backgroundImage: LATENT_PALETTES[preset],
+            }}
+          />
+        )}
+
+        {/* Layer 4: Smooth GPU translateY denoising scan frontier */}
+        {!done && !reduced && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-full will-change-transform"
+            style={{ transform: `translate3d(0, ${clamped.toFixed(2)}%, 0)` }}
+          >
+            <div className="relative -translate-y-1/2">
+              <div className="h-14 w-full bg-gradient-to-b from-transparent via-white/25 to-transparent" />
+              <div className="absolute inset-x-0 top-1/2 h-px bg-white/75 shadow-[0_0_12px_rgba(255,255,255,0.85)]" />
+            </div>
+          </div>
+        )}
+
+        {/* Top-left floating status pill — optically aligned baseline */}
         <div className="pointer-events-none absolute left-3 top-3">
-          <AnimatePresence mode="popLayout" initial={false}>
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={done ? "done" : "gen"}
-              initial={reduced ? false : { opacity: 0, y: -4, scale: 0.94 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={reduced ? undefined : { opacity: 0, y: -4, scale: 0.94 }}
-              transition={{ duration: 0.22 }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-2.5 py-1 text-[11.5px] font-medium text-white backdrop-blur-md"
+              initial={reduced ? false : { opacity: 0, y: -3 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? undefined : { opacity: 0, y: -3 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="inline-flex h-7 items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3 text-white backdrop-blur-md"
             >
               {done ? (
-                <Check className="size-3 text-emerald-400" />
+                <Check className="size-3.5 shrink-0 text-emerald-400" />
               ) : (
-                <Sparkles className="size-3 animate-pulse text-white/90" />
+                <Sparkles className="size-3 shrink-0 text-white/90" />
               )}
-              <span>{phaseLabel(clamped)}</span>
+              <span className="text-xs font-medium leading-none">{phaseLabel(clamped)}</span>
               {!done && (
-                <span className="font-mono text-[11px] tabular-nums text-white/75">
-                  {Math.round(clamped)}%
-                </span>
+                <>
+                  <span className="h-3 w-px bg-white/25" aria-hidden="true" />
+                  <span className="font-mono text-xs leading-none tabular-nums text-white/85">
+                    {Math.round(clamped)}%
+                  </span>
+                </>
               )}
             </motion.div>
           </AnimatePresence>
         </div>
 
-        {/* Bottom hairline progress bar */}
+        {/* Bottom hairline progress bar (GPU scaleX) */}
         {!done && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-black/25">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[2.5px] bg-black/25">
             <div
-              className="h-full bg-white/90 transition-[width] duration-150 ease-out"
-              style={{ width: `${clamped}%` }}
+              className="h-full origin-left bg-white/90 will-change-transform"
+              style={{ transform: `scaleX(${ratio.toFixed(4)})` }}
             />
           </div>
         )}
       </div>
 
       {prompt && (
-        <div className="flex items-center justify-between gap-3 border-t border-border/70 px-3.5 py-2.5">
-          <p className="truncate text-xs text-muted-foreground">{prompt}</p>
-          <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
+        <div className="flex h-10 items-center justify-between gap-3 border-t border-border/70 px-3.5">
+          <p className="truncate text-xs leading-none text-muted-foreground">{prompt}</p>
+          <span className="shrink-0 font-mono text-xs leading-none tabular-nums text-muted-foreground">
             {done ? "1024×640" : `${Math.round(clamped)}%`}
           </span>
         </div>

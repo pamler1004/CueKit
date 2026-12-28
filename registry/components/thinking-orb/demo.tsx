@@ -15,9 +15,8 @@ export default function ThinkingOrbDemo({ compact = false }: { compact?: boolean
 
   if (compact) {
     return (
-      <div className="flex flex-col items-center justify-center gap-2">
-        <ThinkingOrb state="thinking" size={164} interactive={false} />
-        <span className="font-mono text-xs text-muted-foreground">180 particles · thinking</span>
+      <div className="flex items-center justify-center">
+        <ThinkingOrb state="thinking" size={184} interactive={false} />
       </div>
     );
   }

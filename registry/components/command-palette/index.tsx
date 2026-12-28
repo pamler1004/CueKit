@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
 import { Search, X } from "lucide-react";
 
 export interface PaletteCommand {
@@ -29,14 +28,21 @@ export interface CommandPaletteProps {
 }
 
 export function CommandPalette({
-  commands, mode = "inline", open, defaultOpen = false, onOpenChange,
-  value, defaultValue = "", onValueChange, onSelect,
-  placeholder = "搜索命令…", emptyText = "没有匹配的命令",
+  commands,
+  mode = "inline",
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  value,
+  defaultValue = "",
+  onValueChange,
+  onSelect,
+  placeholder = "搜索命令…",
+  emptyText = "没有匹配的命令",
 }: CommandPaletteProps) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
   const [localOpen, setOpen] = useState(defaultOpen);
   const [localValue, setValue] = useState(defaultValue);
   const [selected, setSelected] = useState<string>();
@@ -44,16 +50,19 @@ export function CommandPalette({
   const shown = !modal || (open ?? localOpen);
   const query = value ?? localValue;
   const needle = query.trim().toLowerCase();
+
   const groups = new Map<string, PaletteCommand[]>();
   for (const command of commands) {
     const group = command.group ?? "";
-    if (![command.label, group, ...(command.keywords ?? [])].join(" ").toLowerCase().includes(needle)) continue;
+    if (![command.label, group, ...(command.keywords ?? [])].join(" ").toLowerCase().includes(needle)) {
+      continue;
+    }
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group)!.push(command);
   }
   const results = [...groups.values()].flat();
-  const active = results.find(item => item.id === selected) ?? results[0];
-  const activeId = active ? id + "-" + active.id : undefined;
+  const active = results.find((item) => item.id === selected) ?? results[0];
+  const activeId = active ? `${id}-${active.id}` : undefined;
 
   useEffect(() => {
     const element = dialog.current;
@@ -90,18 +99,28 @@ export function CommandPalette({
   }
 
   const panel = (
-    <div className="w-full max-w-[400px] overflow-hidden rounded-2xl border border-border bg-card text-[13px] text-foreground shadow-sm">
-      <div className="flex h-13 items-center gap-2.5 border-b border-border px-3.5">
+    <div className="w-full max-w-[420px] overflow-hidden rounded-2xl border border-border bg-card text-[13px] text-foreground shadow-[0_8px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
+      <div className="flex h-12 items-center gap-2.5 border-b border-border/80 px-3.5">
         <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         <input
-          role="combobox" aria-label={placeholder} aria-autocomplete="list" aria-expanded={shown}
-          aria-controls={id} aria-activedescendant={activeId} autoComplete="off"
-          className="h-8 min-w-0 flex-1 rounded-lg bg-transparent px-1 outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
-          value={query} placeholder={placeholder} onChange={event => change(event.target.value)}
-          onKeyDown={event => {
+          role="combobox"
+          aria-label={placeholder}
+          aria-autocomplete="list"
+          aria-expanded={shown}
+          aria-controls={id}
+          aria-activedescendant={activeId}
+          autoComplete="off"
+          className="h-8 min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground/75"
+          value={query}
+          placeholder={placeholder}
+          onChange={(event) => change(event.target.value)}
+          onKeyDown={(event) => {
             if (event.nativeEvent.isComposing) return;
             if (event.key === "Escape" && !modal) {
-              if (query) { event.stopPropagation(); change(""); }
+              if (query) {
+                event.stopPropagation();
+                change("");
+              }
               return;
             }
             if (!active) return;
@@ -116,48 +135,115 @@ export function CommandPalette({
           }}
         />
         {modal && (
-          <button type="button" aria-label="关闭命令面板" onClick={close}
-            className="grid size-8 place-items-center rounded-full hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.96]">
+          <button
+            type="button"
+            aria-label="关闭命令面板"
+            onClick={close}
+            className="grid size-7 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             <X aria-hidden className="size-4" />
           </button>
         )}
       </div>
-      <motion.div layoutScroll ref={list} id={id} role="listbox" aria-label="命令"
-        className="max-h-[min(48dvh,320px)] overflow-y-auto overscroll-contain p-1.5">
-        {[...groups].map(([group, entries]) => (
-          <div key={group} role={group ? "group" : "presentation"} aria-label={group || undefined}>
-            {group && <div aria-hidden className="px-3 pt-2.5 pb-1.5 text-xs text-muted-foreground">{group}</div>}
-            {entries.map(item => {
+
+      {/* Crisp, instant neutral surface selection (Raycast/Linear feel — never blinding white flash or floaty lag!) */}
+      <div
+        ref={list}
+        id={id}
+        role="listbox"
+        aria-label="命令"
+        className="max-h-[min(48dvh,320px)] overflow-y-auto overscroll-contain p-1.5"
+      >
+        {[...groups].map(([group, entries], groupIndex) => (
+          <div
+            key={group}
+            role={group ? "group" : "presentation"}
+            aria-label={group || undefined}
+            className={groupIndex > 0 ? "mt-1.5" : undefined}
+          >
+            {group && (
+              <div
+                aria-hidden
+                className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium tracking-wide text-muted-foreground/80"
+              >
+                {group}
+              </div>
+            )}
+            {entries.map((item) => {
               const current = item === active;
               return (
-                <div key={item.id} id={id + "-" + item.id} role="option" aria-selected={current}
-                  onPointerMove={event => { if (event.pointerType === "mouse") setSelected(item.id); }}
-                  onMouseDown={event => event.preventDefault()} onClick={() => execute(item)}
-                  className={'relative isolate flex h-10 cursor-pointer items-center gap-2.5 rounded-lg px-3.5 ' + (current ? "text-background" : "text-foreground")}>
-                  {current && (
-                    <motion.span aria-hidden layoutId={reduce ? undefined : id + "-highlight"}
-                      transition={{ type: "spring", stiffness: 440, damping: 32 }}
-                      className="absolute inset-0 -z-10 rounded-lg bg-foreground" />
+                <div
+                  key={item.id}
+                  id={`${id}-${item.id}`}
+                  role="option"
+                  aria-selected={current}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse") setSelected(item.id);
+                  }}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => execute(item)}
+                  className={[
+                    "flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 transition-[background-color,color] duration-75 select-none",
+                    current
+                      ? "bg-muted text-foreground ring-1 ring-inset ring-border/70"
+                      : "text-muted-foreground hover:text-foreground",
+                  ].join(" ")}
+                >
+                  {item.icon && (
+                    <span
+                      aria-hidden
+                      className={[
+                        "inline-flex shrink-0 items-center [&>svg]:size-4",
+                        current ? "text-foreground" : "text-muted-foreground/80",
+                      ].join(" ")}
+                    >
+                      {item.icon}
+                    </span>
                   )}
-                  {item.icon && <span aria-hidden className="shrink-0 [&>svg]:size-4">{item.icon}</span>}
-                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                  {item.shortcut && <kbd className="rounded-md border border-current/20 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">{item.shortcut}</kbd>}
+                  <span className="min-w-0 flex-1 truncate font-medium leading-none">
+                    {item.label}
+                  </span>
+                  {item.shortcut && (
+                    <kbd
+                      className={[
+                        "inline-flex h-5 items-center rounded-md border px-1.5 font-mono text-[11px] leading-none tabular-nums",
+                        current
+                          ? "border-border bg-background text-foreground/85"
+                          : "border-border/70 bg-muted/50 text-muted-foreground",
+                      ].join(" ")}
+                    >
+                      {item.shortcut}
+                    </kbd>
+                  )}
                 </div>
               );
             })}
           </div>
         ))}
-      </motion.div>
-      {!active && <p role="status" className="px-4 pt-3 pb-7 text-center text-muted-foreground">{emptyText}</p>}
+      </div>
+
+      {!active && (
+        <p role="status" className="px-4 pb-7 pt-4 text-center text-xs text-muted-foreground">
+          {emptyText}
+        </p>
+      )}
     </div>
   );
 
   if (!modal) return panel;
   return (
-    <dialog ref={dialog} aria-label="命令面板"
-      onCancel={event => { event.preventDefault(); close(); }}
-      onClick={event => { if (event.target === event.currentTarget) close(); }}
-      className="fixed inset-0 m-auto w-[min(400px,92vw)] rounded-2xl bg-transparent p-0 shadow-lg backdrop:bg-foreground/15 backdrop:backdrop-blur-sm">
+    <dialog
+      ref={dialog}
+      aria-label="命令面板"
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) close();
+      }}
+      className="fixed inset-0 m-auto w-[min(420px,92vw)] overflow-visible rounded-2xl bg-transparent p-0 backdrop:bg-black/45 backdrop:backdrop-blur-xs"
+    >
       {shown && panel}
     </dialog>
   );

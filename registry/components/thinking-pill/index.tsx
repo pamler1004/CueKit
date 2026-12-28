@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AlertCircle, Check, Globe, Sparkles, Wrench } from "lucide-react";
 
@@ -22,7 +23,7 @@ const DEFAULT_LABELS: Record<ThinkingState, string> = {
   error: "执行中断",
 };
 
-const SPRING = { type: "spring" as const, stiffness: 420, damping: 32, mass: 0.85 };
+const ICON_SPRING = { type: "spring" as const, stiffness: 440, damping: 32 };
 
 function ThinkingDots({ reduced }: { reduced: boolean }) {
   return (
@@ -30,13 +31,13 @@ function ThinkingDots({ reduced }: { reduced: boolean }) {
       {[0, 1, 2].map((index) => (
         <motion.span
           key={index}
-          className="size-[4.5px] rounded-full bg-foreground/80"
+          className="size-[4px] rounded-full bg-foreground/85"
           animate={
             reduced
               ? undefined
               : {
-                  scale: [0.8, 1.25, 0.8],
-                  opacity: [0.35, 1, 0.35],
+                  scale: [0.85, 1.25, 0.85],
+                  opacity: [0.32, 1, 0.32],
                 }
           }
           transition={
@@ -63,8 +64,24 @@ export function ThinkingPill({
   className = "",
 }: ThinkingPillProps) {
   const reduced = Boolean(useReducedMotion());
+  const contentRef = React.useRef<HTMLSpanElement>(null);
+  const [measuredWidth, setMeasuredWidth] = React.useState<number | null>(null);
   const isActive = state === "thinking" || state === "searching" || state === "tool";
   const text = label ?? DEFAULT_LABELS[state];
+
+  // Measure natural inner width and tween outer width directly (ZERO CSS transform scale distortion on text!)
+  React.useLayoutEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    const update = () => {
+      const next = Math.ceil(el.getBoundingClientRect().width);
+      if (next > 0) setMeasuredWidth(next);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [state, text, elapsedSeconds]);
 
   const renderLeading = () => {
     switch (state) {
@@ -103,63 +120,73 @@ export function ThinkingPill({
     }
   };
 
-  const Element = onClick ? motion.button : motion.div;
+  const Tag = onClick ? "button" : "div";
 
   return (
-    <Element
-      layout={!reduced}
-      transition={SPRING}
+    <Tag
       type={onClick ? "button" : undefined}
       onClick={onClick}
       role="status"
       aria-live="polite"
+      style={measuredWidth ? { width: measuredWidth } : undefined}
       className={[
-        "inline-flex items-center gap-2.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-[13px] font-medium text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)] select-none",
+        "inline-flex h-9 items-center overflow-hidden rounded-full border border-border bg-card text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)] select-none",
+        reduced ? "" : "transition-[width,background-color,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]",
         onClick
-          ? "cursor-pointer transition-colors hover:bg-accent/70 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          ? "cursor-pointer hover:bg-muted/60 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           : "",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
     >
-      <span className="relative flex size-4 shrink-0 items-center justify-center">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={state}
-            initial={reduced ? false : { opacity: 0, scale: 0.65, filter: "blur(3px)" }}
-            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-            exit={reduced ? undefined : { opacity: 0, scale: 0.65, filter: "blur(3px)" }}
-            transition={SPRING}
-            className="inline-flex items-center justify-center"
-          >
-            {renderLeading()}
-          </motion.span>
-        </AnimatePresence>
+      <span
+        ref={contentRef}
+        className="inline-flex h-full shrink-0 items-center gap-2.5 px-3.5"
+      >
+        <span className="relative flex size-4 shrink-0 items-center justify-center">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={state}
+              initial={reduced ? false : { opacity: 0, scale: 0.72 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={reduced ? undefined : { opacity: 0, scale: 0.72 }}
+              transition={ICON_SPRING}
+              className="inline-flex items-center justify-center"
+            >
+              {renderLeading()}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+
+        {/* Constant 13px font size & line-height across ALL states — zero optical weight jump */}
+        <span className="relative inline-flex items-center overflow-hidden">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={`${state}-${text}`}
+              initial={reduced ? false : { opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? undefined : { opacity: 0, y: -5 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className={[
+                "whitespace-nowrap text-[13px] font-medium leading-none tracking-[-0.005em]",
+                isActive ? "cuekit-text-shimmer" : "text-foreground",
+              ].join(" ")}
+            >
+              {text}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+
+        {typeof elapsedSeconds === "number" && (
+          <>
+            <span className="h-3 w-px shrink-0 bg-border" aria-hidden="true" />
+            <span className="whitespace-nowrap font-mono text-[12px] font-normal leading-none tabular-nums text-muted-foreground">
+              {elapsedSeconds.toFixed(1)}s
+            </span>
+          </>
+        )}
       </span>
-
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
-          key={`${state}-${text}`}
-          layout="position"
-          initial={reduced ? false : { opacity: 0, y: 4, filter: "blur(2px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={reduced ? undefined : { opacity: 0, y: -4, filter: "blur(2px)" }}
-          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className={isActive ? "cuekit-text-shimmer whitespace-nowrap" : "whitespace-nowrap"}
-        >
-          {text}
-        </motion.span>
-      </AnimatePresence>
-
-      {typeof elapsedSeconds === "number" && (
-        <motion.span
-          layout="position"
-          className="border-l border-border/80 pl-2 font-mono text-[11px] tabular-nums text-muted-foreground"
-        >
-          {elapsedSeconds.toFixed(1)}s
-        </motion.span>
-      )}
-    </Element>
+    </Tag>
   );
 }
