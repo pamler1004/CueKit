@@ -4,7 +4,7 @@ import { StreamingActions, type FeedbackVote } from "./index";
 const SAMPLE_TEXT =
   "已为你从 CueKit 静态目录拉取 ThinkingPill 组件，并自动复用当前项目的 OKLCH 语义色板与暗色主题令牌。";
 
-export default function StreamingActionsDemo() {
+export default function StreamingActionsDemo({ compact = false }: { compact?: boolean }) {
   const [cursor, setCursor] = React.useState(SAMPLE_TEXT.length);
   const [voteNote, setVoteNote] = React.useState("");
 
@@ -21,6 +21,17 @@ export default function StreamingActionsDemo() {
   const handleVote = (vote: FeedbackVote) => {
     setVoteNote(vote === "up" ? "已记录正向反馈" : vote === "down" ? "已记录改进反馈" : "");
   };
+
+  if (compact) {
+    return (
+      <div className="flex w-full max-w-[400px] flex-col items-start gap-3">
+        <div className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm leading-relaxed text-foreground">
+          {SAMPLE_TEXT}
+        </div>
+        <StreamingActions streaming={false} content={SAMPLE_TEXT} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex w-full max-w-md flex-col items-start gap-3 px-4">
@@ -42,7 +53,7 @@ export default function StreamingActionsDemo() {
           }}
           onFeedback={handleVote}
         />
-        {voteNote && <span className="text-xs text-muted-foreground">{voteNote}</span>}
+        {voteNote && <span className="text-[13px] text-muted-foreground">{voteNote}</span>}
       </div>
     </div>
   );

@@ -389,7 +389,7 @@ export interface RegisteredComponentFile {
 
 export interface RegisteredComponent {
   meta: ComponentMeta;
-  Demo: ComponentType;
+  Demo: ComponentType<{ compact?: boolean }>;
   files: RegisteredComponentFile[];
   demoSource: string;
 }

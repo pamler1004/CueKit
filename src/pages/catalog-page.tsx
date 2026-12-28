@@ -160,12 +160,26 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
               </div>
 
               {view === "grid" ? (
-                <ul className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
+                <ul className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2">
                   {section.items.map(({ meta, Demo }) => (
-                    <li key={meta.slug} className="group flex flex-col gap-3">
-                      <div className="cuekit-stage-grid relative flex aspect-4/3 items-center justify-center overflow-hidden rounded-2xl border border-border/80 bg-stage p-3 transition-colors group-hover:border-foreground/25">
-                        <div className="flex w-[440px] shrink-0 origin-center scale-[0.74] items-center justify-center">
-                          <Demo />
+                    <li key={meta.slug} className="group flex flex-col gap-3.5">
+                      <div
+                        onClick={() => navigate(`/components/${meta.slug}`)}
+                        role="link"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            navigate(`/components/${meta.slug}`);
+                          }
+                        }}
+                        className="cuekit-stage-grid relative flex min-h-[290px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-border/80 bg-stage p-6 transition-colors group-hover:border-foreground/25"
+                      >
+                        <div
+                          className="pointer-events-none flex w-full items-center justify-center"
+                          aria-hidden="true"
+                        >
+                          <Demo compact />
                         </div>
                       </div>
                       <button
@@ -174,12 +188,12 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
                         className="cursor-pointer px-1 text-left"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="text-[15px] font-medium tracking-tight text-foreground group-hover:underline">
+                          <h3 className="text-[15.5px] font-medium tracking-tight text-foreground group-hover:underline">
                             {meta.name[locale]}
                           </h3>
-                          <ArrowRight className="size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                          <ArrowRight className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                         </div>
-                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                        <p className="mt-1 line-clamp-2 text-[13.5px] leading-relaxed text-muted-foreground">
                           {meta.description[locale]}
                         </p>
                       </button>

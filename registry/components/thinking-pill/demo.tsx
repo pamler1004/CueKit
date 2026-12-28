@@ -17,7 +17,7 @@ const MANUAL_STATES: Array<{ state: ThinkingState; label: string }> = [
   { state: "error", label: "超时中断" },
 ];
 
-export default function ThinkingPillDemo() {
+export default function ThinkingPillDemo({ compact = false }: { compact?: boolean }) {
   const [autoPlay, setAutoPlay] = React.useState(true);
   const [stepIndex, setStepIndex] = React.useState(0);
   const [manualState, setManualState] = React.useState<ThinkingState>("thinking");
@@ -43,6 +43,18 @@ export default function ThinkingPillDemo() {
     return () => window.clearInterval(interval);
   }, [current.state]);
 
+  if (compact) {
+    return (
+      <div className="flex items-center justify-center">
+        <ThinkingPill
+          state={current.state}
+          label={current.label}
+          elapsedSeconds={elapsed}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col items-center gap-7 px-4 py-2">
       <div className="flex min-h-14 items-center justify-center">
@@ -58,7 +70,7 @@ export default function ThinkingPillDemo() {
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-center gap-2">
         <button
           type="button"
           onClick={() => {
@@ -66,9 +78,9 @@ export default function ThinkingPillDemo() {
             setStepIndex(0);
             setElapsed(0.2);
           }}
-          className="inline-flex h-7 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent active:scale-95"
+          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-[13px] font-medium text-foreground transition-colors hover:bg-accent active:scale-95"
         >
-          {autoPlay ? <Square className="size-3" /> : <Play className="size-3" />}
+          {autoPlay ? <Square className="size-3.5" /> : <Play className="size-3.5" />}
           {autoPlay ? "暂停循环" : "自动演示"}
         </button>
 
@@ -83,10 +95,10 @@ export default function ThinkingPillDemo() {
                 setManualState(item.state);
               }}
               className={[
-                "h-7 rounded-full border px-2.5 text-xs transition-colors active:scale-95",
+                "h-8 cursor-pointer rounded-full border px-3.5 text-[13px] transition-colors active:scale-95",
                 active
                   ? "border-foreground bg-foreground text-background font-medium"
-                  : "border-border bg-background/80 text-muted-foreground hover:text-foreground",
+                  : "border-border bg-background/90 text-muted-foreground hover:text-foreground",
               ].join(" ")}
             >
               {item.label}

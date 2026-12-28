@@ -1,7 +1,7 @@
 import * as React from "react";
 import { ToolCallCard, type ToolCallStatus } from "./index";
 
-export default function ToolCallCardDemo() {
+export default function ToolCallCardDemo({ compact = false }: { compact?: boolean }) {
   const [status, setStatus] = React.useState<ToolCallStatus>("success");
 
   const triggerRun = () => {
@@ -9,8 +9,23 @@ export default function ToolCallCardDemo() {
     window.setTimeout(() => setStatus("success"), 1400);
   };
 
+  if (compact) {
+    return (
+      <div className="w-full max-w-[400px]">
+        <ToolCallCard
+          name="cuekit.recommend"
+          status="success"
+          latencyMs={128}
+          defaultOpen
+          input={{ query: "AI 思考反馈", limit: 3 }}
+          output={{ matched: 2, top: "thinking-pill", sha256: "verified" }}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="flex w-full flex-col items-center gap-4 px-4">
+    <div className="flex w-full flex-col items-center gap-5 px-4">
       <ToolCallCard
         name="cuekit.recommend"
         status={status}
@@ -33,14 +48,14 @@ export default function ToolCallCardDemo() {
         onRetry={triggerRun}
       />
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-2">
         {(["running", "success", "error"] as const).map((item) => (
           <button
             key={item}
             type="button"
             onClick={() => setStatus(item)}
             className={[
-              "h-7 rounded-full border px-3 text-xs transition-colors active:scale-95",
+              "h-8 cursor-pointer rounded-full border px-3.5 text-[13px] transition-colors active:scale-95",
               status === item
                 ? "border-foreground bg-foreground text-background font-medium"
                 : "border-border bg-card text-muted-foreground hover:text-foreground",

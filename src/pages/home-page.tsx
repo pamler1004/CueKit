@@ -107,15 +107,26 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 p-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 p-5 md:grid-cols-2">
           {REGISTERED_COMPONENTS.map(({ meta, Demo }) => (
             <div
               key={meta.slug}
               className="group flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-background transition-colors hover:border-foreground/25"
             >
-              <div className="cuekit-stage-grid relative flex h-56 items-center justify-center overflow-hidden bg-stage p-3">
-                <div className="flex w-[420px] shrink-0 origin-center scale-[0.74] items-center justify-center">
-                  <Demo />
+              <div
+                onClick={() => navigate(`/components/${meta.slug}`)}
+                role="link"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    navigate(`/components/${meta.slug}`);
+                  }
+                }}
+                className="cuekit-stage-grid relative flex min-h-[260px] cursor-pointer items-center justify-center overflow-hidden bg-stage p-6"
+              >
+                <div className="pointer-events-none flex w-full items-center justify-center" aria-hidden="true">
+                  <Demo compact />
                 </div>
               </div>
               <button
@@ -124,39 +135,39 @@ export function HomePage() {
                 className="flex flex-1 cursor-pointer flex-col items-start justify-between p-4 text-left"
               >
                 <div>
-                  <h2 className="text-[15px] font-medium tracking-tight text-foreground">
+                  <h2 className="text-[15.5px] font-medium tracking-tight text-foreground">
                     {meta.name[locale]}
                   </h2>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                  <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
                     {meta.description[locale]}
                   </p>
                 </div>
                 <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
                   {t("试玩并查看源码", "Inspect & Copy")}
-                  <ArrowRight className="size-3" />
+                  <ArrowRight className="size-3.5" />
                 </span>
               </button>
             </div>
           ))}
 
-          {/* Live micro-bar preview tile */}
-          <div className="flex flex-col justify-between rounded-2xl border border-dashed border-border bg-muted/25 p-5">
+          {/* Live AI-Native Registry summary card (balances 5+1 into clean 2x3 grid) */}
+          <div className="flex min-h-[260px] flex-col justify-between rounded-2xl border border-dashed border-border bg-muted/25 p-6">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                <Sparkles className="size-3" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 font-mono text-xs text-muted-foreground">
+                <Sparkles className="size-3.5" />
                 AI-Native Registry
               </span>
-              <h3 className="mt-3 text-[15px] font-medium text-foreground">
+              <h3 className="mt-4 text-base font-medium text-foreground">
                 {t("一套源码，三路分发", "One Folder, Three Channels")}
               </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 {t(
                   "每个组件独立一个目录，构建时自动产出展示站、shadcn Registry 与零后端 AI Skill 静态目录。",
                   "Each component lives in one self-contained folder that compiles automatically into the gallery, shadcn registry, and static AI Skill index.",
                 )}
               </p>
             </div>
-            <div className="mt-5 flex justify-center">
+            <div className="mt-6 flex justify-start">
               <StreamingActions streaming={false} content="CueKit AI-Native Registry" />
             </div>
           </div>
