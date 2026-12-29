@@ -9,6 +9,9 @@
     <script>
       (function () {
         try {
+          if (localStorage.getItem("cuekit-locale") === "en") {
+            document.documentElement.lang = "en";
+          }
           var saved = localStorage.getItem("cuekit-theme");
           var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
           if (saved === "dark" || (!saved && prefersDark)) {

@@ -17,6 +17,7 @@ import {
 import { CUE_CATEGORIES, type CueCategoryId } from "@registry/schema";
 import { REGISTERED_COMPONENTS } from "@/generated/registry";
 import { useApp } from "@/context/app-context";
+import { SiteLink } from "@/components/shell/site-link";
 import { cn } from "@/lib/utils";
 
 const CATEGORY_ICONS: Record<CueCategoryId, React.ComponentType<{ className?: string }>> = {
@@ -32,14 +33,14 @@ const CATEGORY_ICONS: Record<CueCategoryId, React.ComponentType<{ className?: st
 
 interface DocsSidebarProps {
   activeCategory?: CueCategoryId | null;
-  onSelectCategory?: (category: CueCategoryId | null) => void;
+  getCategoryHref: (category: CueCategoryId | null) => string;
   mobileOpen?: boolean;
   onCloseMobile?: () => void;
 }
 
 export function DocsSidebar({
   activeCategory = null,
-  onSelectCategory,
+  getCategoryHref,
   mobileOpen = false,
   onCloseMobile,
 }: DocsSidebarProps) {
@@ -66,16 +67,6 @@ export function DocsSidebar({
       })).filter((g) => g.count > 0),
     [],
   );
-
-  const handleSelectCategory = (catId: CueCategoryId | null) => {
-    onSelectCategory?.(catId);
-    if (route !== "/components") {
-      navigate("/components");
-    } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-    onCloseMobile?.();
-  };
 
   const navContent = (
     <div className="flex h-full flex-col overflow-y-auto px-2 py-4">
@@ -118,9 +109,10 @@ export function DocsSidebar({
           </div>
           <ul className="space-y-0.5">
             <li>
-              <button
-                type="button"
-                onClick={() => handleSelectCategory(null)}
+              <SiteLink
+                href={getCategoryHref(null)}
+                onClick={onCloseMobile}
+                aria-current={route === "/components" && !activeCategory ? "page" : undefined}
                 className={cn(
                   "flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-[14px] transition-colors",
                   route === "/components" && !activeCategory
@@ -134,7 +126,7 @@ export function DocsSidebar({
                 </span>
                 <span
                   className={cn(
-                    "font-mono text-[12.5px] tabular-nums",
+                    "ml-2 shrink-0 font-mono text-[12.5px] tabular-nums",
                     route === "/components" && !activeCategory
                       ? "text-foreground/70"
                       : "text-muted-foreground/75",
@@ -142,7 +134,7 @@ export function DocsSidebar({
                 >
                   {REGISTERED_COMPONENTS.length}
                 </span>
-              </button>
+              </SiteLink>
             </li>
 
             {categories.map((group) => {
@@ -152,9 +144,10 @@ export function DocsSidebar({
               const CatIcon = CATEGORY_ICONS[group.id];
               return (
                 <li key={group.id}>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectCategory(group.id)}
+                  <SiteLink
+                    href={getCategoryHref(group.id)}
+                    onClick={onCloseMobile}
+                    aria-current={isSelected ? "true" : undefined}
                     className={cn(
                       "flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-[14px] transition-colors",
                       isSelected
@@ -164,17 +157,17 @@ export function DocsSidebar({
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
                       <CatIcon className="size-4 shrink-0 stroke-[1.7] opacity-75" />
-                      <span className="truncate">{group.label[locale]}</span>
+                      <span className="min-w-0 break-words leading-snug">{group.label[locale]}</span>
                     </span>
                     <span
                       className={cn(
-                        "font-mono text-[12.5px] tabular-nums",
+                        "ml-2 shrink-0 font-mono text-[12.5px] tabular-nums",
                         isSelected ? "text-foreground/70" : "text-muted-foreground/75",
                       )}
                     >
                       {group.count}
                     </span>
-                  </button>
+                  </SiteLink>
                 </li>
               );
             })}

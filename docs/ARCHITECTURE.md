@@ -33,7 +33,7 @@ CueKit/
 
 运行 `npm run registry:build` 时自动扫描 `registry/components/*/` 并执行：
 1. **构建期 Shiki 单色高亮**：使用四阶中性灰主题（`cuekit-mono-light` / `cuekit-mono-dark`）将源码与使用示例预渲染为静态 HTML，客户端零 Shiki 包体。
-2. **展示站强类型模块**：生成 `src/generated/registry.ts`，供首页、列表页、详情页直接读取。
+2. **展示站强类型模块**：生成 `src/generated/registry.ts`，供首页、列表页和详情页读取组件摘要并延迟加载 Demo。完整 Props、用法、复现提示词与接入限制由 `/ai/code/<slug>.json` 的 `docs` 字段按组件提供，与高亮源码共享缓存。
 3. **shadcn Registry**：生成 `public/r/registry.json` 与 `public/r/<slug>.json`。
 4. **AI Skill 静态目录**：生成 `public/ai/search-index.json`（轻量无源码）、`catalog.json`、`components/<slug>.json|md`、`packages/<slug>/react.json`（含 SHA-256）、`/.well-known/skills/index.json`、`/.well-known/agent-skills/index.json` 与 `/llms.txt`。
 

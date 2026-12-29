@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Menu, Moon, PanelLeft, Search, Sun, X } from "lucide-react";
 import { useApp } from "@/context/app-context";
 import { ScrollHideHeader } from "@/components/shell/scroll-hide-header";
 import { warmCueIrisTheme } from "@/lib/motion/theme-transitions";
@@ -48,10 +48,10 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
             <button
               type="button"
               onClick={onOpenMobileNav}
-              aria-label={t("打开侧栏导航", "Open navigation")}
+              aria-label={t("打开组件侧栏", "Open component sidebar")}
               className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
             >
-              <Menu className="size-4" />
+              <PanelLeft aria-hidden="true" className="size-4" />
             </button>
           )}
           <button

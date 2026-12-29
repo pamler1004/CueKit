@@ -18,37 +18,35 @@ import { useComponentCode } from "@/hooks/use-component-code";
 import { LazyDemoStage } from "@/components/docs/lazy-demo-stage";
 import { CopyForAiMenu } from "@/components/docs/copy-for-ai-menu";
 import { CodeBlock } from "@/components/docs/code-block";
+import { catalogDetailHref, catalogHref, readCatalogState } from "@/lib/catalog-location";
+import { SiteLink } from "@/components/shell/site-link";
 import { cn } from "@/lib/utils";
 
 type PackageManager = "shadcn" | "npm" | "pnpm" | "yarn" | "bun";
 
 export function ComponentDetail({ slug }: { slug: string }) {
-  const { t, locale, theme, navigate } = useApp();
+  const { t, locale, theme, navigate, routeSearch } = useApp();
+  const catalogState = readCatalogState(routeSearch);
+  const backHref = catalogHref(catalogState);
   const entry = COMPONENT_BY_SLUG.get(slug);
-  const { data: codeData, loading: codeLoading } = useComponentCode(slug);
+  const { data: codeData, error: codeError, retry } = useComponentCode(slug);
+  const docs = codeData?.docs;
   const [demoSeed, setDemoSeed] = React.useState(0);
   const [stageInverted, setStageInverted] = React.useState(false);
   const [pm, setPm] = React.useState<PackageManager>("shadcn");
   const [fileIndex, setFileIndex] = React.useState(0);
 
-  React.useEffect(() => {
-    setDemoSeed(0);
-    setFileIndex(0);
-    setStageInverted(false);
-  }, [slug]);
-
   if (!entry) {
     return (
       <div className="mx-auto max-w-2xl py-20 text-center">
         <p className="text-lg font-medium">{t("未找到该组件", "Component not found")}</p>
-        <button
-          type="button"
-          onClick={() => navigate("/components")}
+        <SiteLink
+          href={backHref}
           className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background"
         >
           <ChevronLeft className="size-4" />
           {t("返回组件库", "Back to Components")}
-        </button>
+        </SiteLink>
       </div>
     );
   }
@@ -78,22 +76,23 @@ export function ComponentDetail({ slug }: { slug: string }) {
     { id: "preview", label: t("演示", "Preview") },
     { id: "install", label: t("安装", "Install") },
     { id: "code", label: t("源码", "Code") },
-    { id: "usage", label: t("使用示例", "Usage") },
-    { id: "prompt", label: t("复现提示词", "AI Prompt") },
-    { id: "api", label: t("API 参考", "API Reference") },
+    ...(docs ? [
+      { id: "usage", label: t("使用示例", "Usage") },
+      { id: "prompt", label: t("复现提示词", "AI Prompt") },
+      { id: "api", label: t("API 参考", "API Reference") },
+    ] : []),
   ];
 
   return (
     <div className="flex w-full items-start justify-center gap-10">
       <article className="min-w-0 flex-1 max-w-3xl pb-24">
-        <button
-          type="button"
-          onClick={() => navigate("/components")}
+        <SiteLink
+          href={backHref}
           className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <ChevronLeft className="size-3.5" />
           <span>{t("返回组件库", "Back to Components")}</span>
-        </button>
+        </SiteLink>
 
         {/* Header: Title + Copy for AI + Prev/Next arrows (LeiBox layout) */}
         <header className="mt-4 flex flex-wrap items-start justify-between gap-4">
@@ -104,16 +103,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
             <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">
               {meta.description[locale]}
             </p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {meta.discovery.visualTags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full bg-muted/60 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
+
           </div>
 
           <div className="flex items-center gap-2">
@@ -122,7 +112,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
               <button
                 type="button"
                 disabled={!prevEntry}
-                onClick={() => prevEntry && navigate(`/components/${prevEntry.meta.slug}`)}
+                onClick={() => prevEntry && navigate(catalogDetailHref(prevEntry.meta.slug, catalogState))}
                 aria-label={t("上一个组件", "Previous component")}
                 className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-muted/55 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
               >
@@ -131,7 +121,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
               <button
                 type="button"
                 disabled={!nextEntry}
-                onClick={() => nextEntry && navigate(`/components/${nextEntry.meta.slug}`)}
+                onClick={() => nextEntry && navigate(catalogDetailHref(nextEntry.meta.slug, catalogState))}
                 aria-label={t("下一个组件", "Next component")}
                 className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-muted/55 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
               >
@@ -144,12 +134,10 @@ export function ComponentDetail({ slug }: { slug: string }) {
         {/* Interactive Stage */}
         <section id="preview" className="mt-7 scroll-mt-24">
           <div
+            data-stage-light={stageInverted && theme === "dark" ? "" : undefined}
             className={cn(
-              "relative flex flex-col overflow-hidden rounded-2xl bg-stage ring-1 ring-inset ring-foreground/[0.04]",
-              stageInverted &&
-                (theme === "dark"
-                  ? "bg-neutral-50 text-neutral-950 [--background:oklch(1_0_0)] [--foreground:oklch(0.145_0_0)] [--card:oklch(1_0_0)] [--card-foreground:oklch(0.145_0_0)] [--muted:oklch(0.962_0_0)] [--muted-foreground:oklch(0.52_0_0)] [--border:oklch(0.915_0_0)] [--stage:oklch(0.968_0_0)]"
-                  : "dark bg-neutral-950 text-neutral-50"),
+              "relative flex flex-col overflow-hidden rounded-2xl bg-stage text-foreground",
+              stageInverted && theme === "light" && "dark",
             )}
           >
             <div
@@ -262,8 +250,17 @@ export function ComponentDetail({ slug }: { slug: string }) {
               `Standalone component with zero host coupling. Save to src/components/cuekit/${activeFileName}.`,
             )}
           </p>
-          {codeLoading || !activeFile ? (
-            <div className="mt-3 h-48 animate-pulse rounded-2xl bg-muted/45" />
+          {codeError ? (
+            <div className="mt-3 rounded-2xl bg-muted/45 p-4 text-sm text-muted-foreground">
+              <p role="status">{t("源码与用法加载失败。", "Source and usage could not be loaded.")}</p>
+              <button type="button" onClick={retry} className="mt-2 min-h-8 rounded-full bg-background px-3.5 text-xs text-foreground">
+                {t("重试", "Retry")}
+              </button>
+            </div>
+          ) : !activeFile ? (
+            <div role="status" className="mt-3 rounded-2xl bg-muted/45 p-4 text-sm text-muted-foreground">
+              {t("正在加载源码…", "Loading source…")}
+            </div>
           ) : (
             <CodeBlock
               code={activeFile.content}
@@ -274,82 +271,85 @@ export function ComponentDetail({ slug }: { slug: string }) {
           )}
         </section>
 
-        {/* Usage Section */}
-        <section id="usage" className="mt-10 scroll-mt-24">
-          <h2 className="text-lg font-semibold tracking-tight">{t("使用示例", "Usage")}</h2>
-          <CodeBlock
-            code={meta.usage}
-            highlightedHtml={codeData?.usageHighlightedHtml}
-            label="example.tsx"
-            className="mt-3"
-          />
-        </section>
+        {docs && <>
+          {/* Usage Section */}
+          <section id="usage" className="mt-10 scroll-mt-24">
+            <h2 className="text-lg font-semibold tracking-tight">{t("使用示例", "Usage")}</h2>
+            <CodeBlock
+              code={docs.usage}
+              highlightedHtml={codeData?.usageHighlightedHtml}
+              label="example.tsx"
+              className="mt-3"
+            />
+          </section>
 
-        {/* AI Recreation Prompt */}
-        <section id="prompt" className="mt-10 scroll-mt-24">
-          <h2 className="text-lg font-semibold tracking-tight">
-            {t("AI 复现与接入提示词", "AI Prompt")}
-          </h2>
-          <p className="mt-1.5 text-[13.5px] text-muted-foreground">
-            {t(
-              "如果你想让 AI 按你的业务定制变体，直接复制下面这段规范说明发给它即可。",
-              "Paste this specification into your coding agent when adapting this component to your own design system.",
-            )}
-          </p>
-          <CodeBlock code={meta.recreationPrompt} label="prompt.md" className="mt-3" />
-        </section>
+          {/* AI Recreation Prompt */}
+          <section id="prompt" className="mt-10 scroll-mt-24">
+            <h2 className="text-lg font-semibold tracking-tight">
+              {t("AI 复现与接入提示词", "AI Prompt")}
+            </h2>
+            <p className="mt-1.5 text-[13.5px] text-muted-foreground">
+              {t(
+                "如果你想让 AI 按你的业务定制变体，直接复制下面这段规范说明发给它即可。",
+                "Paste this specification into your coding agent when adapting this component to your own design system.",
+              )}
+            </p>
+            <CodeBlock code={docs.recreationPrompt} label="prompt.md" className="mt-3" />
+          </section>
 
-        {/* API Reference */}
-        <section id="api" className="mt-10 scroll-mt-24">
-          <h2 className="text-lg font-semibold tracking-tight">
-            {t("API 参考", "API Reference")}
-          </h2>
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border/50 text-xs text-muted-foreground">
-                <tr>
-                  <th className="py-2.5 pr-4 font-medium">Prop</th>
-                  <th className="px-4 py-2.5 font-medium">{t("类型", "Type")}</th>
-                  <th className="px-4 py-2.5 font-medium">{t("默认值", "Default")}</th>
-                  <th className="py-2.5 pl-4 font-medium">{t("说明", "Description")}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/35">
-                {meta.props.map((prop) => (
-                  <tr key={prop.name}>
-                    <td className="py-3 pr-4 font-mono text-xs font-medium text-foreground">
-                      {prop.name}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
-                      {prop.type}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
-                      {prop.defaultValue ?? "—"}
-                    </td>
-                    <td className="py-3 pl-4 text-xs leading-relaxed text-muted-foreground">
-                      {prop.description[locale]}
-                    </td>
+          {/* API Reference */}
+          <section id="api" className="mt-10 scroll-mt-24">
+            <h2 className="text-lg font-semibold tracking-tight">
+              {t("API 参考", "API Reference")}
+            </h2>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-border/50 text-xs text-muted-foreground">
+                  <tr>
+                    <th className="py-2.5 pr-4 font-medium">Prop</th>
+                    <th className="px-4 py-2.5 font-medium">{t("类型", "Type")}</th>
+                    <th className="px-4 py-2.5 font-medium">{t("默认值", "Default")}</th>
+                    <th className="py-2.5 pl-4 font-medium">{t("说明", "Description")}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="mt-6 flex items-start gap-2.5 rounded-2xl bg-muted/45 p-4 text-xs leading-relaxed text-muted-foreground">
-            <Info className="mt-0.5 size-4 shrink-0 text-foreground/70" />
-            <div>
-              <span className="font-medium text-foreground">{t("接入注意事项：", "Caveat: ")}</span>
-              {meta.discovery.caveat}
+                </thead>
+                <tbody className="divide-y divide-border/35">
+                  {docs.props.map((prop) => (
+                    <tr key={prop.name}>
+                      <td className="py-3 pr-4 font-mono text-xs font-medium text-foreground">
+                        {prop.name}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
+                        {prop.type}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
+                        {prop.defaultValue ?? "—"}
+                      </td>
+                      <td className="py-3 pl-4 text-xs leading-relaxed text-muted-foreground">
+                        {prop.description[locale]}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </div>
-        </section>
+
+            <div className="mt-6 flex items-start gap-2.5 rounded-2xl bg-muted/45 p-4 text-xs leading-relaxed text-muted-foreground">
+              <Info className="mt-0.5 size-4 shrink-0 text-foreground/70" />
+              <div>
+                <span className="font-medium text-foreground">{t("接入注意事项：", "Caveat: ")}</span>
+                {docs.caveat}
+              </div>
+            </div>
+          </section>
+
+        </>}
 
         {/* Prev / Next Footer */}
         <nav className="mt-14 grid grid-cols-2 gap-3 pt-2">
           {prevEntry ? (
             <button
               type="button"
-              onClick={() => navigate(`/components/${prevEntry.meta.slug}`)}
+              onClick={() => navigate(catalogDetailHref(prevEntry.meta.slug, catalogState))}
               className="flex cursor-pointer flex-col items-start rounded-2xl bg-muted/40 p-4 text-left transition-colors hover:bg-muted/75"
             >
               <span className="text-[11px] text-muted-foreground">{t("上一个", "Previous")}</span>
@@ -363,7 +363,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
           {nextEntry ? (
             <button
               type="button"
-              onClick={() => navigate(`/components/${nextEntry.meta.slug}`)}
+              onClick={() => navigate(catalogDetailHref(nextEntry.meta.slug, catalogState))}
               className="flex cursor-pointer flex-col items-end rounded-2xl bg-muted/40 p-4 text-right transition-colors hover:bg-muted/75"
             >
               <span className="text-[11px] text-muted-foreground">{t("下一个", "Next")}</span>

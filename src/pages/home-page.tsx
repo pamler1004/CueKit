@@ -3,52 +3,23 @@ import { ArrowRight, Check, Code2, Copy, Package, Sparkles, Terminal } from "luc
 import { CUE_CATEGORIES, type CueCategoryId } from "@registry/schema";
 import { REGISTERED_COMPONENTS, SITE_ORIGIN } from "@/generated/registry";
 import { useApp } from "@/context/app-context";
-import { LazyDemoStage } from "@/components/docs/lazy-demo-stage";
+import { GalleryTile } from "@/components/docs/gallery-tile";
+import { SiteLink } from "@/components/shell/site-link";
+import { catalogHref } from "@/lib/catalog-location";
 import { AgentFinderDemo } from "@/components/landing/agent-finder-demo";
 import { CueKitMark } from "@/components/shell/site-header";
-import { ThinkingPill } from "@registry/components/thinking-pill";
-import { StreamingActions } from "@registry/components/streaming-actions";
 
 const SHOWCASE_SLUGS = [
-  "effort-galaxy-slider",
   "ai-image-reveal",
-  "thinking-particles",
+  "run-recovery-card",
+  "artifact-tray",
   "image-dust-dissolve",
-  "animated-beam-flow",
-  "folder-peek-card",
-  "card-deck-swipe",
-  "radial-action-wheel",
-  "prompt-composer",
-  "spotlight-feature-card",
 ];
 
-interface HomePageProps {
-  onSelectCategory?: (category: CueCategoryId | null) => void;
-}
-
-export function HomePage({ onSelectCategory }: HomePageProps) {
+export function HomePage() {
   const { t, locale, navigate } = useApp();
   const [copiedCmd, setCopiedCmd] = React.useState(false);
-  const [pillState, setPillState] = React.useState<"thinking" | "searching" | "tool" | "done">(
-    "thinking",
-  );
-
   const skillCmd = `npx skills add ${SITE_ORIGIN} --skill cuekit`;
-
-  React.useEffect(() => {
-    const seq: Array<"thinking" | "searching" | "tool" | "done"> = [
-      "thinking",
-      "searching",
-      "tool",
-      "done",
-    ];
-    let idx = 0;
-    const timer = window.setInterval(() => {
-      idx = (idx + 1) % seq.length;
-      setPillState(seq[idx]);
-    }, 2200);
-    return () => window.clearInterval(timer);
-  }, []);
 
   const copySkill = async () => {
     try {
@@ -64,7 +35,7 @@ export function HomePage({ onSelectCategory }: HomePageProps) {
     const picked = SHOWCASE_SLUGS.map((slug) =>
       REGISTERED_COMPONENTS.find((c) => c.meta.slug === slug),
     ).filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
-    return picked.slice(0, 6);
+    return picked;
   }, []);
 
   const categoryCounts = React.useMemo(() => {
@@ -75,13 +46,8 @@ export function HomePage({ onSelectCategory }: HomePageProps) {
     return map;
   }, []);
 
-  const openCategory = (id: CueCategoryId) => {
-    onSelectCategory?.(id);
-    navigate("/components");
-  };
-
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-24 pt-14 sm:px-6 sm:pt-22">
+    <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
       {/* Centered Minimalist Gallery Hero */}
       <section className="flex flex-col items-center text-center">
         <CueKitMark className="size-11 shadow-sm" />
@@ -92,23 +58,19 @@ export function HomePage({ onSelectCategory }: HomePageProps) {
 
         <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-[17px]">
           {t(
-            "开源的 React 19 + Tailwind v4 微交互组件画廊。1:1 实景试玩、单文件源码复制、兼容 shadcn CLI，也支持装上 Skill 让编程 Agent 自动检索拉取。",
-            "Open-source React 19 + Tailwind v4 micro-interaction gallery. Play live at 1:1 scale, copy clean standalone code, install via shadcn CLI, or let your coding agent pull components automatically.",
+            "为 AI 界面设计的开源 React 组件。从输入、运行到结果交付，每个组件都能直接试玩和安装。",
+            "Open-source React components for AI interfaces. Try and install the pieces you need, from composing a prompt to delivering the result.",
           )}
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              onSelectCategory?.(null);
-              navigate("/components");
-            }}
+          <SiteLink
+            href="/components"
             className="inline-flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-foreground px-6 text-sm font-medium text-background transition-all hover:opacity-90 active:scale-[0.97]"
           >
             <span className="inline-block">{t(`浏览全部 ${REGISTERED_COMPONENTS.length} 个组件`, `Browse ${REGISTERED_COMPONENTS.length} Components`)}</span>
             <ArrowRight className="size-4 shrink-0" />
-          </button>
+          </SiteLink>
 
           <button
             type="button"
@@ -136,131 +98,23 @@ export function HomePage({ onSelectCategory }: HomePageProps) {
         </button>
       </section>
 
-      {/* Flagship Gallery Showcase — open on the gallery wall, zero heavy nested chrome */}
-      <section className="mt-20">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-              {t("精选展品", "Featured Showcase")}
-            </h2>
-            <div className="hidden sm:block">
-              <ThinkingPill
-                state={pillState}
-                elapsedSeconds={1.2}
-                labels={
-                  locale === "en"
-                    ? {
-                        thinking: "Understanding context",
-                        searching: "Searching gallery index",
-                        tool: "Verifying source hash",
-                        done: "Ready to paste",
-                      }
-                    : undefined
-                }
-              />
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              onSelectCategory?.(null);
-              navigate("/components");
-            }}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-muted/65 px-4 text-xs font-medium text-foreground transition-colors hover:bg-muted active:scale-95"
+      <section className="mt-14 sm:mt-16">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+            {t("精选组件", "Featured components")}
+          </h2>
+          <SiteLink
+            href={catalogHref({ view: "feed" })}
+            className="inline-flex min-h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
-            <span className="inline-block">
-              {t(
-                `浏览全部 ${REGISTERED_COMPONENTS.length} 个组件`,
-                `View all ${REGISTERED_COMPONENTS.length} components`,
-              )}
-            </span>
-            <ArrowRight className="size-3.5 shrink-0" />
-          </button>
+            {t("直接试玩", "Try in Feed")}
+            <ArrowRight aria-hidden="true" className="size-3.5" />
+          </SiteLink>
         </div>
-
-        <div className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2">
-          {featuredEntries.map((entry) => {
-            const { meta } = entry;
-            return (
-              <div key={meta.slug} className="group flex flex-col gap-3.5">
-                <div
-                  onClick={() => navigate(`/components/${meta.slug}`)}
-                  role="link"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      navigate(`/components/${meta.slug}`);
-                    }
-                  }}
-                  className="cuekit-stage-grid relative flex h-[310px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl bg-stage p-6 ring-1 ring-inset ring-foreground/[0.04] transition-shadow group-hover:ring-foreground/[0.11]"
-                >
-                  <div
-                    className="pointer-events-none flex w-full items-center justify-center"
-                    aria-hidden="true"
-                  >
-                    <LazyDemoStage entry={entry} compact locale={locale} eager />
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/components/${meta.slug}`)}
-                  className="flex cursor-pointer flex-col items-start px-1 text-left"
-                >
-                  <div className="flex w-full items-center justify-between gap-2">
-                    <h3 className="text-[15.5px] font-medium tracking-tight text-foreground group-hover:underline">
-                      {meta.name[locale]}
-                    </h3>
-                    <ArrowRight className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-                  </div>
-                  <p className="mt-1 line-clamp-2 text-[13.5px] leading-relaxed text-muted-foreground">
-                    {meta.description[locale]}
-                  </p>
-                </button>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-muted/40 px-5 py-3.5">
-          <div className="flex items-center gap-3">
-            <StreamingActions
-              streaming={false}
-              content="CueKit AI-Native Registry"
-              labels={
-                locale === "en"
-                  ? {
-                      copy: "Copy",
-                      copied: "Copied",
-                      regenerate: "Regenerate",
-                      helpful: "Helpful",
-                      notHelpful: "Not helpful",
-                      streaming: "Generating...",
-                    }
-                  : undefined
-              }
-            />
-            <span className="hidden text-xs text-muted-foreground sm:inline">
-              {t(
-                `共收录 ${REGISTERED_COMPONENTS.length} 个组件 · 一套源码同步分发展示站 / shadcn / AI Skill`,
-                `${REGISTERED_COMPONENTS.length} components · One source for Gallery, shadcn CLI & AI Skill`,
-              )}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              onSelectCategory?.(null);
-              navigate("/components");
-            }}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-foreground px-3.5 text-xs font-medium text-background transition-opacity hover:opacity-90 active:scale-95"
-          >
-            <span className="inline-block">
-              {t("进入组件库", "Open Gallery")}
-            </span>
-            <ArrowRight className="size-3.5 shrink-0" />
-          </button>
+        <div className="grid grid-cols-1 gap-x-6 gap-y-9 md:grid-cols-2">
+          {featuredEntries.map((entry) => (
+            <GalleryTile key={entry.meta.slug} entry={entry} href={`/components/${entry.meta.slug}`} />
+          ))}
         </div>
       </section>
 
@@ -290,7 +144,7 @@ export function HomePage({ onSelectCategory }: HomePageProps) {
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => openCategory(cat.id)}
+                onClick={() => navigate(catalogHref({ category: cat.id }))}
                 className="group flex cursor-pointer flex-col justify-between rounded-2xl bg-muted/40 p-4 text-left transition-colors hover:bg-muted/75"
               >
                 <div>

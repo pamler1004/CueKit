@@ -1,293 +1,171 @@
 import * as React from "react";
-import { ArrowRight, Check, Copy, LayoutGrid, List, Rows3, Search } from "lucide-react";
-import { CUE_CATEGORIES, type CueCategoryId } from "@registry/schema";
+import { ArrowRight, Check, ChevronDown, Copy, LayoutGrid, List, Rows3, Search, X } from "lucide-react";
+import { CUE_CATEGORIES } from "@registry/schema";
 import { REGISTERED_COMPONENTS } from "@/generated/registry";
 import { useApp } from "@/context/app-context";
 import { fetchComponentCode } from "@/hooks/use-component-code";
-import { LazyDemoStage } from "@/components/docs/lazy-demo-stage";
+import { GalleryTile } from "@/components/docs/gallery-tile";
 import { FeedStageCard } from "@/components/docs/feed-stage-card";
+import { SiteLink } from "@/components/shell/site-link";
+import { catalogDetailHref, catalogHref, type CatalogState } from "@/lib/catalog-location";
 import { cn } from "@/lib/utils";
 
-interface CatalogPageProps {
-  activeCategory: CueCategoryId | null;
-  onSelectCategory: (cat: CueCategoryId | null) => void;
-}
+const views = [
+  { id: "grid", icon: LayoutGrid, label: { zh: "网格", en: "Grid" } },
+  { id: "feed", icon: Rows3, label: { zh: "展台流", en: "Feed" } },
+  { id: "list", icon: List, label: { zh: "列表", en: "List" } },
+] as const;
 
-export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPageProps) {
+export function CatalogPage({ state }: { state: CatalogState }) {
   const { t, locale, navigate } = useApp();
-  const [view, setView] = React.useState<"grid" | "feed" | "list">("grid");
-  const [filter, setFilter] = React.useState("");
-  const [copiedSlug, setCopiedSlug] = React.useState<string | null>(null);
+  const { category, view, query } = state;
+  const filterRef = React.useRef<HTMLInputElement>(null);
+  const categoryInfo = CUE_CATEGORIES.find((item) => item.id === category);
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
 
-  const quickCopy = async (event: React.MouseEvent, slug: string) => {
-    event.stopPropagation();
-    try {
-      const payload = await fetchComponentCode(slug);
-      const bundle = payload.files.map((f) => f.content).join("\n\n");
-      await navigator.clipboard.writeText(bundle);
-      setCopiedSlug(slug);
-      window.setTimeout(() => setCopiedSlug((curr) => (curr === slug ? null : curr)), 1400);
-    } catch {
-      // Ignore clipboard/fetch errors
-    }
-  };
+  const sections = CUE_CATEGORIES.filter(({ id }) => !category || category === id)
+    .map((section) => ({
+      ...section,
+      items: REGISTERED_COMPONENTS.filter(({ meta }) => {
+        if (meta.category !== section.id) return false;
+        if (!words.length) return true;
+        const haystack = [
+          meta.slug, meta.name.zh, meta.name.en, meta.description.zh, meta.description.en,
+          ...meta.discovery.searchTerms, ...meta.discovery.useCases,
+        ].join(" ").toLowerCase();
+        return words.every((word) => haystack.includes(word));
+      }),
+    }))
+    .filter(({ items }) => items.length > 0);
+  const count = sections.reduce((sum, { items }) => sum + items.length, 0);
 
-  const filtered = React.useMemo(() => {
-    const q = filter.trim().toLowerCase();
-    return REGISTERED_COMPONENTS.filter(({ meta }) => {
-      if (activeCategory && meta.category !== activeCategory) return false;
-      if (!q) return true;
-      const haystack = [
-        meta.slug,
-        meta.name.zh,
-        meta.name.en,
-        meta.description.zh,
-        meta.description.en,
-        ...meta.discovery.searchTerms,
-      ]
-        .join(" ")
-        .toLowerCase();
-      return q.split(/\s+/).every((word) => haystack.includes(word));
-    });
-  }, [activeCategory, filter]);
-
-  const sections = React.useMemo(() => {
-    const cats = activeCategory
-      ? CUE_CATEGORIES.filter((c) => c.id === activeCategory)
-      : CUE_CATEGORIES;
-    return cats
-      .map((cat) => ({
-        ...cat,
-        items: filtered.filter((c) => c.meta.category === cat.id),
-      }))
-      .filter((s) => s.items.length > 0);
-  }, [activeCategory, filtered]);
+  function updateFilter(query: string) {
+    navigate(catalogHref({ ...state, query }), { replace: true, scroll: false });
+  }
 
   return (
-    <div className="min-w-0 flex-1 pb-24">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            {t("组件库", "Components")}
-          </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            {t(
-              "点开任意组件即可实时试玩、复制源码、下载 ZIP 或一键复制给 AI。",
-              "Click any component to interact live, copy source, download ZIP, or hand off to your coding agent.",
-            )}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {/* Grid / Feed / List segmented pill */}
-          <div className="inline-flex rounded-full bg-muted/60 p-0.5">
-            <button
-              type="button"
-              onClick={() => setView("grid")}
-              className={cn(
-                "inline-flex h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs transition-colors",
-                view === "grid"
-                  ? "bg-background font-medium text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <LayoutGrid className="size-3.5 shrink-0" />
-              <span className="inline-block">{t("网格", "Grid")}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setView("feed")}
-              className={cn(
-                "inline-flex h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs transition-colors",
-                view === "feed"
-                  ? "bg-background font-medium text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <Rows3 className="size-3.5 shrink-0" />
-              <span className="inline-block">{t("展台流", "Feed")}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setView("list")}
-              className={cn(
-                "inline-flex h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs transition-colors",
-                view === "list"
-                  ? "bg-background font-medium text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <List className="size-3.5 shrink-0" />
-              <span className="inline-block">{t("列表", "List")}</span>
-            </button>
-          </div>
-
-          {/* Inline filter input */}
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <input
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              placeholder={t("筛选组件...", "Filter...")}
-              className="h-8 w-40 rounded-full bg-muted/55 pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground/75 transition-colors focus:bg-muted/90 focus:outline-none sm:w-52"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Category quick filter chips (mobile/tablet only — desktop uses left sidebar) */}
-      <div className="mt-5 flex flex-wrap items-center gap-1.5 lg:hidden">
-        <button
-          type="button"
-          onClick={() => onSelectCategory(null)}
-          className={cn(
-            "h-7 cursor-pointer whitespace-nowrap rounded-full px-3 text-xs transition-colors",
-            !activeCategory
-              ? "bg-foreground font-medium text-background"
-              : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",
+    <div className="min-w-0 pb-24">
+      <header>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          {categoryInfo?.label[locale] ?? t("组件库", "Components")}
+        </h1>
+        <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
+          {categoryInfo?.description[locale] ?? t(
+            "按用途浏览组件，用展台流直接试玩和查看源码。",
+            "Browse by purpose, or switch to Feed to try components and see their source in place.",
           )}
-        >
-          <span className="inline-block">{t("全部", "All")} ({REGISTERED_COMPONENTS.length})</span>
-        </button>
-        {CUE_CATEGORIES.filter((cat) =>
-          REGISTERED_COMPONENTS.some((c) => c.meta.category === cat.id),
-        ).map((cat) => {
-          const count = REGISTERED_COMPONENTS.filter((c) => c.meta.category === cat.id).length;
-          const active = activeCategory === cat.id;
-          return (
+        </p>
+      </header>
+
+      <div className="mt-6 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div role="group" aria-label={t("浏览方式", "View mode")} className="inline-flex self-start rounded-full bg-muted/60 p-0.5">
+          {views.map(({ id, icon: Icon, label }) => (
             <button
-              key={cat.id}
+              key={id}
               type="button"
-              onClick={() => onSelectCategory(active ? null : cat.id)}
+              aria-pressed={view === id}
+              onClick={() => navigate(catalogHref({ ...state, view: id }), { scroll: false })}
               className={cn(
-                "h-7 cursor-pointer whitespace-nowrap rounded-full px-3 text-xs transition-colors",
-                active
-                  ? "bg-foreground font-medium text-background"
-                  : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",
+                "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none",
+                view === id ? "bg-background font-medium text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <span className="inline-block">{cat.label[locale]} ({count})</span>
+              <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+              {label[locale]}
             </button>
-          );
-        })}
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2 xl:w-64">
+          <div className="relative min-w-0 max-w-[46%] shrink-0 lg:hidden">
+            <select
+              value={category ?? ""}
+              aria-label={t("组件分类", "Component category")}
+              onChange={(event) => {
+                const next = CUE_CATEGORIES.find(({ id }) => id === event.target.value);
+                navigate(catalogHref({ ...state, category: next?.id ?? null }));
+              }}
+              className="h-9 max-w-full appearance-none rounded-full bg-muted/60 pl-3 pr-8 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <option value="">{t("全部分类", "All categories")}</option>
+              {CUE_CATEGORIES.map(({ id, label }) => <option value={id} key={id}>{label[locale]}</option>)}
+            </select>
+            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          </div>
+          <div role="search" aria-label={t("组件库筛选", "Filter the catalog")} className="relative min-w-0 flex-1">
+            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              ref={filterRef}
+              value={query}
+              onChange={(event) => updateFilter(event.target.value)}
+              aria-label={t("筛选组件", "Filter components")}
+              placeholder={t("按名称或用途筛选", "Filter components")}
+              className="h-9 w-full rounded-full bg-muted/60 pl-9 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            />
+            {query && (
+              <button
+                type="button"
+                aria-label={t("清除筛选", "Clear filter")}
+                onClick={() => { updateFilter(""); filterRef.current?.focus(); }}
+                className="absolute right-1 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
-      {sections.length === 0 ? (
-        <div className="mt-16 rounded-2xl bg-muted/35 py-16 text-center text-sm text-muted-foreground">
-          {t("没有符合筛选条件的组件。", "No components match your filter.")}
+      <p role="status" className="mt-4 text-xs tabular-nums text-muted-foreground">
+        {t(`${count} 个组件`, `${count} ${count === 1 ? "component" : "components"}`)}
+      </p>
+
+      {count === 0 ? (
+        <div className="mt-5 rounded-2xl bg-muted/35 px-4 py-12 text-center text-sm">
+          <p>{t("没有符合条件的组件", "No matching components")}</p>
+          {query && <button type="button" onClick={() => { updateFilter(""); filterRef.current?.focus(); }} className="mt-3 min-h-8 rounded-full bg-background px-4 text-xs font-medium">
+            {t("清除筛选", "Clear filter")}
+          </button>}
         </div>
       ) : (
-        <div className="mt-10 space-y-12">
+        <div className="mt-5 space-y-12">
           {sections.map((section) => (
-            <section key={section.id}>
-              <div className="mb-4 flex items-baseline gap-2">
-                <h2 className="text-base font-semibold tracking-tight text-foreground">
-                  {section.label[locale]}
-                </h2>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {section.items.length}
-                </span>
-              </div>
-
+            <section key={section.id} aria-labelledby={`catalog-${section.id}`}>
+              <h2 id={`catalog-${section.id}`} className={cn("mb-4 text-base font-semibold tracking-tight", category && "sr-only")}>
+                {section.label[locale]}
+              </h2>
               {view === "grid" ? (
-                <ul className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2">
-                  {section.items.map((entry) => {
-                    const { meta } = entry;
-                    const isCopied = copiedSlug === meta.slug;
-                    return (
-                      <li key={meta.slug} className="group flex flex-col gap-3.5">
-                        <div
-                          onClick={() => navigate(`/components/${meta.slug}`)}
-                          role="link"
-                          tabIndex={0}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              navigate(`/components/${meta.slug}`);
-                            }
-                          }}
-                          className="cuekit-stage-grid relative flex h-[320px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl bg-stage p-6 ring-1 ring-inset ring-foreground/[0.04] transition-shadow group-hover:ring-foreground/[0.11]"
-                        >
-                          <button
-                            type="button"
-                            onClick={(e) => void quickCopy(e, meta.slug)}
-                            aria-label={t("复制源码", "Copy source")}
-                            title={t("复制源码", "Copy source")}
-                            className={cn(
-                              "absolute right-3 top-3 z-10 inline-flex h-7 cursor-pointer items-center gap-1 rounded-full bg-background/85 px-2.5 text-[11px] font-medium text-muted-foreground backdrop-blur-xs transition-[opacity,color,background-color,transform] duration-150 hover:bg-background hover:text-foreground active:scale-95",
-                              isCopied
-                                ? "opacity-100 text-emerald-600 dark:text-emerald-400"
-                                : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
-                            )}
-                          >
-                            {isCopied ? (
-                              <>
-                                <Check className="size-3" />
-                                <span>{t("已复制", "Copied")}</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="size-3" />
-                                <span>{t("复制", "Copy")}</span>
-                              </>
-                            )}
-                          </button>
-                          <div
-                            className="pointer-events-none flex w-full items-center justify-center"
-                            aria-hidden="true"
-                          >
-                            <LazyDemoStage entry={entry} compact locale={locale} />
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => navigate(`/components/${meta.slug}`)}
-                          className="cursor-pointer px-1 text-left"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <h3 className="text-[15.5px] font-medium tracking-tight text-foreground group-hover:underline">
-                              {meta.name[locale]}
-                            </h3>
-                            <ArrowRight className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-                          </div>
-                          <p className="mt-1 line-clamp-2 text-[13.5px] leading-relaxed text-muted-foreground">
-                            {meta.description[locale]}
-                          </p>
-                        </button>
-                      </li>
-                    );
-                  })}
+                <ul className="grid grid-cols-1 gap-x-6 gap-y-9 md:grid-cols-2">
+                  {section.items.map((entry) => (
+                    <li key={entry.meta.slug} className="min-w-0">
+                      <GalleryTile
+                        entry={entry}
+                        href={catalogDetailHref(entry.meta.slug, state)}
+                        action={<QuickCopy slug={entry.meta.slug} name={entry.meta.name[locale]} />}
+                      />
+                    </li>
+                  ))}
                 </ul>
               ) : view === "feed" ? (
-                <div className="mx-auto max-w-3xl space-y-12">
+                <div className="mx-auto max-w-3xl space-y-10">
                   {section.items.map((entry) => (
-                    <FeedStageCard key={entry.meta.slug} entry={entry} />
+                    <FeedStageCard key={entry.meta.slug} entry={entry} href={catalogDetailHref(entry.meta.slug, state)} />
                   ))}
                 </div>
               ) : (
                 <ul className="space-y-1">
                   {section.items.map(({ meta }) => (
                     <li key={meta.slug}>
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/components/${meta.slug}`)}
-                        className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl px-3.5 py-3 text-left transition-colors hover:bg-muted/55"
+                      <SiteLink
+                        href={catalogDetailHref(meta.slug, state)}
+                        className="flex min-h-14 items-center justify-between gap-4 rounded-xl px-3.5 py-2.5 transition-colors hover:bg-muted/55 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
                       >
                         <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-foreground">
-                              {meta.name[locale]}
-                            </span>
-                            <span className="font-mono text-xs text-muted-foreground">
-                              {meta.slug}
-                            </span>
-                          </div>
-                          <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                            {meta.description[locale]}
-                          </p>
+                          <h3 className="text-sm font-medium">{meta.name[locale]}</h3>
+                          <p className="mt-1 truncate text-xs text-muted-foreground">{meta.description[locale]}</p>
                         </div>
-                        <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
-                      </button>
+                        <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                      </SiteLink>
                     </li>
                   ))}
                 </ul>
@@ -297,5 +175,53 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
         </div>
       )}
     </div>
+  );
+}
+
+function QuickCopy({ slug, name }: { slug: string; name: string }) {
+  const { t } = useApp();
+  const [status, setStatus] = React.useState<"idle" | "loading" | "copied" | "error">("idle");
+
+  React.useEffect(() => {
+    if (status !== "copied" && status !== "error") return;
+    const timer = window.setTimeout(() => setStatus("idle"), 2000);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
+  async function copy() {
+    setStatus("loading");
+    try {
+      const { files } = await fetchComponentCode(slug);
+      await navigator.clipboard.writeText(files.map(({ content }) => content).join("\n\n"));
+      setStatus("copied");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  const label = status === "copied" ? t("已复制", "Copied")
+    : status === "error" ? t("复制失败", "Copy failed")
+    : status === "loading" ? t("读取源码", "Loading source")
+    : t("复制源码", "Copy source");
+  const Icon = status === "copied" ? Check : Copy;
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => void copy()}
+        disabled={status === "loading"}
+        aria-label={`${label} · ${name}`}
+        title={label}
+        className={cn(
+          "inline-flex h-8 items-center gap-1.5 rounded-full bg-background/95 px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring",
+          status === "idle" && "[@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
+        )}
+      >
+        <Icon aria-hidden="true" className="size-3.5" />
+        {status !== "idle" && label}
+      </button>
+      <span role="status" className="sr-only">{status !== "idle" && label}</span>
+    </>
   );
 }

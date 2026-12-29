@@ -1,5 +1,4 @@
 import * as React from "react";
-import type { CueCategoryId } from "@registry/schema";
 import { AppProvider, useApp } from "@/context/app-context";
 import { SiteHeader } from "@/components/shell/site-header";
 import { SiteFooter } from "@/components/shell/site-footer";
@@ -7,13 +6,14 @@ import { CommandSearch } from "@/components/shell/command-search";
 import { DocsSidebar } from "@/components/docs/docs-sidebar";
 import { ComponentDetail } from "@/components/docs/component-detail";
 import { HomePage } from "@/pages/home-page";
+import { catalogHref, readCatalogState } from "@/lib/catalog-location";
 import { CatalogPage } from "@/pages/catalog-page";
 import { AiDocsPage } from "@/pages/ai-docs-page";
 import { InstallDocsPage } from "@/pages/install-docs-page";
 
 function AppShell() {
-  const { route } = useApp();
-  const [activeCategory, setActiveCategory] = React.useState<CueCategoryId | null>(null);
+  const { route, routeSearch } = useApp();
+  const catalogState = readCatalogState(route === "/components" ? routeSearch : "");
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
 
   const isHome = route === "/";
@@ -27,28 +27,25 @@ function AppShell() {
 
       <div className="flex-1">
         {isHome ? (
-          <HomePage onSelectCategory={setActiveCategory} />
+          <HomePage />
         ) : (
           <div className="mx-auto flex max-w-[1440px] items-start gap-8 px-4 pt-6 sm:px-6 lg:gap-10">
             <DocsSidebar
-              activeCategory={activeCategory}
-              onSelectCategory={setActiveCategory}
+              activeCategory={catalogState.category}
+              getCategoryHref={(category) => catalogHref({ ...catalogState, category })}
               mobileOpen={mobileNavOpen}
               onCloseMobile={() => setMobileNavOpen(false)}
             />
 
             <main className="min-w-0 flex-1">
               {isDetail ? (
-                <ComponentDetail slug={slug} />
+                <ComponentDetail key={slug} slug={slug} />
               ) : route === "/docs/ai" ? (
                 <AiDocsPage />
               ) : route === "/docs/install" ? (
                 <InstallDocsPage />
               ) : (
-                <CatalogPage
-                  activeCategory={activeCategory}
-                  onSelectCategory={setActiveCategory}
-                />
+                <CatalogPage state={catalogState} />
               )}
             </main>
           </div>

@@ -15,7 +15,8 @@ interface AppContextValue {
   theme: Theme;
   toggleTheme: (source?: HTMLElement) => void;
   route: string;
-  navigate: (to: string) => void;
+  routeSearch: string;
+  navigate: (to: string, options?: { replace?: boolean; scroll?: boolean }) => void;
   searchOpen: boolean;
   setSearchOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
@@ -34,9 +35,10 @@ function normalizeRoutePath(raw: string): string {
 function readInitialRoute(): string {
   const hash = window.location.hash.replace(/^#/, "");
   if (hash.startsWith("/")) {
-    const normalized = normalizeRoutePath(hash);
+    const legacy = new URL(hash, window.location.origin);
+    const normalized = normalizeRoutePath(legacy.pathname);
     try {
-      window.history.replaceState(null, "", normalized);
+      window.history.replaceState(window.history.state, "", normalized + legacy.search);
     } catch {
       // Ignore history API errors in restricted environments
     }
@@ -74,7 +76,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.classList.contains("dark") ? "dark" : "light",
   );
 
-  const [route, setRoute] = React.useState<string>(() => readInitialRoute());
+  const [route, setRoute] = React.useState(readInitialRoute);
+  const [routeSearch, setRouteSearch] = React.useState(() => window.location.search);
   const [searchOpen, setSearchOpen] = React.useState(false);
 
   const commitLocale = React.useCallback((next: Locale) => {
@@ -122,22 +125,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     syncDynamicFavicon(theme);
   }, [theme]);
 
-  const navigate = React.useCallback((to: string) => {
-    const normalized = normalizeRoutePath(to);
-    if (window.location.pathname !== normalized || window.location.hash) {
-      try {
-        window.history.pushState(null, "", normalized);
-      } catch {
-        window.location.hash = normalized;
-      }
+  const navigate = React.useCallback((
+    to: string,
+    { replace = false, scroll = true }: { replace?: boolean; scroll?: boolean } = {},
+  ) => {
+    const target = new URL(to, window.location.origin);
+    const pathname = normalizeRoutePath(target.pathname);
+    const href = pathname + target.search;
+    if (window.location.pathname + window.location.search !== href || window.location.hash) {
+      if (replace) window.history.replaceState(window.history.state, "", href);
+      else window.history.pushState(null, "", href);
     }
-    setRoute(normalized);
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-    window.dispatchEvent(new Event(SYNC_SCROLL_HEADER_EVENT));
+    setRoute(pathname);
+    setRouteSearch(target.search);
+    if (scroll) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      window.dispatchEvent(new Event(SYNC_SCROLL_HEADER_EVENT));
+    }
   }, []);
 
   React.useEffect(() => {
-    const onRouteChange = () => setRoute(readInitialRoute());
+    const onRouteChange = () => {
+      setRoute(readInitialRoute());
+      setRouteSearch(window.location.search);
+    };
     window.addEventListener("popstate", onRouteChange);
     window.addEventListener("hashchange", onRouteChange);
     return () => {
@@ -187,6 +198,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         theme,
         toggleTheme,
         route,
+        routeSearch,
         navigate,
         searchOpen,
         setSearchOpen,

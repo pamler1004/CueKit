@@ -35,6 +35,11 @@ export function useComponentCode(slug: string) {
     () => codeCache.get(slug) ?? null,
   );
   const [error, setError] = React.useState<string | null>(null);
+  const [attempt, setAttempt] = React.useState(0);
+  const retry = () => {
+    setError(null);
+    setAttempt((value) => value + 1);
+  };
 
   React.useEffect(() => {
     let active = true;
@@ -61,7 +66,7 @@ export function useComponentCode(slug: string) {
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, attempt]);
 
-  return { data, loading: !data && !error, error };
+  return { data, loading: !data && !error, error, retry };
 }

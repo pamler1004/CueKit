@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *):not(:where([data-stage-light], [data-stage-light] *)));
 
 @theme inline {
   --color-background: var(--background);
@@ -31,7 +31,7 @@
   --font-mono: var(--font-site-mono);
 }
 
-:root {
+:root, [data-stage-light] {
   --font-site-sans: "Inter", "MiSans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-site-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
 
@@ -166,8 +166,8 @@
 .cuekit-shiki .shiki span {
   color: var(--shiki-light);
 }
-.dark .cuekit-shiki .shiki,
-.dark .cuekit-shiki .shiki span {
+.dark .cuekit-shiki .shiki:not(:where([data-stage-light] *)),
+.dark .cuekit-shiki .shiki span:not(:where([data-stage-light] *)) {
   color: var(--shiki-dark);
 }
 

@@ -1,6 +1,5 @@
 import * as React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { strToU8, zipSync } from "fflate";
 import {
   Check,
   ChevronDown,
@@ -19,6 +18,7 @@ import { cn } from "@/lib/utils";
 export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
   const { t, locale } = useApp();
   const [open, setOpen] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
   const rootRef = React.useRef<HTMLDivElement>(null);
   const reduced = Boolean(useReducedMotion());
@@ -47,7 +47,7 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
         .join("\n\n");
       await copyText("source", bundle);
     } catch {
-      // Ignore fetch errors
+      setFailed(true);
     }
   };
 
@@ -68,7 +68,7 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
         "",
         "## Usage",
         "```tsx",
-        meta.usage,
+        payload.docs.usage,
         "```",
         "",
         "## Source Code",
@@ -77,11 +77,11 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
         "```",
         "",
         "## Recreation Prompt",
-        meta.recreationPrompt,
+        payload.docs.recreationPrompt,
       ].join("\n");
       await copyText("markdown", md);
     } catch {
-      // Ignore fetch errors
+      setFailed(true);
     }
   };
 
@@ -94,19 +94,19 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
         setOpen(false);
       }, 850);
     } catch {
-      // Ignore restricted clipboard environments
+      setFailed(true);
     }
   };
 
   const downloadZip = async () => {
     try {
-      const payload = await fetchComponentCode(entry.meta.slug);
+      const [payload, { strToU8, zipSync }] = await Promise.all([fetchComponentCode(entry.meta.slug), import("fflate")]);
       const zipInput: Record<string, Uint8Array> = {};
       for (const file of payload.files) {
         zipInput[file.fileName] = strToU8(file.content);
       }
       zipInput["README.md"] = strToU8(
-        `# ${entry.meta.name.en}\n\nDependencies: ${entry.meta.dependencies.join(", ") || "none"}\n\n## Usage\n\n\`\`\`tsx\n${entry.meta.usage}\n\`\`\`\n`,
+        `# ${entry.meta.name.en}\n\nDependencies: ${entry.meta.dependencies.join(", ") || "none"}\n\n## Usage\n\n\`\`\`tsx\n${payload.docs.usage}\n\`\`\`\n`,
       );
       const archive = zipSync(zipInput, { level: 6 });
       const bytes = new Uint8Array(archive.byteLength);
@@ -120,18 +120,41 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setOpen(false);
     } catch {
-      // Ignore fetch/zip errors
+      setFailed(true);
     }
   };
 
-  const aiQuickPrompt = `Help me integrate the CueKit component "${entry.meta.name[locale]}" (${entry.meta.slug}) into my React + Tailwind project.\n\n${entry.meta.recreationPrompt}`;
+  // Open on the click gesture, then fill the destination once the prompt is ready.
+  const openInAgent = async (target: string) => {
+    const tab = window.open("about:blank", "_blank");
+    if (!tab) { setFailed(true); return; }
+    tab.opener = null;
+    try {
+      const { docs } = await fetchComponentCode(entry.meta.slug);
+      const prompt = `Help me integrate "${entry.meta.name[locale]}" (${entry.meta.slug}) into my React + Tailwind project.\n\n${docs.recreationPrompt}`;
+      tab.location.replace(target + encodeURIComponent(prompt));
+      setOpen(false);
+    } catch {
+      tab.close();
+      setFailed(true);
+    }
+  };
+
+  const copyPrompt = async () => {
+    try {
+      const { docs } = await fetchComponentCode(entry.meta.slug);
+      await copyText("prompt", docs.recreationPrompt);
+    } catch {
+      setFailed(true);
+    }
+  };
 
   const actions = [
     {
       id: "prompt",
       label: t("复制复现提示词", "Copy prompt"),
       icon: Sparkles,
-      onClick: () => copyText("prompt", entry.meta.recreationPrompt),
+      onClick: () => void copyPrompt(),
     },
     {
       id: "source",
@@ -155,19 +178,13 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
       id: "claude",
       label: t("在 Claude 中打开", "Open in Claude"),
       icon: ExternalLink,
-      onClick: () => {
-        window.open(`https://claude.ai/new?q=${encodeURIComponent(aiQuickPrompt)}`, "_blank", "noopener,noreferrer");
-        setOpen(false);
-      },
+      onClick: () => void openInAgent("https://claude.ai/new?q="),
     },
     {
       id: "chatgpt",
       label: t("在 ChatGPT 中打开", "Open in ChatGPT"),
       icon: ExternalLink,
-      onClick: () => {
-        window.open(`https://chatgpt.com/?q=${encodeURIComponent(aiQuickPrompt)}`, "_blank", "noopener,noreferrer");
-        setOpen(false);
-      },
+      onClick: () => void openInAgent("https://chatgpt.com/?q="),
     },
   ];
 
@@ -177,7 +194,7 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => { setFailed(false); setOpen((prev) => !prev); }}
         className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-muted/65 px-3 text-[13px] font-medium text-foreground/85 transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground active:scale-95"
       >
         <Sparkles className="size-3.5" />
@@ -210,7 +227,7 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
                   key={item.id}
                   role="menuitem"
                   type="button"
-                  onClick={item.onClick}
+                  onClick={() => { setFailed(false); item.onClick(); }}
                   className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
                   <Icon className={cn("size-4 shrink-0", isCopied && "text-emerald-500")} />
@@ -218,6 +235,7 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
                 </button>
               );
             })}
+            {failed && <p role="status" className="px-3 py-2 text-xs text-muted-foreground">{t("操作失败，请重试。", "Action failed. Try again.")}</p>}
           </motion.div>
         )}
       </AnimatePresence>
