@@ -58,6 +58,11 @@ Requirements:
       type: "string",
       description: { zh: "自定义外层类名", en: "Additional wrapper classes" },
     },
+    {
+      name: "labels",
+      type: "Partial<Record<ThinkingState, string>>",
+      description: { zh: "按状态覆盖内置默认文案（内置为中文），用于多语言；单个实例仍以 label 为准", en: "Per-state overrides for the built-in default copy (Chinese) — use for localization; `label` still wins per instance" },
+    },
   ],
   discovery: {
     category: "feedback",

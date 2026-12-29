@@ -2,20 +2,41 @@
 
 import { useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Bell, CircleCheck, CircleAlert, TriangleAlert, LoaderCircle, X, ChevronsUpDown } from "lucide-react";
+import { Bell, CircleCheck, CircleAlert, TriangleAlert, LoaderCircle, X, ChevronsUpDown, ChevronsDownUp } from "lucide-react";
 
 const statuses = {
-  default: [Bell, "text-muted-foreground", "通知"],
-  success: [CircleCheck, "text-emerald-500", "成功"],
-  warning: [TriangleAlert, "text-amber-500", "警告"],
-  error: [CircleAlert, "text-rose-500", "错误"],
-  loading: [LoaderCircle, "text-muted-foreground", "加载中"],
+  default: [Bell, "text-muted-foreground"],
+  success: [CircleCheck, "text-emerald-500"],
+  warning: [TriangleAlert, "text-amber-500"],
+  error: [CircleAlert, "text-rose-500"],
+  loading: [LoaderCircle, "text-muted-foreground"],
 } as const;
+
+export type GlassToastVariant = keyof typeof statuses;
+
+export interface GlassToastLabels {
+  /** Accessible name of the notification region. */
+  region: string;
+  expand: string;
+  collapse: string;
+  /** Accessible name for each dismiss button. */
+  dismiss: (title: string) => string;
+  /** Screen-reader prefix announced before each title. */
+  variants: Record<GlassToastVariant, string>;
+}
+
+const DEFAULT_LABELS: GlassToastLabels = {
+  region: "通知",
+  expand: "展开通知",
+  collapse: "收起通知",
+  dismiss: (title) => `关闭 ${title}`,
+  variants: { default: "通知", success: "成功", warning: "警告", error: "错误", loading: "加载中" },
+};
 
 export interface GlassToastItem {
   id: string;
   title: string;
-  variant?: keyof typeof statuses;
+  variant?: GlassToastVariant;
   action?: { label: string; onClick: () => void };
 }
 
@@ -23,6 +44,9 @@ export interface GlassToastStackProps {
   items?: readonly GlassToastItem[];
   defaultItems?: readonly GlassToastItem[];
   onDismiss?: (id: string) => void;
+  /** Override built-in accessible strings (e.g. for English UIs). */
+  labels?: Partial<Omit<GlassToastLabels, "variants">> & { variants?: Partial<GlassToastLabels["variants"]> };
+  className?: string;
 }
 
 const button =
@@ -31,7 +55,12 @@ const iconButton =
   button +
   " grid size-8 place-items-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
 
-export function GlassToastStack({ items, defaultItems = [], onDismiss }: GlassToastStackProps) {
+export function GlassToastStack({ items, defaultItems = [], onDismiss, labels, className = "" }: GlassToastStackProps) {
+  const text: GlassToastLabels = {
+    ...DEFAULT_LABELS,
+    ...labels,
+    variants: { ...DEFAULT_LABELS.variants, ...labels?.variants },
+  };
   const [local, setLocal] = useState(defaultItems);
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
@@ -59,8 +88,8 @@ export function GlassToastStack({ items, defaultItems = [], onDismiss }: GlassTo
 
   return (
     <motion.section
-      aria-label="通知"
-      className="relative isolate w-full max-w-[380px] text-[13px] text-foreground"
+      aria-label={text.region}
+      className={`relative isolate w-full max-w-[380px] text-[13px] text-foreground ${className}`}
       initial={false}
       animate={{ height: visible.length ? 56 + (visible.length - 1) * (expanded ? 64 : 10) : 0 }}
       transition={transition}
@@ -94,12 +123,13 @@ export function GlassToastStack({ items, defaultItems = [], onDismiss }: GlassTo
       }}
     >
       <div className="sr-only" role="status" aria-atomic="true">
-        {visible[0] && `${statuses[visible[0].variant ?? "default"][2]} ${visible[0].title}`}
+        {visible[0] && `${text.variants[visible[0].variant ?? "default"]} ${visible[0].title}`}
       </div>
       <ol ref={list} id={id} tabIndex={-1} className="rounded-2xl focus-visible:ring-2 focus-visible:ring-ring">
         <AnimatePresence initial={false}>
           {visible.map(({ id: key, title, variant = "default", action }, index) => {
-            const [Icon, color, label] = statuses[variant];
+            const [Icon, color] = statuses[variant];
+            const label = text.variants[variant];
             const hidden = !expanded && index > 0;
             return (
               <motion.li
@@ -118,7 +148,7 @@ export function GlassToastStack({ items, defaultItems = [], onDismiss }: GlassTo
                     : { opacity: 0, x: 24, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }
                 }
                 transition={transition}
-                className="absolute inset-x-0 top-0 flex h-14 items-center gap-1.5 rounded-2xl border border-border bg-card/95 pl-4 pr-2 shadow-[0_4px_16px_rgba(0,0,0,0.06)] backdrop-blur-md dark:shadow-[0_6px_20px_rgba(0,0,0,0.35)]"
+                className="absolute inset-x-0 top-0 flex h-14 items-center gap-1.5 rounded-2xl border border-border/80 bg-card/90 pl-4 pr-2 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_6px_20px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-md backdrop-saturate-150 dark:bg-card/85 dark:shadow-[0_1px_2px_rgba(0,0,0,0.3),0_8px_24px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.05)]"
               >
                 <Icon
                   aria-hidden
@@ -150,18 +180,22 @@ export function GlassToastStack({ items, defaultItems = [], onDismiss }: GlassTo
                 {index === 0 && visible.length > 1 && (
                   <button
                     type="button"
-                    aria-label={expanded ? "收起通知" : "展开通知"}
+                    aria-label={expanded ? text.collapse : text.expand}
                     aria-controls={id}
                     aria-expanded={expanded}
                     className={iconButton}
                     onClick={() => setOverride(!expanded)}
                   >
-                    <ChevronsUpDown aria-hidden className="size-3.5" />
+                    {expanded ? (
+                      <ChevronsDownUp aria-hidden className="size-3.5" />
+                    ) : (
+                      <ChevronsUpDown aria-hidden className="size-3.5" />
+                    )}
                   </button>
                 )}
                 <button
                   type="button"
-                  aria-label={`关闭 ${title}`}
+                  aria-label={text.dismiss(title)}
                   className={iconButton}
                   onClick={() => dismiss(key)}
                 >

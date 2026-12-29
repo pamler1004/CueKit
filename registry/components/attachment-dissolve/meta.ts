@@ -26,6 +26,10 @@ export function Example() {
 Build a standalone React and Tailwind attachment tray with stable file IDs, Lucide image, PDF and code icons, a 0–100 progress ring and a checkmark on completion. Use Canvas2D particles and Motion popLayout for independent exits. Stop animation frames and timers on cleanup. Keep error text and progress visible with reduced motion and use neutral light and dark tokens.`,
   props: [
     {
+      name: "locale", type: '"zh" | "en"',
+      description: { zh: "上传状态、取消及移除按钮的语言，默认中文", en: "Language for status and removal controls. Defaults to Chinese." },
+    },
+    {
       name: "files", type: "Attachment[]",
       description: {
         zh: "每项包含唯一 id、name、kind（image、pdf 或 code）、大小文案 size、进度 progress（0–100）和可选错误文案 error。",

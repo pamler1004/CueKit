@@ -10,6 +10,7 @@ export interface ThinkingOrbProps {
   particleCount?: number;
   audioLevel?: number;
   interactive?: boolean;
+  ariaLabel?: string;
   className?: string;
 }
 
@@ -43,7 +44,7 @@ function createParticles(count: number): Particle[] {
       seed: (i * 1.6180339) % 1,
       phi,
       theta,
-      size: 1.15 + ((i * 7) % 5) * 0.24,
+      size: 1.05 + ((i * 7) % 5) * 0.21,
     };
   });
 }
@@ -67,17 +68,17 @@ function targetFor(
   }
 
   if (state === "thinking") {
-    // Dual intertwined orbital helices + inner core
+    // Two tilted orbital ribbons precess around a breathing core.
     const band = index % 3;
-    if (band === 0) {
-      const a = ratio * Math.PI * 10 + t * 1.45;
-      const r = 0.78 + Math.sin(a * 2 + t * 2) * 0.12;
-      return [Math.cos(a) * r, Math.sin(a * 0.5 + t) * 0.45, Math.sin(a) * r];
-    }
-    if (band === 1) {
-      const a = ratio * Math.PI * 10 - t * 1.15;
-      const r = 0.64 + Math.cos(a * 2 - t * 1.6) * 0.14;
-      return [Math.sin(a) * r, Math.cos(a) * r * 0.75, Math.cos(a * 0.5 - t) * 0.52];
+    if (band !== 2) {
+      const sign = band ? 1 : -1;
+      const a = ratio * Math.PI * 2 + t * 0.85 * sign;
+      const twist = 0.55 * sign + 0.26 * Math.sin(t * 0.74 + band);
+      const r = 0.9 + 0.055 * Math.sin(3 * a + t);
+      const x = Math.cos(a) * r;
+      const y = Math.sin(a) * (0.42 + 0.16 * Math.cos(t + band)) + 0.065 * Math.sin(a * 3 + t);
+      return [x * Math.cos(twist) - y * Math.sin(twist),
+        y * Math.cos(twist) + x * Math.sin(twist), Math.sin(a) * 0.69];
     }
     const coreR = 0.32 + Math.sin(t * 2.4 + p.seed * 8) * 0.07;
     const a = p.theta + t * 1.9;
@@ -115,6 +116,7 @@ export function ThinkingOrb({
   particleCount = 180,
   audioLevel = 0.45,
   interactive = true,
+  ariaLabel,
   className = "",
 }: ThinkingOrbProps) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
@@ -127,156 +129,145 @@ export function ThinkingOrb({
     burst: 0,
   });
 
-  stateRef.current = state;
-  audioRef.current = audioLevel;
+  const invalidate = React.useRef<(() => void) | null>(null);
+
+  React.useLayoutEffect(() => {
+    stateRef.current = state;
+    audioRef.current = audioLevel;
+    invalidate.current?.();
+  }, [state, audioLevel, className]);
 
   React.useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
 
     const particles = createParticles(particleCount);
     const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = true;
-    let rafId = 0;
-    let lastTime = performance.now();
+    const center = size / 2;
+    const scale = size * 0.36;
+    let visible = false;
+    let frame = 0;
+    let lastTime = 0;
     let elapsed = 0;
+    let color = "";
+    let aura: CanvasGradient;
+    let luminosity = 0.08;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-      },
-      { threshold: 0.05 },
-    );
-    observer.observe(canvas);
-
-    const drawFrame = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+    const schedule = () => {
+      if (visible && !document.hidden && !frame) frame = requestAnimationFrame(draw);
+    };
+    const draw = (now: number) => {
+      frame = 0;
+      if (!canvas.isConnected) return;
+      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0;
       lastTime = now;
-
-      if (!visible || document.hidden) {
-        rafId = requestAnimationFrame(drawFrame);
-        return;
-      }
-
       const reduced = reducedQuery.matches;
       if (!reduced) elapsed += dt;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const pixelSize = Math.round(size * dpr);
-      if (canvas.width !== pixelSize || canvas.height !== pixelSize) {
-        canvas.width = pixelSize;
-        canvas.height = pixelSize;
+      const pixels = Math.round(size * Math.min(window.devicePixelRatio || 1, 3));
+      if (canvas.width !== pixels || canvas.height !== pixels) {
+        canvas.width = canvas.height = pixels;
+        color = "";
       }
-
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(pixels / size, 0, 0, pixels / size, 0, 0);
       ctx.clearRect(0, 0, size, size);
-
-      const fgColor = getComputedStyle(canvas).color || "#171717";
-      const cx = size / 2;
-      const cy = size / 2;
-      const scale = size * 0.36;
-      const curState = stateRef.current;
-      const curAudio = Math.max(0, Math.min(1, audioRef.current));
+      const foreground = getComputedStyle(canvas).color;
+      if (color !== foreground) {
+        color = foreground;
+        aura = ctx.createRadialGradient(center, center, 0, center, center, size * 0.48);
+        aura.addColorStop(0, color);
+        aura.addColorStop(1, "transparent");
+      }
+      const current = stateRef.current;
+      const audio = Math.max(0, Math.min(1, audioRef.current));
       const ptr = pointerRef.current;
+      ptr.burst = reduced ? 0 : Math.max(0, ptr.burst - dt * 3.5);
+      const targetLight = current === "done" ? 0.035 : current === "listening" ? 0.06 + audio * 0.055 : 0.085;
+      luminosity += (targetLight - luminosity) * (reduced ? 1 : 1 - Math.exp(-12 * dt));
+      ctx.globalAlpha = luminosity;
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = color;
 
-      if (ptr.burst > 0) ptr.burst = Math.max(0, ptr.burst - dt * 3.5);
-
-      const spring = reduced ? 1 : Math.min(1, dt * 8.5);
-      const damping = reduced ? 0 : Math.pow(0.82, dt * 60);
-
-      const projected: Array<{ sx: number; sy: number; depth: number; radius: number }> = [];
-
+      // Exact critically damped step with velocity in units per second, independent of refresh rate.
+      const frequency = 23;
+      const decay = Math.exp(-frequency * dt);
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
-        const [tx, ty, tz] = targetFor(p, i, particles.length, curState, elapsed, curAudio);
-
-        if (reduced) {
+        let [tx, ty, tz] = targetFor(p, i, particles.length, current, elapsed, audio);
+        if (!reduced && interactive && (ptr.active || ptr.burst > 0)) {
+          const dx = tx - ptr.x;
+          const dy = ty - ptr.y;
+          const distance = Math.hypot(dx, dy);
+          if (distance > 0 && distance < 0.68) {
+            const push = (0.68 - distance) ** 2 * ((ptr.active ? 0.82 : 0) + ptr.burst * 1.25);
+            tx += dx / distance * push;
+            ty += dy / distance * push;
+          }
+        }
+        if (reduced || !dt) {
           p.x = tx;
           p.y = ty;
           p.z = tz;
+          p.vx = p.vy = p.vz = 0;
         } else {
-          p.vx = (p.vx + (tx - p.x) * spring * 0.45) * damping;
-          p.vy = (p.vy + (ty - p.y) * spring * 0.45) * damping;
-          p.vz = (p.vz + (tz - p.z) * spring * 0.45) * damping;
-
-          // Pointer repulsion force field
-          if (interactive && ptr.active) {
-            const dx = p.x - ptr.x;
-            const dy = p.y - ptr.y;
-            const distSq = dx * dx + dy * dy;
-            if (distSq < 0.42 && distSq > 0.0001) {
-              const dist = Math.sqrt(distSq);
-              const force = (0.65 - dist) * (0.045 + ptr.burst * 0.14);
-              p.vx += (dx / dist) * force;
-              p.vy += (dy / dist) * force;
-            }
-          }
-
-          p.x += p.vx;
-          p.y += p.vy;
-          p.z += p.vz;
+          const ax = p.vx + frequency * (p.x - tx);
+          const ay = p.vy + frequency * (p.y - ty);
+          const az = p.vz + frequency * (p.z - tz);
+          p.x = tx + (p.x - tx + ax * dt) * decay;
+          p.y = ty + (p.y - ty + ay * dt) * decay;
+          p.z = tz + (p.z - tz + az * dt) * decay;
+          p.vx = (p.vx - frequency * ax * dt) * decay;
+          p.vy = (p.vy - frequency * ay * dt) * decay;
+          p.vz = (p.vz - frequency * az * dt) * decay;
         }
-
-        const perspective = 2.6 / (2.6 - p.z);
-        const sx = cx + p.x * scale * perspective;
-        const sy = cy + p.y * scale * perspective;
-        const depth = (p.z + 1.2) / 2.4;
-        projected.push({
-          sx,
-          sy,
-          depth: Math.max(0.18, Math.min(1, depth)),
-          radius: p.size * (0.65 + perspective * 0.35),
-        });
-      }
-
-      // Soft center aura
-      const aura = ctx.createRadialGradient(cx, cy, 4, cx, cy, size * 0.44);
-      aura.addColorStop(0, fgColor);
-      aura.addColorStop(1, "transparent");
-      ctx.save();
-      ctx.globalAlpha = curState === "done" ? 0.04 : 0.07;
-      ctx.fillStyle = aura;
-      ctx.beginPath();
-      ctx.arc(cx, cy, size * 0.44, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      projected.sort((a, b) => a.depth - b.depth);
-      ctx.fillStyle = fgColor;
-      for (const dot of projected) {
-        ctx.globalAlpha = 0.22 + dot.depth * 0.72;
+        const perspective = 3 / (3 - p.z);
+        const depth = Math.max(0, Math.min(1, (p.z + 1) / 2));
+        const radius = p.size * (0.68 + depth * 0.68) * (size / 168);
+        ctx.globalAlpha = 0.19 + depth * 0.81;
         ctx.beginPath();
-        ctx.arc(dot.sx, dot.sy, dot.radius, 0, Math.PI * 2);
+        ctx.arc(center + p.x * scale * perspective, center + p.y * scale * perspective, radius, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.globalAlpha = 1;
-
-      if (!reduced) {
-        rafId = requestAnimationFrame(drawFrame);
-      }
+      if (!reduced) schedule();
     };
 
-    rafId = requestAnimationFrame(drawFrame);
-    const onReducedChange = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(drawFrame);
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      frame = lastTime = 0;
+      schedule();
     };
-    reducedQuery.addEventListener("change", onReducedChange);
-
+    invalidate.current = schedule;
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    visibility.observe(canvas);
+    // A stationary reduced-motion canvas also needs a repaint on ancestor theme changes.
+    const theme = new MutationObserver(schedule);
+    for (let el: HTMLElement | null = canvas; el; el = el.parentElement) {
+      theme.observe(el, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
+    }
+    window.addEventListener("resize", schedule);
+    document.addEventListener("visibilitychange", sync);
+    reducedQuery.addEventListener("change", sync);
     return () => {
-      cancelAnimationFrame(rafId);
-      observer.disconnect();
-      reducedQuery.removeEventListener("change", onReducedChange);
+      invalidate.current = null;
+      cancelAnimationFrame(frame);
+      visibility.disconnect();
+      theme.disconnect();
+      window.removeEventListener("resize", schedule);
+      document.removeEventListener("visibilitychange", sync);
+      reducedQuery.removeEventListener("change", sync);
     };
   }, [size, particleCount, interactive]);
 
   const updatePointer = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (!interactive) return;
     const rect = event.currentTarget.getBoundingClientRect();
-    const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2.5;
-    const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2.5;
+    const nx = ((event.clientX - rect.left) / rect.width - 0.5) / 0.36;
+    const ny = ((event.clientY - rect.top) / rect.height - 0.5) / 0.36;
     pointerRef.current.x = nx;
     pointerRef.current.y = ny;
     pointerRef.current.active = true;
@@ -291,8 +282,18 @@ export function ThinkingOrb({
     >
       <canvas
         ref={canvasRef}
-        role="img"
-        aria-label={`AI agent ${state} particle orb`}
+        role={interactive ? "button" : "img"}
+        tabIndex={interactive ? 0 : undefined}
+        aria-label={ariaLabel ?? `AI agent ${state} particle orb`}
+        onKeyDown={(event) => {
+          if (!interactive || !["Enter", " "].includes(event.key)) return;
+          event.preventDefault();
+          pointerRef.current = { x: 0, y: 0, active: false, burst: 1 };
+        }}
+        onPointerCancel={() => { pointerRef.current.active = false; }}
+        onPointerUp={(event) => {
+          if (event.pointerType !== "mouse") pointerRef.current.active = false;
+        }}
         onPointerMove={updatePointer}
         onPointerEnter={updatePointer}
         onPointerLeave={() => {
@@ -303,7 +304,7 @@ export function ThinkingOrb({
           pointerRef.current.burst = 1;
         }}
         style={{ width: size, height: size }}
-        className={interactive ? "cursor-pointer touch-none select-none" : "select-none"}
+        className={interactive ? "cursor-pointer select-none rounded-full focus-visible:ring-2 focus-visible:ring-ring" : "select-none"}
       />
     </div>
   );

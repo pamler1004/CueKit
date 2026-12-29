@@ -13,6 +13,16 @@ export interface DiffLine {
 
 export type DiffDecision = "pending" | "accepted" | "rejected";
 
+/** Built-in footer copy. Override every key to localize. */
+export interface DiffViewerLabels {
+  pending: string;
+  reject: string;
+  accept: string;
+  accepted: string;
+  rejected: string;
+  undo: string;
+}
+
 export interface DiffViewerCardProps {
   filePath: string;
   lines: DiffLine[];
@@ -22,8 +32,19 @@ export interface DiffViewerCardProps {
   onReject?: () => void;
   onUndo?: () => void;
   hideFooter?: boolean;
+  /** Overrides the built-in (Chinese) copy, e.g. with English strings. */
+  labels?: Partial<DiffViewerLabels>;
   className?: string;
 }
+
+const DEFAULT_LABELS: DiffViewerLabels = {
+  pending: "待审阅补丁",
+  reject: "拒绝",
+  accept: "接受改动",
+  accepted: "已应用该文件变更",
+  rejected: "已忽略该文件变更",
+  undo: "撤销",
+};
 
 export function DiffViewerCard({
   filePath,
@@ -34,8 +55,10 @@ export function DiffViewerCard({
   onReject,
   onUndo,
   hideFooter = false,
+  labels,
   className = "",
 }: DiffViewerCardProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const [uncontrolled, setUncontrolled] = React.useState<DiffDecision>(defaultDecision);
   const reduced = Boolean(useReducedMotion());
 
@@ -71,10 +94,10 @@ export function DiffViewerCard({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 font-mono text-[11px] tabular-nums">
-          <span className="rounded-md bg-emerald-500/12 px-1.5 py-0.5 text-emerald-700 dark:text-emerald-400">
+          <span className="inline-flex min-w-7 items-center justify-center rounded-md bg-emerald-500/12 px-1.5 py-0.5 leading-none tabular-nums text-emerald-700 dark:text-emerald-400">
             +{addedCount}
           </span>
-          <span className="rounded-md bg-rose-500/12 px-1.5 py-0.5 text-rose-600 dark:text-rose-400">
+          <span className="inline-flex min-w-7 items-center justify-center rounded-md bg-rose-500/12 px-1.5 py-0.5 leading-none tabular-nums text-rose-600 dark:text-rose-400">
             -{removedCount}
           </span>
         </div>
@@ -128,7 +151,7 @@ export function DiffViewerCard({
 
       {/* Action / Decision Footer */}
       {!hideFooter && (
-        <div className="border-t border-border/80 bg-muted/25 px-3.5 py-2.5">
+        <div aria-live="polite" className="border-t border-border/80 bg-muted/25 px-3.5 py-2.5">
           <AnimatePresence mode="wait" initial={false}>
             {state === "pending" ? (
               <motion.div
@@ -139,7 +162,7 @@ export function DiffViewerCard({
                 transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                 className="flex items-center justify-between gap-2"
               >
-                <span className="text-xs text-muted-foreground">待审阅补丁</span>
+                <span className="text-xs text-muted-foreground">{t.pending}</span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -147,7 +170,7 @@ export function DiffViewerCard({
                     className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground active:scale-[0.96]"
                   >
                     <X className="size-3.5" />
-                    拒绝
+                    {t.reject}
                   </button>
                   <button
                     type="button"
@@ -155,7 +178,7 @@ export function DiffViewerCard({
                     className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-foreground px-3.5 text-[13px] font-medium text-background transition-opacity hover:opacity-90 active:scale-[0.96]"
                   >
                     <Check className="size-3.5" />
-                    接受改动
+                    {t.accept}
                   </button>
                 </div>
               </motion.div>
@@ -177,15 +200,15 @@ export function DiffViewerCard({
                   ].join(" ")}
                 >
                   {state === "accepted" ? <Check className="size-3.5" /> : <X className="size-3.5" />}
-                  {state === "accepted" ? "已应用该文件变更" : "已忽略该文件变更"}
+                  {state === "accepted" ? t.accepted : t.rejected}
                 </span>
                 <button
                   type="button"
                   onClick={() => commit("pending")}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3 text-[13px] text-muted-foreground transition-colors hover:text-foreground active:scale-[0.96]"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3.5 text-[13px] text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96]"
                 >
                   <RotateCcw className="size-3.5" />
-                  撤销
+                  {t.undo}
                 </button>
               </motion.div>
             )}

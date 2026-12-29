@@ -42,6 +42,8 @@ export function SpringSegmented({
 
   const isControlled = value !== undefined;
   const current = isControlled ? value : uncontrolled;
+  // Roving tabindex anchor: the active option, or the first enabled one if the value is unknown.
+  const tabStop = options.some((o) => o.value === current && !o.disabled) ? current : firstEnabled;
 
   const select = (next: string) => {
     if (!isControlled) setUncontrolled(next);
@@ -56,9 +58,9 @@ export function SpringSegmented({
 
     const pos = enabledIndices.indexOf(index);
     let nextIdx: number | null = null;
-    if (event.key === "ArrowRight") {
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
       nextIdx = enabledIndices[(pos + 1) % enabledIndices.length];
-    } else if (event.key === "ArrowLeft") {
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
       nextIdx = enabledIndices[(pos - 1 + enabledIndices.length) % enabledIndices.length];
     } else if (event.key === "Home") {
       nextIdx = enabledIndices[0];
@@ -77,7 +79,7 @@ export function SpringSegmented({
       role="radiogroup"
       aria-label={ariaLabel}
       className={[
-        "inline-flex items-center rounded-full border border-border bg-muted/70 p-1",
+        "inline-flex items-center rounded-full border border-border/80 bg-muted/70 p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)]",
         fullWidth ? "flex w-full" : "",
         className,
       ]
@@ -95,12 +97,12 @@ export function SpringSegmented({
             type="button"
             role="radio"
             aria-checked={active}
-            tabIndex={active ? 0 : -1}
+            tabIndex={option.value === tabStop ? 0 : -1}
             disabled={option.disabled}
             onClick={() => !option.disabled && select(option.value)}
             onKeyDown={(e) => handleKeyDown(e, index)}
             className={[
-              "relative inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "relative inline-flex cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               size === "sm" ? "h-8 px-3 text-xs" : "h-9 px-3.5 text-[13px]",
               fullWidth ? "flex-1" : "",
               active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
@@ -113,7 +115,7 @@ export function SpringSegmented({
               <motion.span
                 layoutId={`cuekit-seg-${groupId}`}
                 transition={reduced ? { duration: 0 } : SPRING}
-                className="absolute inset-0 rounded-full border border-border/70 bg-card shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                className="absolute inset-0 rounded-full border border-border/80 bg-background shadow-[0_1px_2px_rgba(0,0,0,0.06),0_1px_1px_rgba(0,0,0,0.03)] dark:bg-foreground/[0.09] dark:shadow-[0_1px_2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.06)]"
               />
             )}
             {option.icon && <span className="relative z-10 inline-flex shrink-0">{option.icon}</span>}
@@ -122,7 +124,9 @@ export function SpringSegmented({
               <span
                 className={[
                   "relative z-10 rounded-full px-1.5 py-0.5 font-mono text-[10.5px] leading-none tabular-nums",
-                  active ? "bg-muted text-foreground" : "bg-background/70 text-muted-foreground",
+                  active
+                    ? "bg-muted text-foreground dark:bg-foreground/[0.1]"
+                    : "bg-background/70 text-muted-foreground dark:bg-foreground/[0.06]",
                 ].join(" ")}
               >
                 {option.badge}

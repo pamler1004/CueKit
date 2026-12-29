@@ -6,9 +6,14 @@ import { AlertCircle, Check, Globe, Sparkles, Wrench } from "lucide-react";
 
 export type ThinkingState = "idle" | "thinking" | "searching" | "tool" | "done" | "error";
 
+/** Per-state copy overrides. Pass English (or any locale) strings to localize the defaults. */
+export type ThinkingLabels = Partial<Record<ThinkingState, string>>;
+
 export interface ThinkingPillProps {
   state?: ThinkingState;
   label?: string;
+  /** Default copy per state. Ignored for a given render when `label` is set. */
+  labels?: ThinkingLabels;
   elapsedSeconds?: number;
   onClick?: () => void;
   className?: string;
@@ -59,6 +64,7 @@ function ThinkingDots({ reduced }: { reduced: boolean }) {
 export function ThinkingPill({
   state = "thinking",
   label,
+  labels,
   elapsedSeconds,
   onClick,
   className = "",
@@ -67,7 +73,7 @@ export function ThinkingPill({
   const contentRef = React.useRef<HTMLSpanElement>(null);
   const [measuredWidth, setMeasuredWidth] = React.useState<number | null>(null);
   const isActive = state === "thinking" || state === "searching" || state === "tool";
-  const text = label ?? DEFAULT_LABELS[state];
+  const text = label ?? labels?.[state] ?? DEFAULT_LABELS[state];
 
   // Measure natural inner width and tween outer width directly (ZERO CSS transform scale distortion on text!)
   React.useLayoutEffect(() => {
@@ -114,7 +120,7 @@ export function ThinkingPill({
           </span>
         );
       case "error":
-        return <AlertCircle className="size-3.5 text-rose-500" />;
+        return <AlertCircle className="size-3.5 text-rose-600 dark:text-rose-400" />;
       default:
         return <Sparkles className="size-3.5 text-muted-foreground" />;
     }
@@ -133,7 +139,7 @@ export function ThinkingPill({
         "inline-flex h-9 items-center overflow-hidden rounded-full border border-border bg-card text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)] select-none",
         reduced ? "" : "transition-[width,background-color,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]",
         onClick
-          ? "cursor-pointer hover:bg-muted/60 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          ? "cursor-pointer hover:bg-muted/60 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           : "",
         className,
       ]
@@ -181,7 +187,7 @@ export function ThinkingPill({
         {typeof elapsedSeconds === "number" && (
           <>
             <span className="h-3 w-px shrink-0 bg-border" aria-hidden="true" />
-            <span className="whitespace-nowrap font-mono text-[12px] font-normal leading-none tabular-nums text-muted-foreground">
+            <span className="inline-flex items-center whitespace-nowrap font-mono text-[12px] font-normal leading-none tabular-nums text-muted-foreground">
               {elapsedSeconds.toFixed(1)}s
             </span>
           </>

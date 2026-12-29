@@ -1,142 +1,104 @@
 import * as React from "react";
-import { RotateCcw } from "lucide-react";
-import { AiImageReveal, type RevealPreset } from "./index";
+import { Pause, Play, RotateCcw } from "lucide-react";
+import { useReducedMotion } from "motion/react";
+import type { CueDemoProps } from "../../schema";
+import { AiImageReveal, type RevealScene } from "./index";
 
-const PRESETS: Array<{ id: RevealPreset; label: string; prompt: string }> = [
-  { id: "mist", label: "晨雾山谷", prompt: "极简晨雾群山，柔和漫射天光，银盐胶片质感" },
-  { id: "courtyard", label: "建筑光影", prompt: "包豪斯暖砂拱门庭院，午后斜阳与几何阴影" },
-  { id: "observatory", label: "午夜星轨", prompt: "极简高山天文台穹顶，深靛夜空星轨长曝光" },
-];
+const scenes = {
+  monolith: { zh: ["光之庭", "混凝土美术馆，斜阳穿过圆形天井"], en: ["Monolith", "Late sun through a concrete gallery oculus"] },
+  alpine: { zh: ["雾中湖", "日出时分，薄雾漫过山脊与湖面"], en: ["Alpine", "Dawn mist over a still alpine lake"] },
+  prism: { zh: ["棱镜", "玻璃棱柱，珍珠光落在缎面上"], en: ["Prism", "Pearl light through glass onto dark satin"] },
+};
+const copy = {
+  zh: { replay: "重播", pause: "暂停", resume: "继续", progress: "显影进度" },
+  en: { replay: "Replay", pause: "Pause", resume: "Resume", progress: "Reveal progress" },
+};
+const button = "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-[13px] text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-[0.96]";
 
-export default function AiImageRevealDemo({ compact = false }: { compact?: boolean }) {
-  const [preset, setPreset] = React.useState<RevealPreset>("mist");
-  const [progress, setProgress] = React.useState(compact ? 58 : 0);
-  const [runId, setRunId] = React.useState(0);
-  const [running, setRunning] = React.useState(true);
-  const hostRef = React.useRef<HTMLDivElement>(null);
+export default function AiImageRevealDemo({ compact = false, locale = "zh" }: CueDemoProps) {
+  const reduced = useReducedMotion();
+  const [scene, setScene] = React.useState<RevealScene>("monolith");
+  const [progress, setProgress] = React.useState(reduced ? 100 : 0);
+  const [running, setRunning] = React.useState(!reduced);
+  const position = React.useRef(0);
+  const host = React.useRef<HTMLDivElement>(null);
+  const labels = copy[locale];
 
-  // Smooth 60/120fps requestAnimationFrame timeline (never choppy setInterval!)
+  const seek = (value: number, play: boolean) => {
+    position.current = value;
+    setProgress(value);
+    setRunning(play);
+  };
   React.useEffect(() => {
-    if (!running) return;
-    const el = hostRef.current;
-    let visible = true;
-    const observer = el
-      ? new IntersectionObserver(
-          ([entry]) => {
-            visible = entry.isIntersecting;
-          },
-          { threshold: 0.05 },
-        )
-      : null;
-    if (el && observer) observer.observe(el);
+    if (reduced) seek(100, false);
+    else if (compact) seek(0, true);
+  }, [reduced, compact]);
 
-    const durationMs = compact ? 4200 : 3200;
-    const holdMs = compact ? 1400 : 0;
-    let elapsed = compact ? 1600 : 0;
-    let last = performance.now();
-    let rafId = 0;
-
+  React.useEffect(() => {
+    if (!running || reduced) return;
+    let frame = 0;
+    let last = 0;
+    let visible = false;
     const tick = (now: number) => {
-      const dt = Math.min(50, now - last);
+      const dt = last ? Math.min(60, now - last) : 0;
       last = now;
-      if (visible && !document.hidden) {
-        elapsed += dt;
-        const cycle = durationMs + holdMs;
-        if (compact) {
-          const t = elapsed % cycle;
-          const raw = Math.min(1, t / durationMs);
-          // Smooth ease-out cubic feel for natural denoising deceleration
-          const eased = 1 - Math.pow(1 - raw, 2.2);
-          setProgress(eased * 100);
-        } else {
-          const raw = Math.min(1, elapsed / durationMs);
-          const eased = 1 - Math.pow(1 - raw, 2.1);
-          setProgress(eased * 100);
-          if (raw >= 1) {
-            setRunning(false);
-            return;
-          }
-        }
-      }
-      rafId = requestAnimationFrame(tick);
+      position.current += dt / (compact ? 42 : 36);
+      if (compact && position.current >= 152) position.current = 0;
+      setProgress(Math.min(position.current, 100));
+      if (!compact && position.current >= 100) setRunning(false);
+      else frame = requestAnimationFrame(tick);
     };
-
-    rafId = requestAnimationFrame(tick);
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      last = 0;
+      if (visible && !document.hidden) frame = requestAnimationFrame(tick);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(host.current!);
+    document.addEventListener("visibilitychange", sync);
     return () => {
-      cancelAnimationFrame(rafId);
-      observer?.disconnect();
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
     };
-  }, [running, compact, runId]);
-
-  const current = PRESETS.find((p) => p.id === preset) ?? PRESETS[0];
-
-  if (compact) {
-    return (
-      <div ref={hostRef} className="w-full max-w-[400px]">
-        <AiImageReveal progress={progress} preset="mist" prompt={current.prompt} />
-      </div>
-    );
-  }
+  }, [compact, reduced, running]);
 
   return (
-    <div ref={hostRef} className="flex w-full flex-col items-center gap-4 px-4">
-      <AiImageReveal progress={progress} preset={preset} prompt={current.prompt} />
-
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            setProgress(0);
-            setRunId((n) => n + 1);
-            setRunning(true);
-          }}
-          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-[13px] font-medium text-foreground transition-colors hover:bg-muted active:scale-[0.96]"
-        >
-          <RotateCcw className="size-3.5" />
-          重新生成
-        </button>
-
-        {PRESETS.map((item) => {
-          const active = preset === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                setPreset(item.id);
-                setProgress(0);
-                setRunId((n) => n + 1);
-                setRunning(true);
-              }}
-              className={[
-                "h-8 cursor-pointer rounded-full border px-3.5 text-[13px] transition-colors active:scale-[0.96]",
-                active
-                  ? "border-foreground bg-foreground font-medium text-background"
-                  : "border-border bg-card text-muted-foreground hover:text-foreground",
-              ].join(" ")}
-            >
-              {item.label}
+    <div ref={host} className={`flex w-full flex-col items-center gap-3.5 ${compact ? "max-w-[360px]" : "max-w-[400px]"}`}>
+      <AiImageReveal progress={progress} scene={scene} locale={locale} prompt={scenes[scene][locale][1]} />
+      {!compact && <>
+        <div className="flex flex-wrap justify-center gap-2">
+          {(Object.keys(scenes) as RevealScene[]).map((id) => (
+            <button key={id} type="button" aria-pressed={scene === id}
+              className={`${button} aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:hover:bg-foreground`}
+              onClick={() => { setScene(id); seek(reduced ? 100 : 0, !reduced); }}>
+              {scenes[id][locale][0]}
             </button>
-          );
-        })}
-      </div>
-
-      <label className="flex items-center gap-3 text-xs text-muted-foreground">
-        <span className="leading-none">手动拖拽进度</span>
-        <input
-          type="range"
-          min={0}
-          max={100}
-          step={0.5}
-          value={progress}
-          onChange={(e) => {
-            setRunning(false);
-            setProgress(Number(e.target.value));
-          }}
-          className="w-40 accent-foreground"
-        />
-        <span className="w-9 font-mono leading-none tabular-nums">{Math.round(progress)}%</span>
-      </label>
+          ))}
+        </div>
+        <div className="flex w-full flex-wrap items-center justify-center gap-2">
+          {!reduced && <>
+            <button type="button" className={button} onClick={() => seek(0, true)}>
+              <RotateCcw className="size-3.5" />{labels.replay}
+            </button>
+            <button type="button" className={`${button} justify-center disabled:cursor-default disabled:opacity-50 ${locale === "en" ? "min-w-[106px]" : "min-w-20"}`}
+              disabled={progress >= 100} onClick={() => setRunning(!running)}>
+              {running ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
+              {running ? labels.pause : labels.resume}
+            </button>
+          </>}
+          <label className="flex min-w-32 flex-1 items-center gap-2">
+            <span className="sr-only">{labels.progress}</span>
+            <input type="range" min={0} max={100} step={0.1} value={progress}
+              onChange={(event) => seek(event.target.valueAsNumber, false)}
+              className="h-8 w-full min-w-0 cursor-pointer accent-foreground focus-visible:ring-2 focus-visible:ring-ring" />
+            <span aria-hidden className="w-10 shrink-0 text-right font-mono text-xs tabular-nums text-muted-foreground">{Math.floor(progress)}%</span>
+          </label>
+        </div>
+      </>}
     </div>
   );
 }

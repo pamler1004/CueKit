@@ -64,6 +64,11 @@ Requirements:
       description: { zh: "可选补充说明", en: "Optional helper description" },
     },
     {
+      name: "ariaLabel",
+      type: "string",
+      description: { zh: "无可见标签时的无障碍名称", en: "Accessible name when no visible label is rendered" },
+    },
+    {
       name: "disabled",
       type: "boolean",
       defaultValue: "false",

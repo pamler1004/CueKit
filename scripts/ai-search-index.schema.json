@@ -88,7 +88,7 @@
           "additionalProperties": false,
           "required": ["category", "useCases", "searchTerms", "visualTags", "interactions", "caveat"],
           "properties": {
-            "category": { "enum": ["feedback", "input", "workflow", "controls", "cards"] },
+            "category": { "enum": ["feedback", "input", "workflow", "motion", "navigation", "controls", "cards", "overlays"] },
             "useCases": { "$ref": "#/definitions/strings" },
             "searchTerms": { "$ref": "#/definitions/strings" },
             "visualTags": { "$ref": "#/definitions/strings" },

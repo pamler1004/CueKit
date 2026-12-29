@@ -9,8 +9,8 @@ export const meta: ComponentMeta = {
     en: "Prompt Composer",
   },
   description: {
-    zh: "带弹簧滑块模式切换、附件胶囊弹性进出场与发送/中断形变按钮的 AI 对话输入容器。",
-    en: "An AI chat prompt composer featuring spring mode tabs, animated attachment chips, keyboard submit, and a morphing send/stop control.",
+    zh: "拖入附件，按 / 选择快捷指令，在快速、思考与联网模式间切换，随时发送或停止生成。",
+    en: "Drop files, choose slash commands, switch modes and send or interrupt a response from a single composer.",
   },
   dependencies: ["motion", "lucide-react"],
   usage: `import { PromptComposer } from "@/components/cuekit/prompt-composer";
@@ -29,15 +29,68 @@ export function Example() {
 Requirements:
 - Rounded neutral container (rounded-2xl) with smooth focus ring elevation.
 - Auto-sizing textarea supporting Enter to submit (Shift+Enter for newline).
-- Mode selector with Framer Motion shared layoutId spring pill indicator ("auto" | "reason" | "search").
-- Animated attachment chip strip (add sample / remove with pop-out animation).
+- Mode selector with Framer Motion shared layoutId spring pill indicator ("fast" | "reason" | "search").
+- Support native file selection, a drop target and spring-animated removable attachment chips.
+- Provide bilingual labels and a keyboard-accessible slash command list for /think, /search, /code and /summarize.
+- Support controlled and uncontrolled text, mode and attachment APIs.
 - Action button smoothly morphs between circular Send icon and Square Stop icon when isGenerating is true.
 - Full light/dark support via semantic CSS variables and prefers-reduced-motion awareness.`,
   props: [
     {
+      name: "locale", type: '"zh" | "en"',
+      description: { zh: "内置界面语言，默认中文", en: "Built-in UI language. Defaults to Chinese." },
+    },
+    {
+      name: "labels", type: "ComposerLabels",
+      description: { zh: "按需覆盖文案与无障碍标签", en: "Override individual strings and accessible labels." },
+    },
+    {
+      name: "value", type: "string",
+      description: { zh: "受控文本", en: "Controlled prompt text." },
+    },
+    {
+      name: "defaultValue", type: "string",
+      description: { zh: "非受控初始文本", en: "Initial uncontrolled prompt." },
+    },
+    {
+      name: "onValueChange", type: "(value: string) => void",
+      description: { zh: "输入、选择指令或提交清空时调用", en: "Text changes, command insertion and clearing on submit." },
+    },
+    {
+      name: "mode", type: "ComposerMode",
+      description: { zh: "受控模式，支持 fast、reason 和 search", en: "Controlled fast, reason or search mode." },
+    },
+    {
+      name: "defaultMode", type: "ComposerMode",
+      description: { zh: "初始模式，默认 reason", en: "Initial mode. Defaults to reason." },
+    },
+    {
+      name: "onModeChange", type: "(mode: ComposerMode) => void",
+      description: { zh: "请求切换模式时调用", en: "Called when a new mode is requested." },
+    },
+    {
+      name: "attachments", type: "PromptAttachment[]",
+      description: { zh: "受控附件列表，真实文件保存在 file 中", en: "Controlled list with optional native File objects in file." },
+    },
+    {
+      name: "initialAttachments", type: "PromptAttachment[]",
+      description: { zh: "非受控初始附件", en: "Initial uncontrolled attachments." },
+    },
+    {
+      name: "onAttachmentsChange", type: "(items: PromptAttachment[]) => void",
+      description: { zh: "选择、拖入或移除文件时调用", en: "Called on selection, drop and removal." },
+    },
+    {
+      name: "onAttachClick", type: "() => PromptAttachment | null | void",
+      description: { zh: "替换默认文件选择器，可返回自定义附件", en: "Override the file picker and optionally return an attachment." },
+    },
+    {
+      name: "className", type: "string",
+      description: { zh: "附加容器样式", en: "Extra wrapper classes." },
+    },
+    {
       name: "placeholder",
       type: "string",
-      defaultValue: '"向 AI 描述你的想法..."',
       description: { zh: "输入框占位文案", en: "Textarea placeholder" },
     },
     {
@@ -77,11 +130,11 @@ Requirements:
       "对话",
       "聊天框",
       "深度思考",
-      "附件",
+      "附件", "拖放", "斜杠指令", "slash commands", "file drop",
     ],
     visualTags: ["minimal", "input", "spring", "pill", "neutral", "dark-light"],
-    interactions: ["type", "keyboard", "click", "toggle", "attach", "submit", "stop"],
-    caveat: "附件按钮默认提供本地回调或示例添加，真实文件上传与鉴权需在宿主项目中接入。",
+    interactions: ["type", "keyboard", "click", "toggle", "attach", "drop", "slash-command", "submit", "stop"],
+    caveat: "仅选择本地文件并插入指令，上传、鉴权与执行由宿主负责。 The host handles uploads, authorization and command execution.",
   },
   stageHeight: 360,
   featured: true,

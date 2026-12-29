@@ -2,8 +2,18 @@ export type CueCategoryId =
   | "ai-feedback"
   | "ai-composer"
   | "ai-workflow"
+  | "creative-motion"
+  | "navigation"
+  | "surfaces"
   | "controls"
-  | "surfaces";
+  | "feedback";
+
+export type DemoLocale = "zh" | "en";
+
+export interface CueDemoProps {
+  compact?: boolean;
+  locale?: DemoLocale;
+}
 
 export interface CueCategoryDefinition {
   id: CueCategoryId;
@@ -22,40 +32,64 @@ export const CUE_CATEGORIES: readonly CueCategoryDefinition[] = [
     id: "ai-feedback",
     label: { zh: "AI 思考与反馈", en: "AI Feedback & Status" },
     description: {
-      zh: "Agent 状态胶囊、推理轨迹与生成进度提示",
-      en: "Agent status pills, reasoning traces, and generation feedback",
+      zh: "Agent 状态胶囊、推理轨迹、粒子场与生图显影",
+      en: "Agent status pills, reasoning traces, particle fields, and generation reveals",
     },
   },
   {
     id: "ai-composer",
-    label: { zh: "AI 输入与操作", en: "AI Composer & Actions" },
+    label: { zh: "AI 输入与指令", en: "AI Composer & Commands" },
     description: {
-      zh: "智能提示词输入框、流式输出操作栏与快捷指令",
-      en: "Prompt composers, streaming action bars, and quick commands",
+      zh: "提示词输入框、语音声波、附件消散与径向指令盘",
+      en: "Prompt composers, voice waveforms, attachment dissolves, and command menus",
     },
   },
   {
     id: "ai-workflow",
-    label: { zh: "AI 工具与轨迹", en: "AI Tools & Traces" },
+    label: { zh: "AI 工具与协作", en: "AI Tools & Workflow" },
     description: {
-      zh: "工具调用卡片、步骤执行流与结果折叠检查器",
-      en: "Tool-call cards, step execution traces, and inspectable results",
+      zh: "工具调用卡片、代码 Diff、上下文仪与多人协作轨迹",
+      en: "Tool-call cards, code diffs, context meters, and multi-agent traces",
     },
   },
   {
-    id: "controls",
-    label: { zh: "通用交互控件", en: "General Controls" },
+    id: "creative-motion",
+    label: { zh: "创意物理与动效", en: "Creative Motion & Physics" },
     description: {
-      zh: "高质感按钮、开关、分段选择等日常基础控件",
-      en: "Tactile buttons, toggles, and segmented controls",
+      zh: "粒子消散、弹性分栏、磁吸按钮、长按蓄力与液态菜单",
+      en: "Dust disintegration, elastic panes, magnetic buttons, hold-to-confirm, and gooey menus",
+    },
+  },
+  {
+    id: "navigation",
+    label: { zh: "导航与空间定位", en: "Navigation & Wayfinding" },
+    description: {
+      zh: "流体标签页、航迹目录、悬浮胶囊导航与动态岛操作栏",
+      en: "Fluid tabs, sailing TOC, floating pill navbars, and morphing docks",
     },
   },
   {
     id: "surfaces",
-    label: { zh: "卡片与材质", en: "Cards & Surfaces" },
+    label: { zh: "卡片与画廊材质", en: "Cards & Surfaces" },
     description: {
-      zh: "带细腻光影与微交互的展示容器与表面材质",
-      en: "Tactile cards, glass layers, and interactive containers",
+      zh: "聚光卡片、叠牌滑动栈、全息微倾、风琴画廊与拟物票据",
+      en: "Spotlight cards, swipeable decks, holographic tilt, accordions, and tactile surfaces",
+    },
+  },
+  {
+    id: "controls",
+    label: { zh: "精密表单与控件", en: "Tactile Controls" },
+    description: {
+      zh: "触感开关、分段选择器、验证码框、机械滚轮与弹性滑块",
+      en: "Tactile switches, segmented controls, OTP inputs, number tickers, and elastic sliders",
+    },
+  },
+  {
+    id: "feedback",
+    label: { zh: "通知浮层与数据", en: "Overlays & Telemetry" },
+    description: {
+      zh: "毛玻璃通知栈、流体 Tooltip、形变弹窗与微折线指标卡",
+      en: "Glass toasts, fluid tooltips, morphing dialogs, and interactive sparkline cards",
     },
   },
 ] as const;
@@ -72,7 +106,15 @@ export interface ComponentPropDoc {
 
 export interface ComponentDiscoveryMeta {
   /** Task-oriented category used in AI search index */
-  category: "feedback" | "input" | "workflow" | "controls" | "cards";
+  category:
+    | "feedback"
+    | "input"
+    | "workflow"
+    | "motion"
+    | "navigation"
+    | "controls"
+    | "cards"
+    | "overlays";
   /** Concrete scenarios (bilingual) */
   useCases: string[];
   /** Keywords & synonyms for deterministic AI recommend matching */

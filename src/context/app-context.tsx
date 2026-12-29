@@ -22,11 +22,42 @@ interface AppContextValue {
 
 const AppContext = React.createContext<AppContextValue | null>(null);
 
+function normalizeRoutePath(raw: string): string {
+  const cleaned = raw.trim();
+  if (!cleaned || cleaned === "/") return "/";
+  const withLeading = cleaned.startsWith("/") ? cleaned : `/${cleaned}`;
+  return withLeading.length > 1 && withLeading.endsWith("/")
+    ? withLeading.slice(0, -1)
+    : withLeading;
+}
+
 function readInitialRoute(): string {
   const hash = window.location.hash.replace(/^#/, "");
-  if (hash.startsWith("/")) return hash;
-  const pathname = window.location.pathname;
-  return pathname && pathname !== "/" ? pathname : "/";
+  if (hash.startsWith("/")) {
+    const normalized = normalizeRoutePath(hash);
+    try {
+      window.history.replaceState(null, "", normalized);
+    } catch {
+      // Ignore history API errors in restricted environments
+    }
+    return normalized;
+  }
+  return normalizeRoutePath(window.location.pathname || "/");
+}
+
+function syncDynamicFavicon(theme: Theme) {
+  const isDark = theme === "dark";
+  const bg = isDark ? "%23fafafa" : "%230a0a0a";
+  const fg = isDark ? "%230a0a0a" : "%23fafafa";
+  const svg = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='${bg}'/><circle cx='16' cy='16' r='6.5' fill='none' stroke='${fg}' stroke-width='2.6'/><circle cx='16' cy='16' r='2.2' fill='${fg}'/></svg>`;
+  let link = document.querySelector<HTMLLinkElement>("link[rel='icon']");
+  if (!link) {
+    link = document.createElement("link");
+    link.rel = "icon";
+    link.type = "image/svg+xml";
+    document.head.appendChild(link);
+  }
+  link.href = svg;
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
@@ -94,10 +125,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [commitTheme],
   );
 
+  React.useEffect(() => {
+    syncDynamicFavicon(theme);
+  }, [theme]);
+
   const navigate = React.useCallback((to: string) => {
-    const normalized = to.startsWith("/") ? to : `/${to}`;
-    if (window.location.hash !== `#${normalized}`) {
-      window.location.hash = normalized;
+    const normalized = normalizeRoutePath(to);
+    if (window.location.pathname !== normalized || window.location.hash) {
+      try {
+        window.history.pushState(null, "", normalized);
+      } catch {
+        window.location.hash = normalized;
+      }
     }
     setRoute(normalized);
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
@@ -105,9 +144,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   React.useEffect(() => {
-    const onHashChange = () => setRoute(readInitialRoute());
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    const onRouteChange = () => setRoute(readInitialRoute());
+    window.addEventListener("popstate", onRouteChange);
+    window.addEventListener("hashchange", onRouteChange);
+    return () => {
+      window.removeEventListener("popstate", onRouteChange);
+      window.removeEventListener("hashchange", onRouteChange);
+    };
   }, []);
 
   // Global keyboard shortcuts: D triggers Cue Iris theme toggle, Cmd/Ctrl+K opens search

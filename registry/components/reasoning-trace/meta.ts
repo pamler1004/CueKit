@@ -61,6 +61,11 @@ Requirements:
       type: "string",
       description: { zh: "自定义折叠栏标题", en: "Optional custom header title" },
     },
+    {
+      name: "labels",
+      type: "{ streaming?: (done, total) => string; done?: (total) => string }",
+      description: { zh: "覆盖内置标题文案（内置为中文），传入已完成数与总数", en: "Overrides the built-in heading copy (Chinese); receives finished and total step counts" },
+    },
   ],
   discovery: {
     category: "feedback",

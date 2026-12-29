@@ -2,6 +2,7 @@ import * as React from "react";
 import type { CueCategoryId } from "@registry/schema";
 import { AppProvider, useApp } from "@/context/app-context";
 import { SiteHeader } from "@/components/shell/site-header";
+import { SiteFooter } from "@/components/shell/site-footer";
 import { CommandSearch } from "@/components/shell/command-search";
 import { DocsSidebar } from "@/components/docs/docs-sidebar";
 import { ComponentDetail } from "@/components/docs/component-detail";
@@ -20,37 +21,41 @@ function AppShell() {
   const slug = isDetail ? route.slice("/components/".length) : "";
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <SiteHeader onOpenMobileNav={isHome ? undefined : () => setMobileNavOpen(true)} />
       <CommandSearch />
 
-      {isHome ? (
-        <HomePage />
-      ) : (
-        <div className="mx-auto flex max-w-[1440px] items-start gap-8 px-4 pt-6 sm:px-6 lg:gap-10">
-          <DocsSidebar
-            activeCategory={activeCategory}
-            onSelectCategory={setActiveCategory}
-            mobileOpen={mobileNavOpen}
-            onCloseMobile={() => setMobileNavOpen(false)}
-          />
+      <div className="flex-1">
+        {isHome ? (
+          <HomePage onSelectCategory={setActiveCategory} />
+        ) : (
+          <div className="mx-auto flex max-w-[1440px] items-start gap-8 px-4 pt-6 sm:px-6 lg:gap-10">
+            <DocsSidebar
+              activeCategory={activeCategory}
+              onSelectCategory={setActiveCategory}
+              mobileOpen={mobileNavOpen}
+              onCloseMobile={() => setMobileNavOpen(false)}
+            />
 
-          <main className="min-w-0 flex-1">
-            {isDetail ? (
-              <ComponentDetail slug={slug} />
-            ) : route === "/docs/ai" ? (
-              <AiDocsPage />
-            ) : route === "/docs/install" ? (
-              <InstallDocsPage />
-            ) : (
-              <CatalogPage
-                activeCategory={activeCategory}
-                onSelectCategory={setActiveCategory}
-              />
-            )}
-          </main>
-        </div>
-      )}
+            <main className="min-w-0 flex-1">
+              {isDetail ? (
+                <ComponentDetail slug={slug} />
+              ) : route === "/docs/ai" ? (
+                <AiDocsPage />
+              ) : route === "/docs/install" ? (
+                <InstallDocsPage />
+              ) : (
+                <CatalogPage
+                  activeCategory={activeCategory}
+                  onSelectCategory={setActiveCategory}
+                />
+              )}
+            </main>
+          </div>
+        )}
+      </div>
+
+      <SiteFooter />
     </div>
   );
 }

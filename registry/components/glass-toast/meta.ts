@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../schema";
 export const meta: ComponentMeta = {
   slug: "glass-toast",
   componentName: "GlassToastStack",
-  category: "surfaces",
+  category: "feedback",
   name: { zh: "磨砂通知栈", en: "Glass Toast Stack" },
   description: {
     zh: "将多条通知叠成轻薄的磨砂卡片，悬停或聚焦即可展开，支持撤销等快捷操作。",
@@ -21,7 +21,7 @@ export function Example() {
   return <GlassToastStack items={items}
     onDismiss={id => setItems(list => list.filter(item => item.id !== id))} />;
 }`,
-  recreationPrompt: "Build a standalone React + Motion frosted toast stack using neutral Tailwind tokens. Show four keyed items with depth and 10px offsets. Fan out on hover, keyboard focus or toggle with a 440/32 spring. Include accessible status icons, optional actions, dismissal, controlled and initial lists, and reduced motion.",
+  recreationPrompt: "Build a standalone React + Motion frosted toast stack using neutral Tailwind tokens. Show four keyed items with depth and 10px offsets. Fan out on hover, keyboard focus or toggle with a 450/34 spring. Include accessible status icons, optional actions, dismissal, controlled and initial lists, and reduced motion.",
   props: [
     { name: "items", type: "readonly GlassToastItem[]", description: {
       zh: "受控列表，最新在前。每项含唯一 id、title，可选 variant 和 action（label、onClick）。",
@@ -33,6 +33,10 @@ export function Example() {
     { name: "onDismiss", type: "(id: string) => void", description: {
       zh: "点击关闭或完成操作时触发，受控模式需同步删除该项", en: "Remove the item in controlled mode after dismissal or action.",
     } },
+    { name: "labels", type: "Partial<GlassToastLabels>", description: {
+      zh: "覆盖区域名、展开/收起、关闭与状态播报等无障碍文案，默认中文", en: "Override region, expand/collapse, dismiss and status announcement strings (Chinese by default).",
+    } },
+    { name: "className", type: "string", description: { zh: "外层容器样式", en: "Classes for the outer region" } },
   ],
   discovery: {
     category: "feedback",

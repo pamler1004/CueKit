@@ -57,6 +57,11 @@ Requirements:
       type: '(vote: "up" | "down" | null) => void',
       description: { zh: "点赞/点踩状态变更回调", en: "Fired when user toggles thumbs feedback" },
     },
+    {
+      name: "labels",
+      type: "Partial<StreamingActionsLabels>",
+      description: { zh: "覆盖胶囊内全部文案与无障碍标签（内置为中文）", en: "Overrides every label and ARIA string in the pill (built-in copy is Chinese)" },
+    },
   ],
   discovery: {
     category: "controls",

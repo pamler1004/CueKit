@@ -12,6 +12,8 @@ export interface TactileSwitchProps {
   size?: TactileSwitchSize;
   label?: string;
   description?: string;
+  /** Accessible name when no visible label is rendered. */
+  ariaLabel?: string;
   disabled?: boolean;
   className?: string;
 }
@@ -34,11 +36,13 @@ export function TactileSwitch({
   size = "md",
   label,
   description,
+  ariaLabel,
   disabled = false,
   className = "",
 }: TactileSwitchProps) {
   const [uncontrolled, setUncontrolled] = React.useState(defaultChecked);
   const [pressed, setPressed] = React.useState(false);
+  const controlId = React.useId();
   const labelId = React.useId();
   const descId = React.useId();
   const reduced = Boolean(useReducedMotion());
@@ -60,9 +64,11 @@ export function TactileSwitch({
 
   const control = (
     <button
+      id={controlId}
       type="button"
       role="switch"
       aria-checked={isOn}
+      aria-label={label ? undefined : ariaLabel}
       aria-labelledby={label ? labelId : undefined}
       aria-describedby={description ? descId : undefined}
       disabled={disabled}
@@ -73,11 +79,11 @@ export function TactileSwitch({
       onClick={toggle}
       style={{ width: dims.trackW, height: dims.trackH, padding: dims.pad }}
       className={[
-        "relative inline-flex shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "relative inline-flex shrink-0 cursor-pointer items-center rounded-full border transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         isOn
           ? "border-foreground bg-foreground"
-          : "border-border bg-muted",
-        disabled ? "cursor-not-allowed opacity-55" : "",
+          : "border-border/80 bg-muted shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] hover:border-border dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)]",
+        disabled ? "cursor-not-allowed opacity-50" : "",
       ].join(" ")}
     >
       <motion.span
@@ -86,19 +92,21 @@ export function TactileSwitch({
         transition={reduced ? { duration: 0 } : SPRING}
         style={{ height: dims.thumb }}
         className={[
-          "relative flex items-center justify-center rounded-full shadow-[0_1px_3px_rgba(0,0,0,0.18)]",
-          isOn ? "bg-background" : "bg-card",
+          "relative flex items-center justify-center rounded-full transition-colors duration-200",
+          isOn
+            ? "bg-background text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.22)]"
+            : "bg-background text-muted-foreground shadow-[0_1px_3px_rgba(0,0,0,0.14),0_0_0_0.5px_rgba(0,0,0,0.06)] dark:bg-muted-foreground dark:text-background dark:shadow-[0_1px_2px_rgba(0,0,0,0.4)]",
         ].join(" ")}
       >
         <motion.span
           animate={{
             scale: isOn ? 1 : 0.72,
-            opacity: isOn ? 0.9 : 0.35,
+            opacity: isOn ? 0.9 : 0.6,
           }}
-          transition={reduced ? { duration: 0 } : { duration: 0.18 }}
+          transition={reduced ? { duration: 0 } : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
           className={[
             "rounded-full",
-            isOn ? "h-2 w-[2px] bg-foreground" : "size-1.5 border border-foreground/70 bg-transparent",
+            isOn ? "h-2 w-[2px] bg-current" : "size-1.5 border border-current bg-transparent",
           ].join(" ")}
         />
       </motion.span>
@@ -106,13 +114,14 @@ export function TactileSwitch({
   );
 
   if (!label && !description) {
-    return <span className={className}>{control}</span>;
+    return <span className={["inline-flex", className].filter(Boolean).join(" ")}>{control}</span>;
   }
 
   return (
     <div
       className={[
-        "flex items-center justify-between gap-4 rounded-2xl border border-border bg-card px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
+        "flex items-center justify-between gap-4 rounded-2xl border border-border/80 bg-card px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
+        disabled ? "opacity-70" : "",
         className,
       ]
         .filter(Boolean)
@@ -120,9 +129,16 @@ export function TactileSwitch({
     >
       <div className="min-w-0">
         {label && (
-          <div id={labelId} className="text-sm font-medium text-foreground">
+          <label
+            id={labelId}
+            htmlFor={controlId}
+            className={[
+              "block text-sm font-medium text-foreground select-none",
+              disabled ? "cursor-not-allowed" : "cursor-pointer",
+            ].join(" ")}
+          >
             {label}
-          </div>
+          </label>
         )}
         {description && (
           <p id={descId} className="mt-0.5 text-xs leading-relaxed text-muted-foreground">

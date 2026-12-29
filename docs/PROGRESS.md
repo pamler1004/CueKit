@@ -1,6 +1,6 @@
 # CueKit 项目进度记录
 
-> 最后更新：2026-12-28 · 当前版本：`v0.4`（Phase 1–3 全部收官，共 **15 个**原创组件上线）
+> 最后更新：2026-12-29 · 当前版本：`v0.5`（**60 个**原创 MIT 组件 · 8 大分类 · 全量懒加载拆包 + 真中英双语 + 真实 Chrome 60/60 质检通过）
 
 ## 总体进度仪表盘
 
@@ -10,41 +10,35 @@
 | Sprint 0.5 | 列表 1:1 真实尺寸重构（去除 `scale` 失真与调试按钮污染） | ✅ 已完成 | 首页与列表改 2 列满宽画廊 + `compact` 预览解耦 |
 | Sprint 1 | 站点原创灵魂动效、Shiki 单色高亮、去雷同与活文档体系 | ✅ 已完成 | 正式定稿 `Cue Iris` + `Vertical Slot` + 原创品牌主张与快阻尼节奏 |
 | Sprint 2 | 5 个招牌创意 AI 微交互组件（把玩感 & 视觉惊艳度） | ✅ 已完成 | 累计 10 个组件，全部 100% 原创 MIT |
-| Sprint 3 | 制定《组件本体六大顶层设计宪法》+ 5 个日常通用高质感控件 | ✅ 已完成 | 顶层设计宪法写入 `DESIGN.md` & `AGENTS.md`；累计 **15 个**组件全部验收 |
-| Sprint 4 | 静态部署上线（Cloudflare Pages）+ 本机 Skill 接入准备 | ✅ 线上已发布 | 已上线 [https://cuekit-ddi.pages.dev](https://cuekit-ddi.pages.dev)（81 静态文件 + `_headers` CORS），全部公开 AI / shadcn 端点实测 200 |
+| Sprint 3 | 制定《组件本体六大顶层设计宪法》+ 5 个日常通用高质感控件 | ✅ 已完成 | 顶层设计宪法写入 `DESIGN.md` & `AGENTS.md`；累计 15 个组件全部验收 |
+| Sprint 4 | 静态部署上线（Cloudflare Pages）+ 本机 Skill 接入准备 | ✅ 首次验证 | 初版部署验证 [https://cuekit-ddi.pages.dev](https://cuekit-ddi.pages.dev) 全部端点 200（当前 v0.5 待 Leon 检阅确认后再推送线上） |
+| Sprint 5 | **v0.5 工程重构 + 60 组件大跃迁（8 大分类）+ 首页产品化** | ✅ 本地就绪 | 拆包懒加载、无 `#` 路由、全 60 组件真双语 + 跨生态招牌展品，60/60 经真实无头 Chromium 亮/暗/英文实测通过 |
 
 ---
 
 ## 详细迭代日志
 
+### 2026-12-29 · Sprint 5（`v0.5` · 工程解耦 + 15 组件深度翻新 + 新增 45 个组件达 60 组件规模）
+- [x] **核心工程架构升级（解决 50+ 组件包体隐患）**：
+  - 重构 `scripts/build-registry.mts` 与 `src/components/docs/lazy-demo-stage.tsx`：`src/generated/registry.ts` 从 `1.4 MB` 降至 `15 KB`（零内联源码与高亮 HTML）；每个组件 Demo 拆分为 `3–19 KB` 异步独立 chunk，列表页通过 `IntersectionObserver` 视口懒挂载；详情页通过 `use-component-code.ts` 按需拉取 `/ai/code/<slug>.json`。
+  - 升级 `src/context/app-context.tsx` 为无 `#` 的 History API 路由（保留旧 `/#/...` 链接自动迁移），补充 `public/_redirects` 适配 Cloudflare Pages，新增跟随主题自动切换的动态 SVG Favicon。
+  - `registry/schema.ts` 与 AI 检索索引 Schema 扩展为 **8 大分类**：`ai-feedback`、`ai-composer`、`ai-workflow`、`creative-motion`、`navigation`、`surfaces`、`controls`、`feedback`。
+- [x] **首页与站点产品化补齐**：
+  - 新增交互式 `src/components/landing/agent-finder-demo.tsx`（首页直接输入或点选意图实时匹配组件并模拟 `cuekit.mjs recommend` / `pull`）。
+  - 升级 `src/pages/home-page.tsx`（60 组件指标条、精选 6 张王牌展品、8 大分类直达卡、三路分发卡片）与全局极简页脚 `src/components/shell/site-footer.tsx`。
+- [x] **现有 15 个组件全面翻新与 100% 真双语化**：
+  - `ai-image-reveal` 升级为 3 套原创高分 Canvas 2D 建筑/自然/棱镜艺术场景 + 真实多级潜空间噪点扩散显影 + 进度拖动与暂停续播；`prompt-composer` 升级支持真实文件选择/拖放附件与 4 条 `/` 斜杠命令；全部 15 个原有 Demo 接入 `locale`（中/英实时联动零中文残留）。
+- [x] **分 5 波并行建成 45 个全新高质量原创组件（累计 60 个）**：
+  - **Wave 1（AI 思考与工作流 11 个）**：`effort-galaxy-slider`、`thinking-particles`、`dot-matrix-status`、`token-stream-text`、`radial-action-wheel`、`voice-waveform-pill`、`agent-timeline`、`citation-popover`、`context-meter`、`live-cursors-stage`、`terminal-runner-card`。
+  - **Wave 2（创意物理与动效 8 个）**：`image-dust-dissolve`、`ink-reveal-slider`、`elastic-split-pane`、`liquid-metaball-menu`、`magnetic-button`、`text-scramble-morph`、`hold-to-confirm`、`confetti-burst-button`。
+  - **Wave 3（导航定位与卡片材质 12 个）**：`fluid-tabs`、`sailing-toc`、`breadcrumb-morph`、`floating-pill-navbar`、`step-progress-rail`、`scroll-edge-dock`、`card-deck-swipe`、`holographic-tilt-card`、`expandable-bento-card`、`image-accordion-strip`、`folder-peek-card`、`perforated-ticket-card`。
+  - **Wave 4（精密控件与浮层遥测 8 个）**：`otp-code-input`、`number-ticker`、`status-dot-picker`、`elastic-range-slider`、`fluid-tooltip`、`morphing-dialog`、`sparkline-stat-card`、`skeleton-shimmer-card`。
+  - **Wave 5（跨生态精华吸收 6 个，灵感汲取 Magic UI / React Bits / Penpot）**：`animated-beam-flow`、`border-beam-card`、`infinite-marquee-wall`、`interactive-dot-grid`、`aurora-shader-surface`、`canvas-bounding-box`。
+- [x] **真实 Chromium 60 组件全量质检与缺陷修复**：
+  - 全量扫描 60 个组件 + 首页 + 列表页的亮/暗主题、运行时异常、横向溢出与英文零中文残留；拦截并修复了 `fluid-tooltip` 的 Context 重复注册死循环（React #185）、3 处 Tailwind v4 `text-foreground`/`text-background` 同权覆盖导致暗色按钮隐字问题（`fluid-tooltip`、`sparkline-stat-card`、`floating-pill-navbar`），以及 `image-dust-dissolve` 舞台横向溢出判定问题。
+
 ### 2026-12-28 · Sprint 4.5（全库 15 组件深度质感自查与精修）
-- [x] `ai-image-reveal`：彻底移除 75ms `setInterval` 步进与逐帧 CSS `blur` 重绘，改为 60/120fps `requestAnimationFrame` + 双层预模糊 GPU `opacity`/`translate3d` 合成，重绘 3 套更精致 SVG 场景并统一状态胶囊与底栏 `leading-none` 光学基线对齐。
-- [x] `thinking-pill` & `streaming-actions`：彻底移除外层 `layout` 防止字体缩放变形，改用 `ResizeObserver` 实测真实像素 `width` 过渡；校准 `13px` 正文 + `h-3 w-px` 分隔线 + `12px tabular-nums` 计时器基线并提亮扫光光学字重。
-- [x] `command-palette`：修复暗色模式选中行刺眼纯白与 `layoutId` 悬停发飘问题，改为 Raycast/Linear 风格柔和中性底色（`bg-muted ring-border/70`）与零延迟跟手 hover。
-- [x] 同步巡检并修复 `glass-toast`（`LoaderCircle` 旋转加载态 + `cursor-pointer`）、`spotlight-feature-card`（微倾斜收束至 `2.8°` + `rounded-2xl` + Safari `-webkit-mask-composite`）、`attachment-dissolve`（`rose`/`emerald` 语义色 + Canvas 离屏停播）、`prompt-composer`、`diff-viewer-card`、`tool-call-card`、`reasoning-trace`、`tactile-switch`、`thinking-orb`。
-- [x] 将「60fps 零逐帧模糊重绘」「严禁 `layout` 拉伸文字」「列表克制高亮零飘移」反哺写入 `DESIGN.md` 顶层宪法。
+- [x] 修复 `ai-image-reveal`、`thinking-pill`、`streaming-actions`、`command-palette` 等全部 15 个旧组件的 60fps 动效、光学基线对齐与暗色 hover 对比度问题，并反哺写入 `DESIGN.md` 顶层宪法。
 
-### 2026-12-28 · Sprint 4（Cloudflare Pages 首次正式上线）
-- [x] 新增 `public/_headers`（`/assets/*` 1 年强缓存；`/ai/*`、`/r/*`、`/.well-known/*`、`/llms.txt` 开启全站 CORS `*` 与 5 分钟边缘缓存）。
-- [x] 升级 `scripts/build-registry.mts` 与 `src/pages/home-page.tsx`：全站 `npx skills add`、`shadcn` Registry 与 `cuekit.mjs` 的默认 `DEFAULT_ORIGIN` 全部跟随 `VITE_SITE_URL` 自动注入。
-- [x] 通过 `wrangler pages` 创建并部署 `cuekit` 项目至线上地址：`https://cuekit-ddi.pages.dev`（新增 `docs/DEPLOY-CF.md` 与 `npm run deploy:cf` 一键脚本）。
-- [x] 线上实测：首页、`/ai/search-index.json`、`/r/registry.json`、`/.well-known/skills/index.json`、`/llms.txt` 及远程 `cuekit.mjs recommend` 全部 200 通过。
-
-### 2026-12-28 · Sprint 3（`v0.4` · 设计宪法定稿 + Phase 3 5 个通用高质感控件）
-- [x] 在 `DESIGN.md` 正式确立《组件本体六大顶层设计宪法》（视觉克制、统一几何与字阶标尺、精密快阻尼手感、可玩×可用双达标、无障碍与性能铁律、单目录自包含与 1:1 契约），并在 `AGENTS.md` 设为所有新增组件强制门禁。
-- [x] 按新宪法完成 5 个高质感日常控件（与 Codex 并行）：
-  - `tactile-switch`（按压微拉伸物理阻尼开关）
-  - `spring-segmented`（共享弹簧滑块分段选择器，支持方向键）
-  - `diff-viewer-card`（AI 代码改动审阅卡，支持接受/拒绝/撤销）
-  - `glass-toast`（磨砂堆叠通知栈，5 种语义态 + 悬停展开 + 撤销）
-  - `command-palette`（内嵌/模态双模式命令面板 + 分组搜索 + 键盘高亮）
-- [x] 验收：`npm run build` 2.41s 通过（15 个组件全量生成 shadcn + AI 静态目录）、`npm run test:ai` 3/3 通过、5 组新组件中文推荐检索全部 #1 命中、Chrome CDP 6 张实机截图巡检零错误。
-
-### 2026-12-28 · Sprint 2（`v0.3` · 提交 `3ba8db1`）
-- 上线 5 个招牌创意 AI 组件：`thinking-orb`、`ai-image-reveal`、`magnetic-command-dock`、`attachment-dissolve`、`spotlight-feature-card`；统一列表 `h-[320px]` 齐平基线与详情页智能舞台反色按钮。
-
-### 2026-12-28 · Sprint 1（提交 `ade5a97` → `17f0fb0` → `c87d7a4`）
-- 搭建活文档体系、构建期 Shiki 四阶单色高亮、正式定稿原创 `Cue Iris` + `Vertical Slot` 动效引擎并清理外部 WebGL 引擎与临时 `/lab`。
-
-### 2026-12-28 · Sprint 0 & 0.5（提交 `fa0e0b6` → `323bdb5`）
-- 在 `Dev/CueKit` 立项，完成统一 Registry 构建器、AI Skill CLI 测试、首批 5 个 AI 组件及 1:1 两列画廊重构。
+### 2026-12-28 · Sprint 0 – 4（立项至 Cloudflare Pages 首次验证）
+- 完成统一 Registry 构建器、AI Skill CLI 测试、1:1 两列画廊、原创 `Cue Iris` + `Vertical Slot` 动效引擎、首批 15 个组件及 Cloudflare Pages 静态部署验证。

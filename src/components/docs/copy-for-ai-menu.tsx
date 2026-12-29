@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { RegisteredComponent } from "@/generated/registry";
 import { useApp } from "@/context/app-context";
+import { fetchComponentCode } from "@/hooks/use-component-code";
 import { MENU_POPUP_MOTION } from "@/lib/motion-config";
 import { cn } from "@/lib/utils";
 
@@ -38,38 +39,51 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
     };
   }, [open]);
 
-  const fullCodeBundle = React.useMemo(
-    () =>
-      entry.files
+  const copySource = async () => {
+    try {
+      const payload = await fetchComponentCode(entry.meta.slug);
+      const bundle = payload.files
         .map((file) => `// ${file.fileName}\n${file.content}`)
-        .join("\n\n"),
-    [entry.files],
-  );
+        .join("\n\n");
+      await copyText("source", bundle);
+    } catch {
+      // Ignore fetch errors
+    }
+  };
 
-  const pageMarkdown = React.useMemo(() => {
-    const { meta } = entry;
-    return [
-      `# ${meta.name.en} / ${meta.name.zh}`,
-      "",
-      meta.description.zh,
-      "",
-      "## Dependencies",
-      meta.dependencies.length ? `npm install ${meta.dependencies.join(" ")}` : "None",
-      "",
-      "## Usage",
-      "```tsx",
-      meta.usage,
-      "```",
-      "",
-      "## Source Code",
-      "```tsx",
-      fullCodeBundle,
-      "```",
-      "",
-      "## Recreation Prompt",
-      meta.recreationPrompt,
-    ].join("\n");
-  }, [entry, fullCodeBundle]);
+  const copyMarkdown = async () => {
+    try {
+      const payload = await fetchComponentCode(entry.meta.slug);
+      const bundle = payload.files
+        .map((file) => `// ${file.fileName}\n${file.content}`)
+        .join("\n\n");
+      const { meta } = entry;
+      const md = [
+        `# ${meta.name.en} / ${meta.name.zh}`,
+        "",
+        meta.description.zh,
+        "",
+        "## Dependencies",
+        meta.dependencies.length ? `npm install ${meta.dependencies.join(" ")}` : "None",
+        "",
+        "## Usage",
+        "```tsx",
+        meta.usage,
+        "```",
+        "",
+        "## Source Code",
+        "```tsx",
+        bundle,
+        "```",
+        "",
+        "## Recreation Prompt",
+        meta.recreationPrompt,
+      ].join("\n");
+      await copyText("markdown", md);
+    } catch {
+      // Ignore fetch errors
+    }
+  };
 
   const copyText = async (id: string, text: string) => {
     try {
@@ -84,25 +98,30 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
     }
   };
 
-  const downloadZip = () => {
-    const zipInput: Record<string, Uint8Array> = {};
-    for (const file of entry.files) {
-      zipInput[file.fileName] = strToU8(file.content);
+  const downloadZip = async () => {
+    try {
+      const payload = await fetchComponentCode(entry.meta.slug);
+      const zipInput: Record<string, Uint8Array> = {};
+      for (const file of payload.files) {
+        zipInput[file.fileName] = strToU8(file.content);
+      }
+      zipInput["README.md"] = strToU8(
+        `# ${entry.meta.name.en}\n\nDependencies: ${entry.meta.dependencies.join(", ") || "none"}\n\n## Usage\n\n\`\`\`tsx\n${entry.meta.usage}\n\`\`\`\n`,
+      );
+      const archive = zipSync(zipInput, { level: 6 });
+      const bytes = new Uint8Array(archive.byteLength);
+      bytes.set(archive);
+      const blob = new Blob([bytes.buffer], { type: "application/zip" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `cuekit-${entry.meta.slug}.zip`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setOpen(false);
+    } catch {
+      // Ignore fetch/zip errors
     }
-    zipInput["README.md"] = strToU8(
-      `# ${entry.meta.name.en}\n\nDependencies: ${entry.meta.dependencies.join(", ") || "none"}\n\n## Usage\n\n\`\`\`tsx\n${entry.meta.usage}\n\`\`\`\n`,
-    );
-    const archive = zipSync(zipInput, { level: 6 });
-    const bytes = new Uint8Array(archive.byteLength);
-    bytes.set(archive);
-    const blob = new Blob([bytes.buffer], { type: "application/zip" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `cuekit-${entry.meta.slug}.zip`;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setOpen(false);
   };
 
   const aiQuickPrompt = `Help me integrate the CueKit component "${entry.meta.name[locale]}" (${entry.meta.slug}) into my React + Tailwind project.\n\n${entry.meta.recreationPrompt}`;
@@ -118,19 +137,19 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
       id: "source",
       label: t("复制完整源码", "Copy full code"),
       icon: SquareCode,
-      onClick: () => copyText("source", fullCodeBundle),
+      onClick: () => void copySource(),
     },
     {
       id: "zip",
       label: t("下载 ZIP 代码包", "Download ZIP"),
       icon: Download,
-      onClick: downloadZip,
+      onClick: () => void downloadZip(),
     },
     {
       id: "markdown",
       label: t("复制整页 Markdown", "Copy page as Markdown"),
       icon: FileText,
-      onClick: () => copyText("markdown", pageMarkdown),
+      onClick: () => void copyMarkdown(),
     },
     {
       id: "claude",

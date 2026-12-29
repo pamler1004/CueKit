@@ -12,20 +12,34 @@ export interface ReasoningStep {
   duration?: string;
 }
 
+/** Built-in heading copy. `streaming` receives (finishedSteps, totalSteps). */
+export interface ReasoningTraceLabels {
+  streaming: (doneCount: number, total: number) => string;
+  done: (total: number) => string;
+}
+
 export interface ReasoningTraceProps {
   steps: ReasoningStep[];
   status?: "streaming" | "done";
   durationSeconds?: number;
   title?: string;
+  /** Overrides the built-in (Chinese) heading copy. `title` replaces the heading entirely. */
+  labels?: Partial<ReasoningTraceLabels>;
   defaultOpen?: boolean;
   className?: string;
 }
+
+const defaultLabels: ReasoningTraceLabels = {
+  streaming: (doneCount, total) => `正在推理 (${doneCount}/${total})`,
+  done: (total) => `已完成思考 · ${total} 个步骤`,
+};
 
 export function ReasoningTrace({
   steps,
   status = "done",
   durationSeconds,
   title,
+  labels,
   defaultOpen = true,
   className = "",
 }: ReasoningTraceProps) {
@@ -37,8 +51,8 @@ export function ReasoningTrace({
   const heading =
     title ??
     (streaming
-      ? `正在推理 (${doneCount}/${steps.length})`
-      : `已完成思考 · ${steps.length} 个步骤`);
+      ? (labels?.streaming ?? defaultLabels.streaming)(doneCount, steps.length)
+      : (labels?.done ?? defaultLabels.done)(steps.length));
 
   return (
     <div
@@ -69,7 +83,7 @@ export function ReasoningTrace({
           </span>
           <span
             className={[
-              "truncate text-[13px] font-medium",
+              "truncate text-[13px] font-medium tabular-nums",
               streaming ? "cuekit-text-shimmer" : "text-foreground",
             ].join(" ")}
           >
@@ -79,7 +93,7 @@ export function ReasoningTrace({
 
         <span className="flex shrink-0 items-center gap-2 text-xs leading-none text-muted-foreground">
           {typeof durationSeconds === "number" && (
-            <span className="font-mono text-[12px] leading-none tabular-nums">
+            <span className="inline-flex items-center font-mono text-[12px] leading-none tabular-nums">
               {durationSeconds.toFixed(1)}s
             </span>
           )}
@@ -99,7 +113,7 @@ export function ReasoningTrace({
             initial={reduced ? false : { height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={reduced ? undefined : { height: 0, opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            transition={reduced ? { duration: 0 } : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden border-t border-border/70"
           >
             <ol className="space-y-3 px-4 py-3.5">
@@ -152,7 +166,7 @@ export function ReasoningTrace({
                           {step.title}
                         </span>
                         {step.duration && (
-                          <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
+                          <span className="inline-flex shrink-0 items-center leading-none font-mono text-[11px] tabular-nums text-muted-foreground">
                             {step.duration}
                           </span>
                         )}

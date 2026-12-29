@@ -23,9 +23,12 @@ export interface MagneticCommandDockProps {
   items?: DockCommandItem[];
   activeId?: string;
   onSelect?: (item: DockCommandItem) => void;
+  /** Accessible name for the toolbar. Defaults to Chinese; pass a localized string. */
+  ariaLabel?: string;
   className?: string;
 }
 
+/** Fallback commands (Chinese). Pass `items` to localize or customize. */
 const DEFAULT_ITEMS: DockCommandItem[] = [
   { id: "reason", label: "深度推理", shortcut: "R", icon: Sparkles },
   { id: "search", label: "联网检索", shortcut: "S", icon: Globe },
@@ -77,15 +80,15 @@ function DockIconButton({
       <AnimatePresence>
         {hovered && (
           <motion.div
-            initial={reduced ? false : { opacity: 0, y: 4, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduced ? undefined : { opacity: 0, y: 3, scale: 0.94 }}
+            initial={reduced ? false : { opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? undefined : { opacity: 0, y: 3 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-none absolute -top-9 z-20 flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-popover px-2.5 py-1 text-[11.5px] font-medium text-popover-foreground shadow-md"
           >
             <span>{item.label}</span>
             {item.shortcut && (
-              <kbd className="rounded border border-border bg-muted px-1 font-mono text-[10px] text-muted-foreground">
+              <kbd className="rounded-md border border-border bg-muted px-1 font-mono text-[10px] leading-none text-muted-foreground">
                 {item.shortcut}
               </kbd>
             )}
@@ -128,6 +131,7 @@ export function MagneticCommandDock({
   items = DEFAULT_ITEMS,
   activeId,
   onSelect,
+  ariaLabel = "AI 快捷指令坞",
   className = "",
 }: MagneticCommandDockProps) {
   const mouseX = useMotionValue(Infinity);
@@ -136,7 +140,7 @@ export function MagneticCommandDock({
   return (
     <div
       role="toolbar"
-      aria-label="AI 快捷指令坞"
+      aria-label={ariaLabel}
       onPointerMove={(event) => {
         if (event.pointerType === "mouse") mouseX.set(event.clientX);
       }}

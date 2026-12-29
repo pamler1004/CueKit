@@ -32,6 +32,10 @@ Requirements:
 - Automatically adapts particle color to light/dark theme via computed CSS color, pauses when offscreen (IntersectionObserver) or tab hidden (visibilitychange), honors prefers-reduced-motion, and cleans up all RAF/observers on unmount.`,
   props: [
     {
+      name: "ariaLabel", type: "string",
+      description: { zh: "粒子球的无障碍状态与操作说明", en: "Accessible label for the orb and its state" },
+    },
+    {
       name: "state",
       type: '"idle" | "thinking" | "listening" | "responding" | "done"',
       defaultValue: '"thinking"',

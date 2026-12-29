@@ -6,14 +6,37 @@ import { Check, Copy, RotateCcw, Square, ThumbsDown, ThumbsUp } from "lucide-rea
 
 export type FeedbackVote = "up" | "down" | null;
 
+/** Built-in UI copy (visible text + assistive labels). Override every key to localize. */
+export interface StreamingActionsLabels {
+  streaming: string;
+  stop: string;
+  copy: string;
+  copied: string;
+  regenerate: string;
+  helpful: string;
+  notHelpful: string;
+}
+
 export interface StreamingActionsProps {
   streaming?: boolean;
   content?: string;
   onStop?: () => void;
   onRegenerate?: () => void;
   onFeedback?: (vote: FeedbackVote) => void;
+  /** Overrides the built-in (Chinese) copy, e.g. with English strings. */
+  labels?: Partial<StreamingActionsLabels>;
   className?: string;
 }
+
+const DEFAULT_LABELS: StreamingActionsLabels = {
+  streaming: "正在输出",
+  stop: "停止",
+  copy: "复制",
+  copied: "已复制",
+  regenerate: "重试",
+  helpful: "有帮助",
+  notHelpful: "没帮助",
+};
 
 export function StreamingActions({
   streaming = false,
@@ -21,14 +44,25 @@ export function StreamingActions({
   onStop,
   onRegenerate,
   onFeedback,
+  labels,
   className = "",
 }: StreamingActionsProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const [copied, setCopied] = React.useState(false);
+  const copyTimer = React.useRef<number | null>(null);
   const [vote, setVote] = React.useState<FeedbackVote>(null);
   const [spinCount, setSpinCount] = React.useState(0);
   const contentRef = React.useRef<HTMLDivElement>(null);
   const [width, setWidth] = React.useState<number | null>(null);
   const reduced = Boolean(useReducedMotion());
+
+  // Reset transient "copied" state safely if the pill unmounts mid-timeout.
+  React.useEffect(
+    () => () => {
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    },
+    [],
+  );
 
   React.useLayoutEffect(() => {
     const el = contentRef.current;
@@ -47,7 +81,11 @@ export function StreamingActions({
     try {
       await navigator.clipboard.writeText(content);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => {
+        copyTimer.current = null;
+        setCopied(false);
+      }, 1500);
     } catch {
       // Ignore restricted clipboard environments
     }
@@ -101,7 +139,7 @@ export function StreamingActions({
                 ))}
               </span>
               <span className="whitespace-nowrap text-xs leading-none text-muted-foreground">
-                正在输出
+                {t.streaming}
               </span>
               <button
                 type="button"
@@ -109,7 +147,7 @@ export function StreamingActions({
                 className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full bg-foreground px-2.5 text-xs font-medium leading-none text-background transition-opacity hover:opacity-90 active:scale-[0.96]"
               >
                 <Square className="size-2.5 fill-current" />
-                停止
+                {t.stop}
               </button>
             </motion.div>
           ) : (
@@ -124,18 +162,18 @@ export function StreamingActions({
               <button
                 type="button"
                 onClick={handleCopy}
-                aria-label="复制回答"
+                aria-label={t.copy}
                 className="inline-flex h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs leading-none text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-[0.96]"
               >
                 {copied ? (
                   <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                     <Check className="size-3.5" />
-                    已复制
+                    {t.copied}
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1">
                     <Copy className="size-3.5" />
-                    复制
+                    {t.copy}
                   </span>
                 )}
               </button>
@@ -143,7 +181,7 @@ export function StreamingActions({
               <button
                 type="button"
                 onClick={handleRegenerate}
-                aria-label="重新生成"
+                aria-label={t.regenerate}
                 className="inline-flex h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs leading-none text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-[0.96]"
               >
                 <motion.span
@@ -153,7 +191,7 @@ export function StreamingActions({
                 >
                   <RotateCcw className="size-3.5" />
                 </motion.span>
-                重试
+                {t.regenerate}
               </button>
 
               <span className="mx-0.5 h-3.5 w-px bg-border" aria-hidden="true" />
@@ -161,7 +199,7 @@ export function StreamingActions({
               <button
                 type="button"
                 onClick={() => handleVote("up")}
-                aria-label="有帮助"
+                aria-label={t.helpful}
                 aria-pressed={vote === "up"}
                 className={[
                   "inline-flex size-7 cursor-pointer items-center justify-center rounded-full transition-[background-color,color,transform] duration-150 active:scale-[0.9]",
@@ -176,7 +214,7 @@ export function StreamingActions({
               <button
                 type="button"
                 onClick={() => handleVote("down")}
-                aria-label="没帮助"
+                aria-label={t.notHelpful}
                 aria-pressed={vote === "down"}
                 className={[
                   "inline-flex size-7 cursor-pointer items-center justify-center rounded-full transition-[background-color,color,transform] duration-150 active:scale-[0.9]",

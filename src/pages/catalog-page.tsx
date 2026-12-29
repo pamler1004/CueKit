@@ -3,6 +3,7 @@ import { ArrowRight, LayoutGrid, List, Search } from "lucide-react";
 import { CUE_CATEGORIES, type CueCategoryId } from "@registry/schema";
 import { REGISTERED_COMPONENTS } from "@/generated/registry";
 import { useApp } from "@/context/app-context";
+import { LazyDemoStage } from "@/components/docs/lazy-demo-stage";
 import { cn } from "@/lib/utils";
 
 interface CatalogPageProps {
@@ -161,7 +162,9 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
 
               {view === "grid" ? (
                 <ul className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2">
-                  {section.items.map(({ meta, Demo }) => (
+                  {section.items.map((entry) => {
+                    const { meta } = entry;
+                    return (
                     <li key={meta.slug} className="group flex flex-col gap-3.5">
                       <div
                         onClick={() => navigate(`/components/${meta.slug}`)}
@@ -179,7 +182,7 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
                           className="pointer-events-none flex w-full items-center justify-center"
                           aria-hidden="true"
                         >
-                          <Demo compact />
+                          <LazyDemoStage entry={entry} compact locale={locale} />
                         </div>
                       </div>
                       <button
@@ -198,7 +201,8 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
                         </p>
                       </button>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               ) : (
                 <ul className="divide-y divide-border/70 rounded-2xl border border-border/80 bg-card">

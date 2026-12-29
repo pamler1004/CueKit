@@ -15,12 +15,17 @@ export interface Attachment {
 
 export interface AttachmentDissolveProps {
   files: Attachment[];
+  locale?: "zh" | "en";
   onRemove?: (id: string) => void;
   className?: string;
 }
 
 const icons = { image: ImageIcon, pdf: FileText, code: FileCode2 };
 const DURATION = 500;
+const copy = {
+  zh: { uploaded: "已上传", uploading: "上传中", remove: "移除", cancel: "取消上传" },
+  en: { uploaded: "Uploaded", uploading: "Uploading", remove: "Remove", cancel: "Cancel upload" },
+};
 
 function Dust({ exiting }: { exiting: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -29,16 +34,8 @@ function Dust({ exiting }: { exiting: boolean }) {
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
 
-    let visible = true;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-      },
-      { threshold: 0.05 },
-    );
-    observer.observe(canvas);
-
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    let visible = false;
+    const ratio = Math.min(window.devicePixelRatio || 1, 3);
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     canvas.width = Math.round(width * ratio);
@@ -62,18 +59,14 @@ function Dust({ exiting }: { exiting: boolean }) {
     let frame = 0;
 
     function draw(now: number) {
-      if (!visible || document.hidden) {
-        frame = requestAnimationFrame(draw);
-        return;
-      }
       const elapsed = Math.max(0, now - start);
       ctx!.clearRect(0, 0, width, height);
       ctx!.fillStyle = getComputedStyle(canvas!).color;
       if (exiting && elapsed >= DURATION) return;
       for (const dot of dots) {
-        const t = exiting ? elapsed / DURATION : (elapsed / 1200 + dot.phase) % 1;
+        const t = exiting ? Math.max(0, (elapsed / DURATION - dot.phase * 0.16) / 0.84) : (elapsed / 1200 + dot.phase) % 1;
         const drift = exiting ? 1 - (1 - t) ** 2 : (1 - t) ** 2;
-        ctx!.globalAlpha = exiting ? (1 - t) ** 1.6 * 0.65 : Math.sin(Math.PI * t) * 0.4;
+        ctx!.globalAlpha = exiting ? Math.min(1, t * 12) * (1 - t) ** 1.45 * 0.77 : Math.sin(Math.PI * t) * 0.44;
         ctx!.beginPath();
         ctx!.arc(dot.x + dot.dx * drift, dot.y + dot.dy * drift, dot.radius, 0, Math.PI * 2);
         ctx!.fill();
@@ -81,8 +74,18 @@ function Dust({ exiting }: { exiting: boolean }) {
       frame = requestAnimationFrame(draw);
     }
 
-    frame = requestAnimationFrame(draw);
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      if (visible && !document.hidden) frame = requestAnimationFrame(draw);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(canvas);
+    document.addEventListener("visibilitychange", sync);
     return () => {
+      document.removeEventListener("visibilitychange", sync);
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
@@ -97,19 +100,24 @@ function Dust({ exiting }: { exiting: boolean }) {
   );
 }
 
-function FileCard({ file, onRemove }: { file: Attachment; onRemove?: (id: string) => void }) {
+function FileCard({ file, onRemove, locale = "zh" }: Omit<AttachmentDissolveProps, "files" | "className"> & { file: Attachment }) {
+  const labels = copy[locale];
   const [present, safeToRemove] = usePresence();
   const reduced = useReducedMotion();
   const progress = Math.max(0, Math.min(100, file.progress));
   const uploading = !file.error && progress < 100;
   const Icon = icons[file.kind];
 
+  // Progress updates on siblings can replace Motion's callback during an exit.
+  // Keep its latest identity without extending the particle lifetime.
+  const finish = useRef(safeToRemove);
+  useEffect(() => { finish.current = safeToRemove; }, [safeToRemove]);
   useEffect(() => {
-    if (present || !safeToRemove) return;
-    if (reduced) return safeToRemove();
-    const timer = window.setTimeout(safeToRemove, DURATION);
+    if (present) return;
+    if (reduced) return finish.current?.();
+    const timer = window.setTimeout(() => finish.current?.(), DURATION);
     return () => window.clearTimeout(timer);
-  }, [present, reduced, safeToRemove]);
+  }, [present, reduced]);
 
   return (
     <>
@@ -130,7 +138,7 @@ function FileCard({ file, onRemove }: { file: Attachment; onRemove?: (id: string
           className={[
             "grid size-9 shrink-0 place-items-center rounded-xl border",
             file.error
-              ? "border-rose-500/30 bg-rose-500/10 text-rose-500"
+              ? "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400"
               : "border-border/70 bg-muted text-foreground/85",
           ].join(" ")}
         >
@@ -143,7 +151,7 @@ function FileCard({ file, onRemove }: { file: Attachment; onRemove?: (id: string
           <div
             className={[
               "mt-1 flex items-center gap-1.5 font-mono text-[11px] leading-none tabular-nums",
-              file.error ? "text-rose-500" : "text-muted-foreground",
+              file.error ? "text-rose-700 dark:text-rose-400" : "text-muted-foreground",
             ].join(" ")}
           >
             {file.error ? (
@@ -170,9 +178,10 @@ function FileCard({ file, onRemove }: { file: Attachment; onRemove?: (id: string
                 />
               </svg>
             ) : (
-              <Check className="size-3 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label="已上传" />
+              <Check className="size-3 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label={labels.uploaded} />
             )}
             <span className="truncate" title={file.error}>
+              {uploading && <span className="sr-only">{labels.uploading} </span>}
               {file.error || (uploading ? `${Math.floor(progress)}%` : file.size)}
             </span>
           </div>
@@ -182,7 +191,7 @@ function FileCard({ file, onRemove }: { file: Attachment; onRemove?: (id: string
             type="button"
             disabled={!present}
             onClick={() => onRemove(file.id)}
-            aria-label={(uploading ? "取消上传 " : "移除 ") + file.name}
+            aria-label={`${uploading ? labels.cancel : labels.remove} ${file.name}`}
             className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="size-3.5" />
@@ -194,7 +203,7 @@ function FileCard({ file, onRemove }: { file: Attachment; onRemove?: (id: string
   );
 }
 
-export function AttachmentDissolve({ files, onRemove, className = "" }: AttachmentDissolveProps) {
+export function AttachmentDissolve({ files, onRemove, locale, className = "" }: AttachmentDissolveProps) {
   const reduced = useReducedMotion();
   return (
     <ul className={`relative flex w-full flex-wrap justify-center gap-2.5 text-foreground ${className}`}>
@@ -206,7 +215,7 @@ export function AttachmentDissolve({ files, onRemove, className = "" }: Attachme
             transition={{ type: "spring", stiffness: 440, damping: 32 }}
             className="relative min-w-0 max-w-[196px] flex-[1_1_156px]"
           >
-            <FileCard file={file} onRemove={onRemove} />
+            <FileCard file={file} onRemove={onRemove} locale={locale} />
           </motion.li>
         ))}
       </AnimatePresence>

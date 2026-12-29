@@ -1,45 +1,49 @@
 import * as React from "react";
-import { PromptComposer } from "./index";
+import type { CueDemoProps } from "../../schema";
+import { PromptComposer, type PromptAttachment, type PromptSubmitPayload } from "./index";
 
-export default function PromptComposerDemo({ compact = false }: { compact?: boolean }) {
-  const [generating, setGenerating] = React.useState(false);
-  const [lastLog, setLastLog] = React.useState<string>("点左下角回形针可试玩附件弹入，输入后回车体验生成与打断");
+const copy = {
+  zh: {
+    sample: "设计变量.css", hint: "拖入文件或按 / 选择指令，回车发送，Shift + 回车换行。",
+    stopped: "已停止生成", done: "生成完成，可以继续提问。",
+    fast: "快速", reason: "思考", search: "联网搜索",
+  },
+  en: {
+    sample: "design-tokens.css", hint: "Drop files or type / for commands. Enter to send, Shift + Enter for a new line.",
+    stopped: "Generation stopped", done: "Complete. Ask a follow-up question.",
+    fast: "Fast", reason: "Think", search: "Web search",
+  },
+};
+
+export default function PromptComposerDemo({ compact = false, locale = "zh" }: CueDemoProps) {
+  const [status, setStatus] = React.useState<"hint" | "done" | "stopped" | "sending">("hint");
+  const [files, setFiles] = React.useState<PromptAttachment[]>([{ id: "sample", name: copy[locale].sample, size: "4.2 KB" }]);
+  const [sent, setSent] = React.useState<Pick<PromptSubmitPayload, "mode" | "prompt"> & { count: number }>();
+  const labels = copy[locale];
 
   React.useEffect(() => {
-    if (!generating) return;
-    const timer = window.setTimeout(() => {
-      setGenerating(false);
-      setLastLog("生成已完成，可继续输入下一条指令");
-    }, 2600);
+    if (status !== "sending") return;
+    const timer = window.setTimeout(() => setStatus("done"), 2600);
     return () => window.clearTimeout(timer);
-  }, [generating]);
-
-  if (compact) {
-    return (
-      <div className="w-full max-w-[420px]">
-        <PromptComposer
-          placeholder="描述你想做的界面或微交互..."
-          initialAttachments={[{ id: "init-1", name: "design-tokens.css", size: "4.2 KB" }]}
-        />
-      </div>
-    );
-  }
+  }, [status]);
 
   return (
-    <div className="flex w-full flex-col items-center gap-4 px-4">
-      <PromptComposer
-        isGenerating={generating}
-        initialAttachments={[{ id: "init-1", name: "design-tokens.css", size: "4.2 KB" }]}
+    <div inert={compact} className={`flex w-full min-w-0 flex-col items-center gap-4 ${compact ? "max-w-[420px]" : "max-w-lg"}`}>
+      <PromptComposer locale={locale} isGenerating={status === "sending"}
+        attachments={files.map(file => file.id === "sample" ? { ...file, name: labels.sample } : file)}
+        onAttachmentsChange={setFiles}
         onSubmit={({ prompt, mode, attachments }) => {
-          setGenerating(true);
-          setLastLog(`已发送 [${mode}] · ${attachments.length} 个附件：“${prompt}”`);
+          setSent({ prompt, mode, count: attachments.length });
+          setStatus("sending");
         }}
-        onStop={() => {
-          setGenerating(false);
-          setLastLog("已手动停止生成");
-        }}
+        onStop={() => setStatus("stopped")}
       />
-      <p className="max-w-lg text-center text-[13px] text-muted-foreground">{lastLog}</p>
+      {!compact && <p role="status" className="max-w-full text-center text-[13px] leading-5 text-muted-foreground [overflow-wrap:anywhere]">
+        {status !== "sending" ? labels[status] : sent && <>
+          {labels[sent.mode]} · <span className="font-mono tabular-nums">{sent.count}</span>
+          {locale === "zh" ? " 个附件" : sent.count === 1 ? " attachment" : " attachments"} · “{sent.prompt}”
+        </>}
+      </p>}
     </div>
   );
 }

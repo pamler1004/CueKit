@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { Search, X } from "lucide-react";
 
 export interface PaletteCommand {
@@ -25,7 +26,23 @@ export interface CommandPaletteProps {
   onSelect?: (command: PaletteCommand) => void;
   placeholder?: string;
   emptyText?: string;
+  /** Accessible names for the listbox, modal dialog and close button. */
+  labels?: Partial<CommandPaletteLabels>;
+  /** Optional hint bar under the results, e.g. keyboard legend. */
+  footer?: ReactNode;
 }
+
+export interface CommandPaletteLabels {
+  list: string;
+  dialog: string;
+  close: string;
+}
+
+const DEFAULT_LABELS: CommandPaletteLabels = {
+  list: "命令",
+  dialog: "命令面板",
+  close: "关闭命令面板",
+};
 
 export function CommandPalette({
   commands,
@@ -39,7 +56,11 @@ export function CommandPalette({
   onSelect,
   placeholder = "搜索命令…",
   emptyText = "没有匹配的命令",
+  labels,
+  footer,
 }: CommandPaletteProps) {
+  const text = { ...DEFAULT_LABELS, ...labels };
+  const reduced = useReducedMotion();
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -99,7 +120,7 @@ export function CommandPalette({
   }
 
   const panel = (
-    <div className="w-full max-w-[420px] overflow-hidden rounded-2xl border border-border bg-card text-[13px] text-foreground shadow-[0_8px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
+    <div className="w-full max-w-[420px] overflow-hidden rounded-2xl border border-border/80 bg-card text-[13px] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_30px_rgba(0,0,0,0.07)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.3),0_12px_36px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.04)]">
       <div className="flex h-12 items-center gap-2.5 border-b border-border/80 px-3.5">
         <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         <input
@@ -137,7 +158,7 @@ export function CommandPalette({
         {modal && (
           <button
             type="button"
-            aria-label="关闭命令面板"
+            aria-label={text.close}
             onClick={close}
             className="grid size-7 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
@@ -151,7 +172,7 @@ export function CommandPalette({
         ref={list}
         id={id}
         role="listbox"
-        aria-label="命令"
+        aria-label={text.list}
         className="max-h-[min(48dvh,320px)] overflow-y-auto overscroll-contain p-1.5"
       >
         {[...groups].map(([group, entries], groupIndex) => (
@@ -227,6 +248,12 @@ export function CommandPalette({
           {emptyText}
         </p>
       )}
+
+      {footer && (
+        <div className="flex h-9 items-center gap-3 border-t border-border/80 bg-muted/40 px-3.5 text-[11px] text-muted-foreground">
+          {footer}
+        </div>
+      )}
     </div>
   );
 
@@ -234,7 +261,7 @@ export function CommandPalette({
   return (
     <dialog
       ref={dialog}
-      aria-label="命令面板"
+      aria-label={text.dialog}
       onCancel={(event) => {
         event.preventDefault();
         close();
@@ -244,7 +271,15 @@ export function CommandPalette({
       }}
       className="fixed inset-0 m-auto w-[min(420px,92vw)] overflow-visible rounded-2xl bg-transparent p-0 backdrop:bg-black/45 backdrop:backdrop-blur-xs"
     >
-      {shown && panel}
+      {shown && (
+        <motion.div
+          initial={reduced ? false : { opacity: 0, scale: 0.98, y: 6 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {panel}
+        </motion.div>
+      )}
     </dialog>
   );
 }

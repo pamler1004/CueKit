@@ -64,6 +64,11 @@ Requirements:
       type: "() => void",
       description: { zh: "失败态点击重试时的回调", en: "Optional retry handler shown in error state" },
     },
+    {
+      name: "labels",
+      type: "Partial<ToolCallCardLabels>",
+      description: { zh: "覆盖状态徽标、页签、复制与重试文案（内置为中文）", en: "Overrides status badges, tabs, copy and retry copy (built-in copy is Chinese)" },
+    },
   ],
   discovery: {
     category: "workflow",

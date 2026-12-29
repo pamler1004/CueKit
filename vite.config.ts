@@ -14,6 +14,17 @@ export default defineConfig({
       "@registry": path.resolve(rootDir, "registry"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "vendor-react": ["react", "react-dom"],
+          "vendor-motion": ["motion", "gsap"],
+          "vendor-icons": ["lucide-react"],
+        },
+      },
+    },
+  },
   server: {
     port: 5178,
     host: "127.0.0.1",

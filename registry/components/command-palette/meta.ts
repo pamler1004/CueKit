@@ -21,7 +21,7 @@ export function Example() {
       commands={[{ id: "print", label: "打印", group: "文件", onSelect: () => window.print() }]} />
   </>;
 }`,
-  recreationPrompt: "Create a React combobox and grouped listbox in a neutral Tailwind panel. Support inline and native modal dialog modes, controlled or local search, empty results, ArrowUp/Down wraparound, Enter, Escape, shortcut keycaps, and an instance-scoped Motion layoutId selection bar with a 440/32 spring. Honor reduced motion.",
+  recreationPrompt: "Create a React combobox and grouped listbox in a neutral Tailwind panel. Support inline and native modal dialog modes, controlled or local search, empty results, ArrowUp/Down wraparound, Enter, Escape, shortcut keycaps, an instant neutral selection row (bg-muted with a hairline inset ring, never a solid white bar), an optional footer hint bar, and a 220ms fade-scale entry for the modal. Honor reduced motion.",
   props: [
     { name: "commands", type: "readonly PaletteCommand[]", description: {
       zh: "每项含唯一 id、label，可选 group、keywords、icon、shortcut、onSelect", en: "Unique id and label, with optional group, keywords, icon, shortcut and onSelect.",
@@ -36,6 +36,8 @@ export function Example() {
     { name: "onSelect", type: "(command: PaletteCommand) => void", description: { zh: "执行命令后触发", en: "Called after the command handler" } },
     { name: "placeholder", type: "string", description: { zh: "输入提示", en: "Search prompt" } },
     { name: "emptyText", type: "string", description: { zh: "无匹配结果时的提示", en: "Empty state message" } },
+    { name: "labels", type: "Partial<{ list; dialog; close }>", description: { zh: "列表、对话框与关闭按钮的无障碍名称，默认中文", en: "Accessible names for the listbox, dialog and close button (Chinese by default)" } },
+    { name: "footer", type: "ReactNode", description: { zh: "结果下方的提示栏，如键位说明", en: "Hint bar below results, e.g. a keyboard legend" } },
   ],
   discovery: {
     category: "controls",

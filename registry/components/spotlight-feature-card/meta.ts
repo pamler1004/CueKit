@@ -23,7 +23,7 @@ export function Example() {
   );
 }`,
   recreationPrompt: `用中性明暗令牌构建模型能力卡。让光斑与一像素边缘高光共享指针坐标，离开后阻尼复位。
-Build a standalone React and Tailwind feature card with slots for an icon, badge, title, description, body and footer. Measure an untilted wrapper on entry. Drive a radial glow and masked 1px rim with Motion values without per-move React renders. Limit tilt to 3.5 degrees and keep the surface static for touch or reduced motion.`,
+Build a standalone React and Tailwind feature card with slots for an icon, badge, title, description, body and footer. Measure an untilted wrapper on entry. Drive a radial glow and masked 1px rim with Motion values without per-move React renders. Add a static top specular hairline and a tighter specular core inside the glow. Limit tilt to 2.8 degrees and keep the surface static for touch or reduced motion.`,
   props: [
     { name: "title", type: "ReactNode", description: { zh: "卡片主标题。", en: "Main card heading." } },
     { name: "description", type: "ReactNode", description: { zh: "标题下的功能简介。", en: "Supporting copy below the title." } },
@@ -32,6 +32,7 @@ Build a standalone React and Tailwind feature card with slots for an icon, badge
     { name: "footer", type: "ReactNode", description: { zh: "分隔线下的指标或操作区。", en: "Metrics or actions below the divider." } },
     { name: "children", type: "ReactNode", description: { zh: "简介和页脚之间的自定义内容。", en: "Custom body between the description and footer." } },
     { name: "spotlightSize", type: "number", defaultValue: "240", description: { zh: "径向光斑半径，单位为像素。", en: "Spotlight radius in pixels." } },
+    { name: "maxTilt", type: "number", defaultValue: "2.4", description: { zh: "指针微倾最大角度（度），上限钳制为 2.8°。", en: "Maximum pointer tilt in degrees, clamped to 2.8°." } },
     { name: "className", type: "string", description: { zh: "外层卡片的布局样式。", en: "Layout classes for the outer article." } },
   ],
   discovery: {

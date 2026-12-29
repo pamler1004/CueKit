@@ -49,6 +49,11 @@ Requirements:
       type: "string",
       description: { zh: "外层容器附加类名", en: "Additional wrapper classes" },
     },
+    {
+      name: "ariaLabel",
+      type: "string",
+      description: { zh: "工具栏无障碍名称，默认「AI 快捷指令坞」", en: "Accessible toolbar name; defaults to Chinese, pass a localized string" },
+    },
   ],
   discovery: {
     category: "controls",

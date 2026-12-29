@@ -9,7 +9,7 @@ export const meta: ComponentMeta = {
     en: "AI Image Reveal",
   },
   description: {
-    zh: "模拟扩散模型文生图显影过程：从柔和弥散光斑与细微噪点网格，随扫光进度条平滑去噪定影为清晰成图。",
+    zh: "模拟扩散模型文生图显影过程：从多级柔焦与胶片颗粒，随扫光进度条平滑去噪定影为清晰成图。",
     en: "A diffusion-inspired image generation reveal card that transitions smoothly from soft latent blur and scan beam into a crisp final artwork.",
   },
   dependencies: ["motion", "lucide-react"],
@@ -19,39 +19,55 @@ export function Example() {
   return (
     <AiImageReveal
       progress={68}
-      prompt="极简建筑光影与晨雾山谷，柔焦胶片质感"
-      aspectClass="aspect-16/10"
+      prompt="混凝土美术馆，斜阳穿过圆形天井"
+      scene="monolith"
+      locale="zh"
     />
   );
 }`,
   recreationPrompt: `Create a standalone React + Tailwind CSS v4 + Motion component named AiImageReveal.
 Requirements:
-- Accepts progress (0..100), prompt string, optional image src or custom children artwork (with built-in crisp procedural SVG fallback art so zero external URLs are needed).
-- Smoothly maps progress to blur radius (24px -> 0px), subtle scale settle (1.07 -> 1), noise/dot-matrix veil opacity (1 -> 0), and a luminous horizontal scan beam tracking the denoising frontier.
-- Displays a crisp translucent glass pill with live phase label ("采样中" -> "去噪细化" -> "细节定影" -> "已完成") and tabular percentage readout, which fades out gracefully when progress reaches 100.
-- Honors prefers-reduced-motion and adapts cleanly to light and dark themes.`,
+- Render monolith, alpine or prism on a seeded HiDPI Canvas2D, cache a resolution pyramid, and blend it with animated grain and a luminous sweep driven by progress (0..100).
+- Support custom children or image src under a transparent grain overlay. Use bilingual phase labels and a prompt caption.
+- Pause offscreen, respect reduced motion and release all animation frames and observers.`,
   props: [
     {
       name: "progress",
       type: "number",
-      defaultValue: "0",
       description: { zh: "当前生图进度（0 到 100）", en: "Generation progress from 0 to 100" },
     },
     {
       name: "prompt",
       type: "string",
-      description: { zh: "底部悬浮展示的提示词文案", en: "Prompt caption displayed on the card" },
+      description: { zh: "底部展示的提示词文案", en: "Prompt caption displayed on the card" },
     },
     {
       name: "src",
       type: "string",
-      description: { zh: "可选真实图片地址；不传时可配合 children 或默认艺术画作", en: "Optional image URL; falls back to children or built-in procedural SVG art" },
+      description: { zh: "可选真实图片地址；不传时可配合 children 或默认艺术画作", en: "Optional image URL; falls back to children or procedural Canvas art" },
+    },
+    {
+      name: "scene",
+      type: '"monolith" | "alpine" | "prism"',
+      defaultValue: '"monolith"',
+      description: { zh: "内置高分辨率画作，优先于 preset", en: "Built-in HiDPI scene. Takes precedence over preset." },
+    },
+    {
+      name: "locale", type: '"zh" | "en"', defaultValue: '"zh"',
+      description: { zh: "状态与默认替代文本的语言", en: "Language of the phase and fallback image description" },
+    },
+    {
+      name: "alt", type: "string",
+      description: { zh: "图片或画布的替代文本", en: "Accessible description of the image or canvas" },
+    },
+    {
+      name: "children", type: "React.ReactNode",
+      description: { zh: "自定义内容，优先于 src", en: "Custom artwork, taking precedence over src" },
     },
     {
       name: "preset",
       type: '"mist" | "courtyard" | "observatory"',
-      defaultValue: '"mist"',
-      description: { zh: "内置程序化 SVG 演示场景", en: "Built-in procedural SVG artwork preset when src is omitted" },
+      description: { zh: "兼容旧场景名，推荐改用 scene", en: "Deprecated aliases for alpine, monolith and prism respectively" },
     },
     {
       name: "className",
@@ -84,8 +100,8 @@ Requirements:
       "显影",
     ],
     visualTags: ["minimal", "blur", "shimmer", "card", "gradient", "dark-light"],
-    interactions: ["progress", "replay", "preset-switch", "reduced-motion"],
-    caveat: "内置演示画面为纯代码 SVG 矢量生成，无第三方图片版权风险；生产接入真实生图接口时请传入 src 并按流式进度或预估耗时驱动 progress。",
+    interactions: ["progress", "replay", "scene-switch", "pause", "scrub", "reduced-motion"],
+    caveat: "内置画作由 Canvas 生成，真实图片与自定义内容仅叠加颗粒、扫光和淡入。进度由宿主驱动。 Only procedural scenes use the resolution pyramid. Custom media uses a grain overlay and fade. Supply progress externally.",
   },
   stageHeight: 400,
   featured: true,

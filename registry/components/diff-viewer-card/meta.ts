@@ -67,6 +67,11 @@ Requirements:
       type: "() => void",
       description: { zh: "点击撤销回到待审阅状态的回调", en: "Fired when undoing a decision" },
     },
+    {
+      name: "labels",
+      type: "Partial<DiffViewerLabels>",
+      description: { zh: "覆盖底栏审阅、接受、拒绝与撤销文案（内置为中文）", en: "Overrides footer review, accept, reject and undo copy (built-in copy is Chinese)" },
+    },
   ],
   discovery: {
     category: "workflow",

@@ -14,6 +14,19 @@ import {
 
 export type ToolCallStatus = "running" | "success" | "error";
 
+/** Built-in UI copy (visible text + assistive labels). Override every key to localize. */
+export interface ToolCallCardLabels {
+  running: string;
+  failed: string;
+  retry: string;
+  input: string;
+  output: string;
+  copy: string;
+  copied: string;
+  /** Placeholder payload shown while the tool is still running and no output exists yet. */
+  waiting: string;
+}
+
 export interface ToolCallCardProps {
   name: string;
   status?: ToolCallStatus;
@@ -22,8 +35,21 @@ export interface ToolCallCardProps {
   output?: unknown;
   defaultOpen?: boolean;
   onRetry?: () => void;
+  /** Overrides the built-in (Chinese) copy, e.g. with English strings. */
+  labels?: Partial<ToolCallCardLabels>;
   className?: string;
 }
+
+const DEFAULT_LABELS: ToolCallCardLabels = {
+  running: "运行中",
+  failed: "失败",
+  retry: "重试",
+  input: "参数 Input",
+  output: "返回 Output",
+  copy: "复制",
+  copied: "已复制",
+  waiting: "等待返回中…",
+};
 
 function formatJson(value: unknown): string {
   if (typeof value === "string") return value;
@@ -42,11 +68,14 @@ export function ToolCallCard({
   output,
   defaultOpen = false,
   onRetry,
+  labels,
   className = "",
 }: ToolCallCardProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const [open, setOpen] = React.useState(defaultOpen);
   const [tab, setTab] = React.useState<"input" | "output">(output !== undefined ? "output" : "input");
   const [copied, setCopied] = React.useState(false);
+  const copyTimer = React.useRef<number | null>(null);
   const tabId = React.useId();
   const reduced = Boolean(useReducedMotion());
 
@@ -56,11 +85,23 @@ export function ToolCallCard({
     try {
       await navigator.clipboard.writeText(payloadText);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1400);
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => {
+        copyTimer.current = null;
+        setCopied(false);
+      }, 1400);
     } catch {
       // Clipboard unavailable in restricted context
     }
   };
+
+  // Reset transient "copied" state safely if the card unmounts mid-timeout.
+  React.useEffect(
+    () => () => {
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    },
+    [],
+  );
 
   return (
     <div
@@ -112,16 +153,16 @@ export function ToolCallCard({
             )}
             {status === "running" && (
               <span className="inline-flex h-5 items-center rounded-full bg-muted px-2 text-[11px] font-medium leading-none text-muted-foreground">
-                运行中
+                {t.running}
               </span>
             )}
             {status === "error" && (
               <span className="inline-flex h-5 items-center rounded-full bg-rose-500/12 px-2 text-[11px] font-medium leading-none text-rose-600 dark:text-rose-400">
-                失败
+                {t.failed}
               </span>
             )}
             {typeof latencyMs === "number" && status !== "running" && (
-              <span className="font-mono text-[11.5px] leading-none tabular-nums text-muted-foreground">
+              <span className="inline-flex items-center font-mono text-[11.5px] leading-none tabular-nums text-muted-foreground">
                 {latencyMs}ms
               </span>
             )}
@@ -141,7 +182,7 @@ export function ToolCallCard({
             className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-border bg-background px-2 text-[11px] font-medium text-foreground transition-colors hover:bg-muted active:scale-95"
           >
             <RotateCw className="size-2.5" />
-            重试
+            {t.retry}
           </button>
         )}
       </div>
@@ -153,7 +194,7 @@ export function ToolCallCard({
             initial={reduced ? false : { height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={reduced ? undefined : { height: 0, opacity: 0 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            transition={reduced ? { duration: 0 } : { duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden border-t border-border/70 bg-muted/30"
           >
             <div className="flex items-center justify-between gap-2 px-3.5 pt-2.5">
@@ -181,7 +222,7 @@ export function ToolCallCard({
                           className="absolute inset-0 rounded-md bg-muted"
                         />
                       )}
-                      <span className="relative z-10">{item === "input" ? "参数 Input" : "返回 Output"}</span>
+                      <span className="relative z-10">{item === "input" ? t.input : t.output}</span>
                     </button>
                   );
                 })}
@@ -190,10 +231,11 @@ export function ToolCallCard({
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                aria-label={copied ? t.copied : t.copy}
+                className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {copied ? <Check className="size-3 text-emerald-500" /> : <Copy className="size-3" />}
-                {copied ? "已复制" : "复制"}
+                {copied ? <Check className="size-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="size-3" />}
+                {copied ? t.copied : t.copy}
               </button>
             </div>
 

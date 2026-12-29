@@ -14,6 +14,8 @@ import {
   SITE_ORIGIN,
 } from "@/generated/registry";
 import { useApp } from "@/context/app-context";
+import { useComponentCode } from "@/hooks/use-component-code";
+import { LazyDemoStage } from "@/components/docs/lazy-demo-stage";
 import { CopyForAiMenu } from "@/components/docs/copy-for-ai-menu";
 import { CodeBlock } from "@/components/docs/code-block";
 import { cn } from "@/lib/utils";
@@ -23,6 +25,7 @@ type PackageManager = "shadcn" | "npm" | "pnpm" | "yarn" | "bun";
 export function ComponentDetail({ slug }: { slug: string }) {
   const { t, locale, theme, navigate } = useApp();
   const entry = COMPONENT_BY_SLUG.get(slug);
+  const { data: codeData, loading: codeLoading } = useComponentCode(slug);
   const [demoSeed, setDemoSeed] = React.useState(0);
   const [stageInverted, setStageInverted] = React.useState(false);
   const [pm, setPm] = React.useState<PackageManager>("shadcn");
@@ -57,7 +60,8 @@ export function ComponentDetail({ slug }: { slug: string }) {
       ? REGISTERED_COMPONENTS[index + 1]
       : null;
 
-  const { meta, Demo, files } = entry;
+  const { meta } = entry;
+  const files = codeData?.files ?? [];
   const depsList = meta.dependencies.join(" ");
   const installCommands: Record<PackageManager, string> = {
     shadcn: `npx shadcn@latest add ${SITE_ORIGIN}/r/${meta.slug}.json`,
@@ -68,6 +72,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
   };
 
   const activeFile = files[fileIndex] ?? files[0];
+  const activeFileName = activeFile?.fileName ?? entry.fileNames[fileIndex] ?? `${meta.slug}.tsx`;
 
   const toc = [
     { id: "preview", label: t("演示", "Preview") },
@@ -149,10 +154,10 @@ export function ComponentDetail({ slug }: { slug: string }) {
           >
             <div
               style={{ minHeight: meta.stageHeight ?? 340 }}
-              className="cuekit-stage-grid flex w-full flex-1 items-center justify-center p-6 sm:p-10"
+              className="cuekit-stage-grid flex w-full flex-1 items-center justify-center overflow-x-clip p-6 sm:p-10"
             >
               <React.Fragment key={demoSeed}>
-                <Demo />
+                <LazyDemoStage entry={entry} locale={locale} eager />
               </React.Fragment>
             </div>
 
@@ -253,16 +258,20 @@ export function ComponentDetail({ slug }: { slug: string }) {
           </div>
           <p className="mt-1.5 text-[13.5px] text-muted-foreground">
             {t(
-              `独立单文件组件，无隐藏站点依赖。建议保存至 src/components/cuekit/${activeFile.fileName}`,
-              `Standalone component with zero host coupling. Save to src/components/cuekit/${activeFile.fileName}.`,
+              `独立单文件组件，无隐藏站点依赖。建议保存至 src/components/cuekit/${activeFileName}`,
+              `Standalone component with zero host coupling. Save to src/components/cuekit/${activeFileName}.`,
             )}
           </p>
-          <CodeBlock
-            code={activeFile.content}
-            highlightedHtml={activeFile.highlightedHtml}
-            label={activeFile.fileName}
-            className="mt-3"
-          />
+          {codeLoading || !activeFile ? (
+            <div className="mt-3 h-48 animate-pulse rounded-xl border border-border/80 bg-muted/40" />
+          ) : (
+            <CodeBlock
+              code={activeFile.content}
+              highlightedHtml={activeFile.highlightedHtml}
+              label={activeFile.fileName}
+              className="mt-3"
+            />
+          )}
         </section>
 
         {/* Usage Section */}
@@ -270,7 +279,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
           <h2 className="text-lg font-semibold tracking-tight">{t("使用示例", "Usage")}</h2>
           <CodeBlock
             code={meta.usage}
-            highlightedHtml={entry.usageHighlightedHtml}
+            highlightedHtml={codeData?.usageHighlightedHtml}
             label="example.tsx"
             className="mt-3"
           />
