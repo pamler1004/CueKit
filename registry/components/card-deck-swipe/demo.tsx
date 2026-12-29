@@ -128,9 +128,13 @@ export default function Demo({
         tag: card.tag,
         title: card.title,
         subtitle: card.subtitle,
-        metaLeft: card.metaLeft,
-        metaRight: card.metaRight,
-        visual: (
+        meta: (
+          <div className="flex w-full items-center justify-between">
+            <span>{card.metaLeft}</span>
+            <span className="font-mono tabular-nums">{card.metaRight}</span>
+          </div>
+        ),
+        artwork: (
           <img
             src={card.src}
             alt={card.title}
