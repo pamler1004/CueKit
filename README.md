@@ -12,7 +12,7 @@ CueKit 是基于 **React 19 + TypeScript + Tailwind CSS v4 + Motion** 构建的�
 ## 核心特点
 
 - **纯中性画廊美学（亮/暗双主题）**：OKLCH 零色偏灰阶令牌；按 `D` 键或点右上角图标触发原创 **Cue Prism Iris 光学光圈色散波**（WebGL2 实时着色器 + 羽化径向软边遮罩）；点 `EN / 中` 触发 **Cue Optical Focus 空间光学移焦**；按 `⌘K` 全局检索。
-- **72 个原创独立组件 · 覆盖 8 大高频场景**（全部 100% 遵循 [DESIGN.md](./DESIGN.md) 体验一致性感官文法与六大设计宪法，支持中英双语演示、亮/暗主题、`prefers-reduced-motion` 与干净卸载）：
+- **75 个原创独立组件 · 覆盖 8 大高频场景**（全部 100% 遵循 [DESIGN.md](./DESIGN.md) 体验一致性感官文法与六大设计宪法，支持中英双语演示、亮/暗主题、`prefers-reduced-motion` 与干净卸载）：
   - **AI 思考与反馈（9）**：`thinking-pill`、`thinking-orb`、`reasoning-trace`、`ai-image-reveal`、`effort-galaxy-slider`、`thinking-particles`、`dot-matrix-status`、`token-stream-text`、`source-stack-pill`
   - **AI 输入与指令（9）**：`prompt-composer`、`streaming-actions`、`attachment-dissolve`、`radial-action-wheel`、`voice-waveform-pill`、`mention-prompt-editor`、`selection-ai-toolbar`、`branch-switcher`、`model-selector-card`
   - **AI 工具与协作（11）**：`tool-call-card`、`diff-viewer-card`、`agent-timeline`、`citation-popover`、`context-meter`、`live-cursors-stage`、`terminal-runner-card`、`animated-beam-flow`、`tool-approval-bar`、`agent-plan-card`、`memory-chip-vault`
@@ -41,7 +41,7 @@ npm install
 npm run dev
 ```
 
-打开本地地址即可浏览并实时试玩全部 72 个组件。
+打开本地地址即可浏览并实时试玩全部 75 个组件。
 
 ## 常用命令
 

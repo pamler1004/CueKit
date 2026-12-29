@@ -32,8 +32,8 @@ export const CUE_CATEGORIES: readonly CueCategoryDefinition[] = [
     id: "ai-feedback",
     label: { zh: "AI 思考与反馈", en: "AI Feedback & Status" },
     description: {
-      zh: "Agent 状态胶囊、推理轨迹、粒子场与生图显影",
-      en: "Agent status pills, reasoning traces, particle fields, and generation reveals",
+      zh: "状态反馈、运行恢复、推理过程与生成显影",
+      en: "Status feedback, run recovery, reasoning traces, and generation reveals",
     },
   },
   {
@@ -48,8 +48,8 @@ export const CUE_CATEGORIES: readonly CueCategoryDefinition[] = [
     id: "ai-workflow",
     label: { zh: "AI 工具与协作", en: "AI Tools & Workflow" },
     description: {
-      zh: "工具调用卡片、代码 Diff、上下文仪与多人协作轨迹",
-      en: "Tool-call cards, code diffs, context meters, and multi-agent traces",
+      zh: "工具调用、文件产物、修改审阅与多人协作",
+      en: "Tool calls, run artifacts, change review, and multi-agent collaboration",
     },
   },
   {
