@@ -135,8 +135,8 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
         </div>
       </div>
 
-      {/* Category quick filter chips */}
-      <div className="mt-5 flex flex-wrap items-center gap-1.5">
+      {/* Category quick filter chips (mobile/tablet only — desktop uses left sidebar) */}
+      <div className="mt-5 flex flex-wrap items-center gap-1.5 lg:hidden">
         <button
           type="button"
           onClick={() => onSelectCategory(null)}
