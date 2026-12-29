@@ -103,13 +103,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage failures
     }
-    const swap = new ResizeObserver(() => {
-      swap.disconnect();
-      for (const animation of document.getAnimations()) {
-        if (animation instanceof CSSTransition) animation.finish();
-      }
-    });
-    swap.observe(document.documentElement);
   }, []);
 
   const toggleTheme = React.useCallback(
@@ -120,7 +113,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         Array.from(document.querySelectorAll<HTMLElement>("[data-theme-toggle]")).find(
           (element) => element.getClientRects().length > 0,
         );
-      runCueIrisThemeTransition(control, () => commitTheme(next));
+      runCueIrisThemeTransition(next, control, () => commitTheme(next));
     },
     [commitTheme],
   );

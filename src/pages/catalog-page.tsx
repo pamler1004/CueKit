@@ -69,27 +69,27 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
               type="button"
               onClick={() => setView("grid")}
               className={cn(
-                "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs transition-colors",
+                "inline-flex h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs transition-colors",
                 view === "grid"
                   ? "bg-background font-medium text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <LayoutGrid className="size-3.5" />
-              <span>{t("网格", "Grid")}</span>
+              <LayoutGrid className="size-3.5 shrink-0" />
+              <span className="inline-block">{t("网格", "Grid")}</span>
             </button>
             <button
               type="button"
               onClick={() => setView("list")}
               className={cn(
-                "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs transition-colors",
+                "inline-flex h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs transition-colors",
                 view === "list"
                   ? "bg-background font-medium text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <List className="size-3.5" />
-              <span>{t("列表", "List")}</span>
+              <List className="size-3.5 shrink-0" />
+              <span className="inline-block">{t("列表", "List")}</span>
             </button>
           </div>
 
@@ -112,13 +112,13 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
           type="button"
           onClick={() => onSelectCategory(null)}
           className={cn(
-            "h-7 cursor-pointer rounded-full border px-3 text-xs transition-colors",
+            "h-7 cursor-pointer whitespace-nowrap rounded-full border px-3 text-xs transition-colors",
             !activeCategory
               ? "border-foreground bg-foreground font-medium text-background"
               : "border-border bg-card text-muted-foreground hover:text-foreground",
           )}
         >
-          {t("全部", "All")} ({REGISTERED_COMPONENTS.length})
+          <span className="inline-block">{t("全部", "All")} ({REGISTERED_COMPONENTS.length})</span>
         </button>
         {CUE_CATEGORIES.filter((cat) =>
           REGISTERED_COMPONENTS.some((c) => c.meta.category === cat.id),
@@ -131,13 +131,13 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
               type="button"
               onClick={() => onSelectCategory(active ? null : cat.id)}
               className={cn(
-                "h-7 cursor-pointer rounded-full border px-3 text-xs transition-colors",
+                "h-7 cursor-pointer whitespace-nowrap rounded-full border px-3 text-xs transition-colors",
                 active
                   ? "border-foreground bg-foreground font-medium text-background"
                   : "border-border bg-card text-muted-foreground hover:text-foreground",
               )}
             >
-              {cat.label[locale]} ({count})
+              <span className="inline-block">{cat.label[locale]} ({count})</span>
             </button>
           );
         })}

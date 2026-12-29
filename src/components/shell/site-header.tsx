@@ -2,6 +2,7 @@ import * as React from "react";
 import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useApp } from "@/context/app-context";
 import { ScrollHideHeader } from "@/components/shell/scroll-hide-header";
+import { warmCueIrisTheme } from "@/lib/motion/theme-transitions";
 import { cn } from "@/lib/utils";
 
 export function CueKitMark({ className = "size-6" }: { className?: string }) {
@@ -73,13 +74,13 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
               type="button"
               onClick={() => navigate(item.href)}
               className={cn(
-                "cursor-pointer rounded-full px-3 py-1.5 text-[13.5px] transition-colors",
+                "cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-[13.5px] transition-colors",
                 isActive(item.href)
                   ? "bg-muted font-medium text-foreground"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              {item.label}
+              <span className="inline-block">{item.label}</span>
             </button>
           ))}
         </nav>
@@ -88,11 +89,11 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border border-border/70 bg-muted/40 px-3 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="inline-flex h-8 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-border/70 bg-muted/40 px-3 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
-            <Search className="size-3.5" />
-            <span className="hidden sm:inline">{t("搜索组件...", "Search...")}</span>
-            <kbd className="hidden rounded border border-border bg-background px-1 font-mono text-[10px] sm:inline">
+            <Search className="size-3.5 shrink-0" />
+            <span className="hidden sm:inline-block">{t("搜索组件...", "Search...")}</span>
+            <kbd className="hidden shrink-0 rounded border border-border bg-background px-1 font-mono text-[10px] sm:inline">
               ⌘K
             </kbd>
           </button>
@@ -104,21 +105,64 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
             lang={locale === "zh" ? "en" : "zh-CN"}
             title={locale === "zh" ? "Switch to English" : "切换为中文"}
             aria-label={locale === "zh" ? "Switch to English" : "切换为中文"}
-            className="inline-flex h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border/70 px-2.5 text-xs font-medium text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-95 motion-reduce:transition-none"
+            className="relative inline-flex h-8 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-border/70 text-xs font-medium text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-95 motion-reduce:transition-none"
           >
-            {locale === "zh" ? "EN" : "中"}
+            <span
+              aria-hidden="true"
+              className="relative block h-4 w-full overflow-hidden leading-4"
+            >
+              <span
+                className={cn(
+                  "absolute inset-0 flex items-center justify-center transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                  locale === "zh"
+                    ? "translate-y-0 opacity-100"
+                    : "-translate-y-full opacity-0",
+                )}
+              >
+                EN
+              </span>
+              <span
+                className={cn(
+                  "absolute inset-0 flex items-center justify-center transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                  locale === "en"
+                    ? "translate-y-0 opacity-100"
+                    : "translate-y-full opacity-0",
+                )}
+              >
+                中
+              </span>
+            </span>
           </button>
 
           <button
             type="button"
             data-theme-toggle
             aria-pressed={theme === "dark"}
+            onPointerEnter={warmCueIrisTheme}
+            onFocus={warmCueIrisTheme}
             onClick={(event) => toggleTheme(event.currentTarget)}
             title={t("切换明暗主题 (快捷键 D)", "Toggle theme (press D)")}
             aria-label={t("切换明暗主题", "Toggle theme")}
-            className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border border-border/70 text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.96] motion-reduce:transition-none"
+            className="relative grid size-8 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full border border-border/70 text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.94] motion-reduce:transition-none"
           >
-            {theme === "dark" ? <Moon className="size-3.5" /> : <Sun className="size-3.5" />}
+            <Sun
+              aria-hidden="true"
+              className={cn(
+                "col-start-1 row-start-1 size-3.5 transition-[transform,opacity] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                theme === "dark"
+                  ? "rotate-90 scale-50 opacity-0"
+                  : "rotate-0 scale-100 opacity-100",
+              )}
+            />
+            <Moon
+              aria-hidden="true"
+              className={cn(
+                "col-start-1 row-start-1 size-3.5 transition-[transform,opacity] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                theme === "dark"
+                  ? "rotate-0 scale-100 opacity-100"
+                  : "-rotate-90 scale-50 opacity-0",
+              )}
+            />
           </button>
 
           <button

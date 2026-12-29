@@ -112,19 +112,19 @@ export function HomePage({ onSelectCategory }: HomePageProps) {
               onSelectCategory?.(null);
               navigate("/components");
             }}
-            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-all hover:opacity-90 active:scale-[0.97]"
+            className="inline-flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-foreground px-6 text-sm font-medium text-background transition-all hover:opacity-90 active:scale-[0.97]"
           >
-            <span>{t(`浏览全部 ${REGISTERED_COMPONENTS.length} 个组件`, `Browse ${REGISTERED_COMPONENTS.length} Components`)}</span>
-            <ArrowRight className="size-4" />
+            <span className="inline-block">{t(`浏览全部 ${REGISTERED_COMPONENTS.length} 个组件`, `Browse ${REGISTERED_COMPONENTS.length} Components`)}</span>
+            <ArrowRight className="size-4 shrink-0" />
           </button>
 
           <button
             type="button"
             onClick={() => navigate("/docs/ai")}
-            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-medium text-foreground transition-colors hover:bg-muted active:scale-[0.97]"
+            className="inline-flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-border bg-card px-5 text-sm font-medium text-foreground transition-colors hover:bg-muted active:scale-[0.97]"
           >
-            <Sparkles className="size-4" />
-            <span>{t("AI Skill 接入", "AI Skill Setup")}</span>
+            <Sparkles className="size-4 shrink-0" />
+            <span className="inline-block">{t("AI Skill 接入", "AI Skill Setup")}</span>
           </button>
         </div>
 

@@ -37,6 +37,10 @@
 - [x] **图文类组件实景摄影升级（10 张原创 WebP，总计仅 648 KB）**：
   - 使用 Nano Banana 生成 10 张画廊级实景建筑/自然/器物/棱镜摄影（含像素级对齐的晨光/蓝调暮色悬挑海馆双图），统一压缩为轻量 WebP 落盘至 `public/demo-art/`。
   - 为 `ImageDustDissolve` 与 `AiImageReveal` 补齐原生 `src` 真图粒子采样与 5 级扩散金字塔能力（同时保留缺省程序画作回退），全面替换 `image-dust-dissolve`、`ai-image-reveal`、`ink-reveal-slider`、`image-accordion-strip` 与 `card-deck-swipe` 里的手绘 SVG 示意图。
+- [x] **全站昼夜切换 & 中英切换质感重塑（`Cue Prism Iris` + `Cue Optical Focus`）**：
+  - **昼夜切换**升级为原创 WebGL2 实时光学光圈色散波（[src/lib/motion/theme-transitions.ts](src/lib/motion/theme-transitions.ts)）：用 `36px -> 164px` 羽化径向渐变遮罩取代生硬 `clip-path: circle()`，叠加同帧锁步的三通道光学色散波前（暗色银蓝暮紫 / 亮色珍珠晴空）、微弱星尘光点、边沿光晕与太阳/月亮交叉旋转预热按钮，耗时与曲线调优至 `900ms cubic-bezier(0.28, 0.02, 0.36, 1)`，无硬边且不锁交互。
+  - **中英切换**升级为空间光学移焦（[src/hooks/use-language-transition.ts](src/hooks/use-language-transition.ts)）：彻底消除旧版按钮/胶囊双层边框重影，改为剥离底色与描边的纯字形 `1.6px` 柔焦叠化，从 `EN / 中` 机械纵滑按钮向外按空间距离辐射，并自动对导航项、CTA 按钮与筛选标签做 `overflow: hidden` 宽度 FLIP 呼吸补间。
+  - 经真实 Chromium 逐帧截图核验亮→暗、暗→亮与首页/列表页中英切换，控制台零报错。
 - [x] **真实 Chromium 60 组件全量质检与缺陷修复**：
   - 全量扫描 60 个组件 + 首页 + 列表页的亮/暗主题、运行时异常、横向溢出与英文零中文残留；拦截并修复了 `fluid-tooltip` 的 Context 重复注册死循环（React #185）、3 处 Tailwind v4 `text-foreground`/`text-background` 同权覆盖导致暗色按钮隐字问题（`fluid-tooltip`、`sparkline-stat-card`、`floating-pill-navbar`），以及 `image-dust-dissolve` 舞台横向溢出判定问题。
 

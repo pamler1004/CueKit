@@ -153,18 +153,53 @@
   color: var(--shiki-dark);
 }
 
-html[data-cuekit-theme-iris="active"]::view-transition-group(*),
-html[data-cuekit-theme-iris="active"]::view-transition-old(root),
-html[data-cuekit-theme-iris="active"]::view-transition-new(root),
-html[data-cuekit-theme-iris="active"]::view-transition-new(cue-iris-ring) {
+/* Freeze unrelated color transitions during synchronous theme snapshot capture */
+html[data-cuekit-theme-freeze="1"] *,
+html[data-cuekit-theme-freeze="1"] *::before,
+html[data-cuekit-theme-freeze="1"] *::after {
+  transition-duration: 0s !important;
+}
+
+/* Cue Prism Iris — feathered radial optical dissolve + live WebGL2 wavefront layer */
+html[data-cuekit-theme-iris="active"]::view-transition {
+  pointer-events: none;
+}
+html[data-cuekit-theme-iris="active"]::view-transition-group(*) {
+  animation: none;
+}
+html[data-cuekit-theme-iris="active"]::view-transition-image-pair(*) {
+  isolation: auto;
+}
+html[data-cuekit-theme-iris="active"]::view-transition-old(*),
+html[data-cuekit-theme-iris="active"]::view-transition-new(*) {
   animation: none;
   mix-blend-mode: normal;
 }
-html[data-cuekit-theme-iris="active"]::view-transition-group(cue-iris-ring) {
+html[data-cuekit-theme-iris="active"]::view-transition-old(root) {
   z-index: 1;
 }
-html[data-cuekit-theme-iris="active"]::view-transition-new(cue-iris-ring) {
-  border-radius: 50%;
-  outline: 1.5px solid var(--foreground);
-  outline-offset: -7px;
+html[data-cuekit-theme-iris="active"]::view-transition-new(root) {
+  z-index: 2;
+  -webkit-mask-image: radial-gradient(
+    circle at var(--cue-iris-x, 50%) var(--cue-iris-y, 50%),
+    #000 var(--cue-iris-inner, 0px),
+    transparent var(--cue-iris-outer, 1px)
+  );
+  mask-image: radial-gradient(
+    circle at var(--cue-iris-x, 50%) var(--cue-iris-y, 50%),
+    #000 var(--cue-iris-inner, 0px),
+    transparent var(--cue-iris-outer, 1px)
+  );
+}
+html[data-cuekit-theme-iris="active"]::view-transition-group(cue-iris-wave) {
+  z-index: 2147483646;
+}
+html[data-cuekit-theme-iris="active"]::view-transition-old(cue-iris-wave) {
+  display: none;
+}
+html[data-cuekit-theme-iris="active"]::view-transition-group(cue-iris-trigger) {
+  z-index: 2147483647;
+}
+html[data-cuekit-theme-iris="active"]::view-transition-old(cue-iris-trigger) {
+  display: none;
 }

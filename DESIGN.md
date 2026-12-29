@@ -59,11 +59,11 @@
   - 亮色：`strong #0a0a0a` / `base #404040` / `muted #737373` / `faint #a3a3a3`
   - 暗色：`strong #fafafa` / `base #b3b3b3` / `muted #8a8a8a` / `faint #595959`
 
-### 2. 昼夜切换 — Cue Iris 光圈脉冲
-实现位于 [theme-transitions.ts](src/lib/motion/theme-transitions.ts)：主题按钮与 `D` 快捷键通过原生 View Transitions API，以按钮中心为圆心在 `520ms cubic-bezier(0.22, 1, 0.36, 1)` 内扩开圆形光圈与单色细光环揭开新主题。
+### 2. 昼夜切换 — Cue Prism Iris 光学光圈波纹
+实现位于 [theme-transitions.ts](src/lib/motion/theme-transitions.ts)：主题按钮与 `D` 快捷键通过原生 View Transitions API + 独立 WebGL2 实时着色器层（悬停/聚焦即预热，零首帧卡顿），以按钮中心为圆心在 `900ms cubic-bezier(0.28, 0.02, 0.36, 1)` 内扩开羽化径向软边遮罩（羽化带随半径从 `36px` 自然呼吸至 `~164px`，无硬切边），叠加细腻三通道光学色散波前（暗色走银白→星蓝→暮紫，亮色走暖珍珠→晴空冰蓝）、微弱前沿暮色雾化、尾流星尘光点与屏幕边缘光晕吻合；主按钮保留在顶层并做太阳/月亮弹簧交叉旋转，全程不阻塞页面交互，无 WebGL2 时自动降级 Canvas 2D。
 
-### 3. 中英切换 — Vertical Slot 机械微距纵滑
-实现位于 [use-language-transition.ts](src/hooks/use-language-transition.ts)：无模糊，`8px` 微距上滑退场（`220ms power2.in`）+ 下方上浮入场（`300ms power3.out`），从上到下 `0..100ms` 错峰 + `420ms` FLIP 布局补位。
+### 3. 中英切换 — Cue Optical Focus 空间光学移焦
+实现位于 [use-language-transition.ts](src/hooks/use-language-transition.ts)：以顶栏 `EN / 中` 按钮为波源按空间距离辐射（`0..130ms` 错峰），按钮自身做 `300ms` 机械纵滑鼓轮切换；全页文本剥离容器底色/描边后沿真实几何位移向量（上限 `10px`，原位元素仅 `3px` 轻落）以 `1.6px` 光学柔焦叠化（退场 `240ms power2.out`，入场 `380ms power3.out`、`+110ms` 重叠）；导航项、CTA 胶囊与筛选标签通过 WAAPI `440ms` 平滑补间宽度（配合 `overflow: hidden` 杜绝双层描边重影与文字溢出），行高变化的区段同步做 `480ms` FLIP 纵向补位。
 
 ### 4. 侧栏、顶栏与画廊布局
 - **侧栏分类折叠**（[docs-category-panel.tsx](src/components/docs/docs-category-panel.tsx)）：展开 `360ms power3.out`，收起 `260ms power2.inOut`，快速连续点击无缝反向。
