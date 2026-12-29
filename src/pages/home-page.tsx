@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ArrowRight, Check, Code2, Copy, Package, Sparkles, Terminal } from "lucide-react";
+import { ArrowRight, Check, Code2, Copy, Package, Play, Sparkles, Terminal } from "lucide-react";
 import { CUE_CATEGORIES, type CueCategoryId } from "@registry/schema";
 import { REGISTERED_COMPONENTS, SITE_ORIGIN } from "@/generated/registry";
 import { useApp } from "@/context/app-context";
@@ -7,25 +7,29 @@ import { GalleryTile } from "@/components/docs/gallery-tile";
 import { SiteLink } from "@/components/shell/site-link";
 import { catalogHref } from "@/lib/catalog-location";
 import { AgentFinderDemo } from "@/components/landing/agent-finder-demo";
-import { CueKitMark } from "@/components/shell/site-header";
+import { WorkflowShowcase } from "@/components/landing/workflow-showcase";
 
 const SHOWCASE_SLUGS = [
   "ai-image-reveal",
   "run-recovery-card",
-  "artifact-tray",
-  "image-dust-dissolve",
+  "citation-review-strip",
+  "artifact-version-compare",
 ];
 
 export function HomePage() {
   const { t, locale, navigate } = useApp();
   const [copiedCmd, setCopiedCmd] = React.useState(false);
+  React.useEffect(() => {
+    if (!copiedCmd) return;
+    const timer = window.setTimeout(() => setCopiedCmd(false), 1500);
+    return () => window.clearTimeout(timer);
+  }, [copiedCmd]);
   const skillCmd = `npx skills add ${SITE_ORIGIN} --skill cuekit`;
 
   const copySkill = async () => {
     try {
       await navigator.clipboard.writeText(skillCmd);
       setCopiedCmd(true);
-      window.setTimeout(() => setCopiedCmd(false), 1500);
     } catch {
       // Ignore clipboard failures
     }
@@ -47,55 +51,53 @@ export function HomePage() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
-      {/* Centered Minimalist Gallery Hero */}
-      <section className="flex flex-col items-center text-center">
-        <CueKitMark className="size-11 shadow-sm" />
-
-        <h1 className="mt-7 max-w-2xl whitespace-pre-line text-4xl font-semibold tracking-[-0.035em] text-foreground sm:text-6xl sm:leading-[1.12]">
-          {t("让每一次 AI 响应，\n都有恰到好处的反馈", "Tactile cues\nfor AI interfaces.")}
-        </h1>
-
-        <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-[17px]">
-          {t(
-            "为 AI 界面设计的开源 React 组件。从输入、运行到结果交付，每个组件都能直接试玩和安装。",
-            "Open-source React components for AI interfaces. Try and install the pieces you need, from composing a prompt to delivering the result.",
-          )}
-        </p>
-
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <SiteLink
-            href="/components"
-            className="inline-flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-foreground px-6 text-sm font-medium text-background transition-all hover:opacity-90 active:scale-[0.97]"
+    <main className="mx-auto max-w-[1320px] px-4 pb-24 pt-7 sm:px-8 sm:pt-12">
+      <section className="grid items-center gap-8 lg:grid-cols-[0.88fr_1.12fr] lg:gap-10 xl:gap-14">
+        <div className="min-w-0 lg:py-6">
+          <h1 className={locale === "zh"
+            ? "text-[clamp(2rem,4.05vw,3.7rem)] leading-[1.13] font-semibold tracking-[-0.045em] whitespace-pre-line text-foreground"
+            : "max-w-[12em] text-balance text-[clamp(2.2rem,5.3vw,4.6rem)] leading-[1.08] font-semibold tracking-[-0.055em] text-foreground"}
           >
-            <span className="inline-block">{t(`浏览全部 ${REGISTERED_COMPONENTS.length} 个组件`, `Browse ${REGISTERED_COMPONENTS.length} Components`)}</span>
-            <ArrowRight className="size-4 shrink-0" />
-          </SiteLink>
+            {t("让每一次 AI 响应，\n都有恰到好处的反馈", "Tactile cues for AI interfaces.")}
+          </h1>
+          <p className="mt-5 max-w-[31rem] text-pretty text-base leading-relaxed text-muted-foreground sm:text-[17px]">
+            {t(
+              "从第一次补问到最后一次撤销。用开源 React 组件，搭出用户能看懂、也能接手的 AI 工作流。",
+              "From the first clarification to the last undo. Open-source React components for AI workflows people can understand and take over.",
+            )}
+          </p>
+
+          <div className="mt-7 flex flex-wrap items-center gap-2.5 sm:mt-8">
+            <SiteLink
+              href="/components"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-transform active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+            >
+              {t(`浏览 ${REGISTERED_COMPONENTS.length} 个组件`, `Browse ${REGISTERED_COMPONENTS.length} components`)}
+              <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+            </SiteLink>
+            <SiteLink
+              href="/workflows"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-muted/70 px-4 py-2.5 text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Play aria-hidden="true" className="size-3.5 shrink-0" />
+              {t("试玩工作流", "Try a workflow")}
+            </SiteLink>
+          </div>
 
           <button
             type="button"
-            onClick={() => navigate("/docs/ai")}
-            className="inline-flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-muted/75 px-5 text-sm font-medium text-foreground transition-colors hover:bg-muted active:scale-[0.97]"
+            onClick={copySkill}
+            aria-label={copiedCmd ? t("已复制安装命令", "Install command copied") : t("复制 AI Skill 安装命令", "Copy AI Skill install command")}
+            className="mt-4 inline-flex min-h-8 max-w-full items-center gap-2 rounded-full bg-muted/45 px-3 py-1 font-mono text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Sparkles className="size-4 shrink-0" />
-            <span className="inline-block">{t("AI Skill 接入", "AI Skill Setup")}</span>
+            <Terminal aria-hidden="true" className="size-3.5 shrink-0" />
+            <span className="truncate">{skillCmd}</span>
+            {copiedCmd
+              ? <Check aria-hidden="true" className="size-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+              : <Copy aria-hidden="true" className="size-3.5 shrink-0 opacity-70" />}
           </button>
         </div>
-
-        {/* One-line AI Skill install command bar */}
-        <button
-          type="button"
-          onClick={copySkill}
-          className="mt-5 inline-flex max-w-full cursor-pointer items-center gap-2.5 rounded-full bg-muted/55 px-4 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <Terminal className="size-3.5 shrink-0" />
-          <span className="truncate">{skillCmd}</span>
-          {copiedCmd ? (
-            <Check className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-          ) : (
-            <Copy className="size-3.5 shrink-0 opacity-70" />
-          )}
-        </button>
+        <WorkflowShowcase />
       </section>
 
       <section className="mt-14 sm:mt-16">

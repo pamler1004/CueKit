@@ -221,3 +221,40 @@ html[data-cuekit-theme-iris="active"]::view-transition-group(cue-iris-trigger) {
 html[data-cuekit-theme-iris="active"]::view-transition-old(cue-iris-trigger) {
   display: none;
 }
+
+/* The cover photograph stays still. Light tracks the pointer on fine-input devices. */
+.cuekit-hero-preview {
+  --spot-x: 61%;
+  --spot-y: 36%;
+  box-shadow: 0 24px 72px color-mix(in oklch, var(--foreground) 12%, transparent);
+}
+.cuekit-hero-scrim {
+  background:
+    radial-gradient(circle 180px at var(--spot-x) var(--spot-y), rgb(255 255 255 / 0.20), transparent 100%),
+    linear-gradient(170deg, rgb(12 12 12 / 0.83), transparent 40%, rgb(12 12 12 / 0.24) 65%, rgb(12 12 12 / 0.62));
+}
+.cuekit-hero-photo {
+  filter: saturate(0.77);
+}
+.cuekit-hero-screen {
+  border: 1px solid rgb(255 255 255 / 0.35);
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 0.48), rgb(255 255 255 / 0.48)) center / 22px 1px no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.48), rgb(255 255 255 / 0.48)) center / 1px 22px no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cuekit-hero-photo {
+    animation: cuekit-hero-reveal 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .cuekit-hero-state {
+    animation: cuekit-hero-state 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes cuekit-hero-reveal {
+  from { opacity: 0.45; transform: scale(1.035); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes cuekit-hero-state {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}

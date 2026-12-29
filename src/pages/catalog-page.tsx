@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ArrowRight, Check, ChevronDown, Copy, LayoutGrid, List, Rows3, Search, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Copy, LayoutGrid, List, Rows3, Search, X } from "lucide-react";
 import { CUE_CATEGORIES } from "@registry/schema";
 import { REGISTERED_COMPONENTS } from "@/generated/registry";
 import { useApp } from "@/context/app-context";
@@ -45,16 +45,24 @@ export function CatalogPage({ state }: { state: CatalogState }) {
 
   return (
     <div className="min-w-0 pb-24">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          {categoryInfo?.label[locale] ?? t("组件库", "Components")}
-        </h1>
-        <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
-          {categoryInfo?.description[locale] ?? t(
-            "按用途浏览组件，用展台流直接试玩和查看源码。",
-            "Browse by purpose, or switch to Feed to try components and see their source in place.",
-          )}
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            {categoryInfo?.label[locale] ?? t("组件库", "Components")}
+          </h1>
+          <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
+            {categoryInfo?.description[locale] ?? t(
+              "按用途浏览组件，用展台流直接试玩和查看源码。",
+              "Browse by purpose, or switch to Feed to try components and see their source in place.",
+            )}
+          </p>
+        </div>
+        {!category && (
+          <SiteLink href="/workflows" className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-muted/55 px-3.5 text-[13px] font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+            {t("试玩工作流", "Try a workflow")}
+            <ArrowUpRight aria-hidden="true" className="size-3.5 text-muted-foreground" />
+          </SiteLink>
+        )}
       </header>
 
       <div className="mt-6 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">

@@ -1,0 +1,281 @@
+import * as React from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Download, RotateCcw } from "lucide-react";
+import { AgentClarificationCard, type ClarificationAnswers } from "@registry/components/agent-clarification-card";
+import { PendingTaskInbox } from "@registry/components/pending-task-inbox";
+import { CitationReviewStrip, type CitationDecisions } from "@registry/components/citation-review-strip";
+import { ArtifactVersionCompare, type ArtifactVersion } from "@registry/components/artifact-version-compare";
+import { UndoActionNotice } from "@registry/components/undo-action-notice";
+import { COMPONENT_BY_SLUG } from "@/generated/registry";
+import { SiteLink } from "@/components/shell/site-link";
+import { useApp } from "@/context/app-context";
+import { EXHIBITION_STEPS } from "@/lib/exhibition-workflow";
+import { cn } from "@/lib/utils";
+
+const REVERT_WINDOW = 15_000;
+const buttonClass = "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-medium focus-visible:ring-2 focus-visible:ring-ring";
+
+export default function WorkflowPage() {
+  const { locale, t } = useApp();
+  const [position, setPosition] = React.useState(0);
+  const [answers, setAnswers] = React.useState<ClarificationAnswers>({});
+  const [decisions, setDecisions] = React.useState<CitationDecisions>({});
+  const [currentVersion, setCurrentVersion] = React.useState("draft");
+  const [undo, setUndo] = React.useState<{ previous: string; deadline: number }>();
+  const [restored, setRestored] = React.useState(false);
+  const downloadButton = React.useRef<HTMLButtonElement>(null);
+  const notice = React.useRef<HTMLDivElement>(null);
+  const heading = React.useRef<HTMLHeadingElement>(null);
+  const pendingFocus = React.useRef(false);
+  const step = EXHIBITION_STEPS[position];
+
+  React.useLayoutEffect(() => {
+    if (!pendingFocus.current) return;
+    pendingFocus.current = false;
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: "nearest" });
+  }, [position]);
+
+  function goTo(next: number) {
+    if (next === position) return;
+    pendingFocus.current = true;
+    setPosition(next);
+  }
+
+  function reset() {
+    setAnswers({});
+    setDecisions({});
+    setCurrentVersion("draft");
+    setUndo(undefined);
+    setRestored(false);
+    goTo(0);
+  }
+
+  const claims = [
+    { id: "hours", claim: t("周六展馆延长开放至 19:00。", "The gallery stays open until 19:00 on Saturdays."),
+      source: { title: t("场地手册 · 开放时段", "Venue handbook · Hours"),
+        quote: t("周六开放时间为 10:00–19:00，闭馆前 30 分钟停止入场。", "Saturday hours are 10:00–19:00. Last admission is 30 minutes before close."),
+      },
+    },
+    { id: "groups", claim: t("团体参观无需预约。", "Groups can visit without booking.") },
+  ];
+  const finishedReview = claims.every(({ id }) => decisions[id]);
+  const audience = answers.audience === "visitors"
+    ? t("公众", "Visitors")
+    : t("策展团队", "Curators");
+  const hours = decisions.hours === "supported"
+    ? t("周六开放至 19:00。", "Open until 19:00 on Saturdays.")
+    : "";
+  const revisedLead = answers.audience === "visitors"
+    ? t("沿着 12 张建筑照片，看看光如何穿过拱廊与天井。", "Follow 12 photographs to see how light moves through colonnades and atriums.")
+    : t("本展拟陈列 12 张建筑摄影，按光线从拱廊走向天井的路线组织。", "Arrange 12 architectural photographs in a sequence that follows light from colonnades into atriums.");
+  const versions: ArtifactVersion[] = [
+    { id: "draft", name: t("初稿", "Draft"), content: t("展览介绍建筑摄影，团体参观无需预约。", "The exhibition introduces architectural photography. Groups do not need to book.") },
+    { id: "reviewed", name: t("校对版", "Reviewed"), content: [revisedLead, hours].filter(Boolean).join("\n") },
+  ];
+  const adopted = versions.find(({ id }) => id === currentVersion) ?? versions[0];
+
+  function adopt(version: ArtifactVersion) {
+    setUndo({ previous: currentVersion, deadline: Date.now() + REVERT_WINDOW });
+    setCurrentVersion(version.id);
+    setRestored(false);
+  }
+
+  function restore() {
+    if (!undo || Date.now() >= undo.deadline) return;
+    setCurrentVersion(undo.previous);
+    setUndo(undefined);
+    setRestored(true);
+    downloadButton.current?.focus({ preventScroll: true });
+  }
+
+  function expireUndo() {
+    if (notice.current?.contains(document.activeElement)) downloadButton.current?.focus({ preventScroll: true });
+    setUndo(undefined);
+  }
+
+  function download() {
+    const note = answers.notes?.trim();
+    const contents = [
+      `# ${t("摄影展简报", "Exhibition brief")}`,
+      `${t("受众", "Audience")} · ${audience}`,
+      adopted.content,
+      note ? `${t("补充要求", "Notes")}\n${note}` : "",
+    ].filter(Boolean).join("\n\n");
+    const url = URL.createObjectURL(new Blob([contents], { type: "text/markdown;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "exhibition-brief.md";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  return (
+    <main className="mx-auto max-w-[1180px] px-4 pt-7 pb-20 sm:px-8 sm:pt-12">
+      <header className="grid items-end gap-4 md:grid-cols-[1fr_auto]">
+        <div>
+          <SiteLink href="/components" className="inline-flex min-h-8 items-center gap-1.5 rounded-full text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+            <ArrowLeft aria-hidden="true" className="size-3.5" /> {t("组件库", "Components")}
+          </SiteLink>
+          <h1 className="mt-2 text-balance text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">
+            {t("从待处理到交付", "From attention to delivery")}
+          </h1>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
+            {t("用示例资料完成一份建筑摄影展简报。选择受众、校对引用，再下载你采用的版本。", "Prepare an architectural photography brief using sample material. Choose an audience, verify the citations, and download the version you adopt.")}
+          </p>
+        </div>
+        {position > 0 && (
+          <button type="button" onClick={reset} className={`${buttonClass} justify-self-start bg-muted/55 hover:bg-muted`}>
+            <RotateCcw aria-hidden="true" className="size-3.5" />
+            {t("重新试玩", "Start over")}
+          </button>
+        )}
+      </header>
+
+      <div className="mt-6 grid min-w-0 gap-4 lg:mt-8 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <div className="min-w-0">
+          <ol aria-label={t("任务步骤", "Workflow steps")} className="grid grid-cols-4 gap-1 rounded-2xl bg-muted/45 p-1 lg:grid-cols-1 lg:gap-1.5 lg:p-2">
+            {EXHIBITION_STEPS.map(({ id, label, icon: Icon }, index) => (
+              <li key={id} className="min-w-0">
+                <div
+                  aria-current={position === index ? "step" : undefined}
+                  className={cn(
+                    "flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center text-[11px] leading-tight lg:flex-row lg:justify-start lg:gap-2.5 lg:px-3 lg:text-sm",
+                    position === index ? "bg-background font-semibold text-foreground shadow-xs" : "text-muted-foreground",
+                  )}
+                >
+                  {index < position ? <Check aria-hidden="true" className="size-4 shrink-0" /> : <Icon aria-hidden="true" className="size-4 shrink-0" />}
+                  <span>{label[locale]}</span>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-5 hidden aspect-[6/4] overflow-hidden rounded-2xl bg-stage lg:block">
+            <img key={step.image} src={step.image} alt="" className="cuekit-hero-photo size-full object-cover" />
+          </div>
+        </div>
+
+        <section aria-labelledby="active-workflow-step" className="min-w-0 overflow-hidden rounded-2xl bg-stage">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-4 sm:px-6 sm:pt-5">
+            <div>
+              <h2 id="active-workflow-step" ref={heading} tabIndex={-1} className="scroll-mt-20 text-xl font-semibold tracking-tight focus:outline-none">
+                {step.label[locale]}
+              </h2>
+              <p className="mt-1 max-w-lg text-xs leading-relaxed text-muted-foreground">{step.summary[locale]}</p>
+            </div>
+            <span aria-hidden="true" className="font-mono text-xs tabular-nums text-muted-foreground">{position + 1}/{EXHIBITION_STEPS.length}</span>
+          </div>
+
+          <div className="cuekit-stage-grid flex min-h-[290px] min-w-0 flex-col items-center justify-center gap-3 px-3 py-5 sm:min-h-[360px] sm:px-6">
+            {step.id === "inbox" && (
+              <PendingTaskInbox
+                title={t("待你处理", "Needs your attention")}
+                showFilter={false}
+                items={[{ id: "exhibition", kind: "question", title: step.title[locale], description: t("确认简报受众", "Confirm the audience") }]}
+                labels={{ question: t("待补问", "Needs input") }}
+                onOpen={() => goTo(1)}
+              />
+            )}
+            {step.id === "clarify" && (
+              <AgentClarificationCard
+                title={step.title[locale]}
+                description={step.detail[locale]}
+                fields={[
+                  { id: "audience", type: "choice", label: t("简报受众", "Brief audience"), required: true, options: [
+                    { value: "curators", label: t("策展团队", "Curators") },
+                    { value: "visitors", label: t("公众", "Visitors") },
+                  ] },
+                  { id: "notes", type: "text", label: t("补充要求", "Additional instructions"), placeholder: t("例如，先说明场地限制", "Example: lead with venue constraints") },
+                ]}
+                value={answers}
+                onValueChange={setAnswers}
+                onSubmit={(validated) => { setAnswers(validated); goTo(2); }}
+                labels={{ submit: t("继续任务", "Continue run"), required: t("必填", "Required"), missing: t("请回答后继续。", "Provide an answer to continue.") }}
+              />
+            )}
+            {step.id === "review" && (
+              <>
+                <CitationReviewStrip
+                  title={t("简报中的两条断言", "Two claims in the brief")}
+                  claims={claims}
+                  value={decisions}
+                  onValueChange={(next) => {
+                    setDecisions(next);
+                    setCurrentVersion("draft");
+                    setUndo(undefined);
+                    setRestored(false);
+                  }}
+                  labels={{
+                    supported: t("有依据", "Supported"), review: t("待核实", "Check later"), invalid: t("无效", "Invalid"),
+                    previous: t("上一条断言", "Previous claim"), next: t("下一条断言", "Next claim"),
+                    noSource: t("示例资料中没有支持这条断言的原文。", "The sample material contains no excerpt supporting this claim."),
+                    reviewed: t("已校对", "Reviewed"),
+                  }}
+                />
+                <button type="button" disabled={!finishedReview} onClick={() => goTo(3)} className={`${buttonClass} bg-foreground text-background disabled:opacity-40`}>
+                  {t("查看版本", "Compare versions")} <ArrowRight aria-hidden="true" className="size-3.5" />
+                </button>
+              </>
+            )}
+            {step.id === "deliver" && (
+              <>
+                <ArtifactVersionCompare
+                  title="exhibition-brief.md"
+                  versions={versions}
+                  adoptedId={currentVersion}
+                  onAdopt={adopt}
+                  labels={{ left: t("左侧版本", "Left version"), right: t("右侧版本", "Right version"), adopt: t("采用", "Use"), adopted: t("已采用", "In use") }}
+                />
+                {undo && (
+                  <div ref={notice} className="flex w-full justify-center">
+                    <UndoActionNotice
+                      key={undo.deadline}
+                      message={t(`已采用${adopted.name}`, `${adopted.name} adopted`)}
+                      deadline={undo.deadline}
+                      onUndo={restore}
+                      onExpire={expireUndo}
+                      labels={{ undo: t("撤销", "Undo"), secondsLeft: (seconds) => t(`${seconds} 秒`, `${seconds}s`) }}
+                    />
+                  </div>
+                )}
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {restored && <p role="status" className="text-xs text-muted-foreground">{t("已恢复上一个版本", "Previous version restored")}</p>}
+                  <button ref={downloadButton} type="button" onClick={download} className={`${buttonClass} bg-foreground text-background`}>
+                    <Download aria-hidden="true" className="size-3.5" />
+                    {t("下载 Markdown", "Download Markdown")}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+
+          <footer className="flex min-w-0 flex-wrap items-center justify-between gap-2 px-4 pb-4 sm:px-6">
+            {position > 0 ? (
+              <button type="button" onClick={() => goTo(position - 1)} className={`${buttonClass} bg-background/75 hover:bg-background`}>
+                <ArrowLeft aria-hidden="true" className="size-3.5" /> {t("上一步", "Previous step")}
+              </button>
+            ) : <span />}
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              {step.components.map((slug) => {
+                const component = COMPONENT_BY_SLUG.get(slug);
+                if (!component) return null;
+                return (
+                  <a
+                    key={slug}
+                    href={`/components/${slug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t(`在新标签页打开${component.meta.name.zh}文档`, `Open ${component.meta.name.en} docs in a new tab`)}
+                    className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {component.meta.name[locale]} <ArrowUpRight aria-hidden="true" className="size-3 shrink-0" />
+                  </a>
+                );
+              })}
+            </div>
+          </footer>
+        </section>
+      </div>
+    </main>
+  );
+}

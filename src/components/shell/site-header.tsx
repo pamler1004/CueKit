@@ -3,6 +3,7 @@ import { Menu, Moon, PanelLeft, Search, Sun, X } from "lucide-react";
 import { useApp } from "@/context/app-context";
 import { ScrollHideHeader } from "@/components/shell/scroll-hide-header";
 import { warmCueIrisTheme } from "@/lib/motion/theme-transitions";
+import { SiteLink } from "@/components/shell/site-link";
 import { cn } from "@/lib/utils";
 
 export function CueKitMark({ className = "size-6" }: { className?: string }) {
@@ -27,6 +28,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
   const navItems = [
     { href: "/", label: t("首页", "Home") },
     { href: "/components", label: t("组件库", "Components") },
+    { href: "/workflows", label: t("工作流", "Workflow") },
     { href: "/docs/ai", label: t("AI 接入", "AI Skill") },
     { href: "/docs/install", label: t("安装", "Install") },
   ];
@@ -69,10 +71,10 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
 
         <nav className="hidden items-center gap-1 md:flex md:justify-self-center" aria-label="Main">
           {navItems.map((item) => (
-            <button
+            <SiteLink
               key={item.href}
-              type="button"
-              onClick={() => navigate(item.href)}
+              href={item.href}
+              aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
                 "cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-[13.5px] transition-colors",
                 isActive(item.href)
@@ -81,7 +83,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
               )}
             >
               <span className="inline-block">{item.label}</span>
-            </button>
+            </SiteLink>
           ))}
         </nav>
 
@@ -181,13 +183,11 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
         <div className="bg-background/95 px-4 pb-3 pt-1 backdrop-blur-md md:hidden">
           <div className="flex flex-wrap gap-1.5">
             {navItems.map((item) => (
-              <button
+              <SiteLink
                 key={item.href}
-                type="button"
-                onClick={() => {
-                  navigate(item.href);
-                  setMobileMenu(false);
-                }}
+                href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
+                onClick={() => setMobileMenu(false)}
                 className={cn(
                   "rounded-full px-3 py-1.5 text-xs",
                   isActive(item.href)
@@ -196,7 +196,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
                 )}
               >
                 {item.label}
-              </button>
+              </SiteLink>
             ))}
           </div>
         </div>

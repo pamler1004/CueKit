@@ -26,7 +26,7 @@ CueKit/
     ├── lib/motion/             # CueKit 原创昼夜光圈引擎（theme-transitions.ts）
     ├── hooks/                  # Vertical Slot 语言切换转场 Hook
     ├── components/             # 站壳（滚隐顶栏、GSAP 侧栏、复制给 AI、单色代码块）
-    └── pages/                  # 首页、组件库、AI 接入文档、安装指南
+    └── pages/                  # 首页、组件库、工作流试玩、AI 接入文档、安装指南
 ```
 
 ## 2. 单源三路分发流水线（`scripts/build-registry.mts`）
@@ -42,3 +42,7 @@ CueKit/
 - **昼夜切换（`src/lib/motion/theme-transitions.ts`）**：`Cue Iris` 原创光圈脉冲引擎，完全基于原生 View Transitions API，零 WebGL 包体负担，在不支持环境或减动效模式下自动瞬时切换。
 - **语言切换（`src/hooks/use-language-transition.ts`）**：`Vertical Slot` 机械微距纵滑转场（GSAP + Web Animations API），无模糊，支持 FLIP 平滑布局补位及任意交互即时安全收尾。
 - **侧栏与顶栏动效**：`DocsCategoryPanel`（GSAP `360ms power3.out` 展开 / `260ms power2.inOut` 收起）与 `ScrollHideHeader`（下滚隐藏、上滚 `280ms power3.out` 滑回）。
+
+## 4. 工作流试玩
+
+`/workflows` 按路由加载，直接组合 Registry 中的独立组件。示例任务的数据、校对结果、采用版本与撤销窗口由页面管理，组件只接受状态或发出回调。Markdown 在浏览器内生成。
