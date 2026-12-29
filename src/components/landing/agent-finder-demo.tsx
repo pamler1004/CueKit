@@ -77,14 +77,14 @@ export function AgentFinderDemo() {
   }, [query]);
 
   return (
-    <section className="mt-20">
+    <section className="mt-24">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-muted/40 px-3 py-1 font-mono text-[11px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-muted-foreground">
             <Sparkles className="size-3" />
             <span>AI-NATIVE DISCOVERY</span>
           </span>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {t("装上 Skill，让你的编程 Agent 自己找组件", "Let your coding agent pick & pull components")}
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
@@ -97,17 +97,17 @@ export function AgentFinderDemo() {
         <button
           type="button"
           onClick={() => navigate("/docs/ai")}
-          className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-4 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+          className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-muted/65 px-4 text-xs font-medium text-foreground transition-colors hover:bg-muted"
         >
-          <span>{t("查看 AI 接入文档", "Read AI Integration")}</span>
-          <ArrowRight className="size-3.5" />
+          <span className="inline-block">{t("查看 AI 接入文档", "Read AI Integration")}</span>
+          <ArrowRight className="size-3.5 shrink-0" />
         </button>
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-3xl border border-border/80 bg-card shadow-[0_10px_36px_rgba(0,0,0,0.04)] dark:shadow-[0_10px_36px_rgba(0,0,0,0.35)]">
+      <div className="mt-6 rounded-3xl bg-muted/40 p-4 sm:p-6">
         {/* Interactive Query Input Bar */}
-        <div className="border-b border-border/70 p-4 sm:p-5">
-          <div className="flex items-center gap-2.5 rounded-2xl border border-border/80 bg-background px-3.5 py-2.5 focus-within:border-foreground/35">
+        <div>
+          <div className="flex items-center gap-2.5 rounded-2xl bg-background px-4 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-inset ring-foreground/[0.05] focus-within:ring-foreground/20">
             <Search className="size-4 shrink-0 text-muted-foreground" />
             <input
               value={query}
@@ -115,7 +115,7 @@ export function AgentFinderDemo() {
               placeholder={t("输入你想做的交互场景...", "Describe the interaction you need...")}
               className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground/75 focus:outline-none"
             />
-            <span className="hidden shrink-0 rounded-md border border-border/70 bg-muted/50 px-2 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground sm:inline">
+            <span className="hidden shrink-0 rounded-md bg-muted/70 px-2 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground sm:inline">
               {matches.length} / {REGISTERED_COMPONENTS.length}
             </span>
           </div>
@@ -133,10 +133,10 @@ export function AgentFinderDemo() {
                   type="button"
                   onClick={() => setQuery(label)}
                   className={cn(
-                    "h-8 cursor-pointer rounded-full border px-3 text-xs transition-colors",
+                    "h-8 cursor-pointer rounded-full px-3 text-xs transition-colors",
                     active
-                      ? "border-foreground bg-foreground font-medium text-background"
-                      : "border-border/80 bg-muted/35 text-muted-foreground hover:bg-muted hover:text-foreground",
+                      ? "bg-foreground font-medium text-background"
+                      : "bg-background/75 text-muted-foreground hover:bg-background hover:text-foreground",
                   )}
                 >
                   {label}
@@ -147,13 +147,13 @@ export function AgentFinderDemo() {
         </div>
 
         {/* Simulated CLI Output + Live Matched Cards */}
-        <div className="grid grid-cols-1 divide-y divide-border/70 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-          <div className="bg-muted/25 p-5 font-mono text-xs leading-relaxed lg:col-span-5">
+        <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="rounded-2xl bg-background/85 p-4 font-mono text-xs leading-relaxed lg:col-span-5">
             <div className="flex items-center gap-2 text-muted-foreground">
               <Terminal className="size-3.5" />
               <span>cuekit.mjs recommend</span>
             </div>
-            <div className="mt-3 rounded-xl border border-border/70 bg-background/85 p-3.5 text-[11.5px] text-foreground/90">
+            <div className="mt-3 text-[11.5px] text-foreground/90">
               <div className="text-muted-foreground">
                 $ node cuekit.mjs recommend {JSON.stringify(query.trim() || "AI")} --limit 3
               </div>
@@ -172,27 +172,27 @@ export function AgentFinderDemo() {
                 ))}
               </div>
               {matches[0] && (
-                <div className="mt-3 border-t border-border/60 pt-2.5 text-muted-foreground">
+                <div className="mt-3 pt-2 text-muted-foreground/85">
                   $ node cuekit.mjs pull {matches[0].meta.slug} --out src/components/cuekit
                 </div>
               )}
             </div>
           </div>
 
-          <div className="divide-y divide-border/60 lg:col-span-7">
+          <div className="flex flex-col gap-2 lg:col-span-7">
             {matches.map((entry) => (
               <button
                 key={entry.meta.slug}
                 type="button"
                 onClick={() => navigate(`/components/${entry.meta.slug}`)}
-                className="group flex w-full cursor-pointer items-center justify-between gap-4 p-4 text-left transition-colors hover:bg-muted/45 sm:px-5"
+                className="group flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl bg-background/75 px-4 py-3.5 text-left transition-colors hover:bg-background"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-medium text-foreground group-hover:underline">
                       {entry.meta.name[locale]}
                     </span>
-                    <span className="rounded-full border border-border/80 bg-muted/50 px-2 py-0.5 font-mono text-[10.5px] text-muted-foreground">
+                    <span className="rounded-full bg-muted/70 px-2 py-0.5 font-mono text-[10.5px] text-muted-foreground">
                       {entry.meta.slug}
                     </span>
                   </div>

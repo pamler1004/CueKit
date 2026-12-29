@@ -178,7 +178,7 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border/80 bg-background px-3 text-[13px] font-medium text-foreground/85 transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground active:scale-95"
+        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-muted/65 px-3 text-[13px] font-medium text-foreground/85 transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground active:scale-95"
       >
         <Sparkles className="size-3.5" />
         <span>{t("复制给 AI", "Copy for AI")}</span>
@@ -200,7 +200,7 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
               ...MENU_POPUP_MOTION.closed,
               transition: reduced ? { duration: 0 } : MENU_POPUP_MOTION.exit,
             }}
-            className="absolute right-0 top-full z-40 mt-2 w-56 origin-top-right rounded-xl border border-border/80 bg-popover p-1 shadow-xl"
+            className="absolute right-0 top-full z-40 mt-2 w-56 origin-top-right rounded-xl bg-popover p-1 shadow-[0_12px_36px_rgba(0,0,0,0.12)] ring-1 ring-foreground/[0.08] dark:shadow-[0_12px_36px_rgba(0,0,0,0.45)]"
           >
             {actions.map((item) => {
               const isCopied = copiedId === item.id;

@@ -108,7 +108,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
               {meta.discovery.visualTags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-border/70 bg-muted/50 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground"
+                  className="rounded-full bg-muted/60 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground"
                 >
                   {tag}
                 </span>
@@ -124,7 +124,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
                 disabled={!prevEntry}
                 onClick={() => prevEntry && navigate(`/components/${prevEntry.meta.slug}`)}
                 aria-label={t("上一个组件", "Previous component")}
-                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border/80 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
+                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-muted/55 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <ArrowLeft className="size-3.5" />
               </button>
@@ -133,7 +133,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
                 disabled={!nextEntry}
                 onClick={() => nextEntry && navigate(`/components/${nextEntry.meta.slug}`)}
                 aria-label={t("下一个组件", "Next component")}
-                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border/80 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
+                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-muted/55 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <ArrowRight className="size-3.5" />
               </button>
@@ -145,7 +145,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
         <section id="preview" className="mt-7 scroll-mt-24">
           <div
             className={cn(
-              "relative flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-stage",
+              "relative flex flex-col overflow-hidden rounded-2xl bg-stage ring-1 ring-inset ring-foreground/[0.04]",
               stageInverted &&
                 (theme === "dark"
                   ? "bg-neutral-50 text-neutral-950 [--background:oklch(1_0_0)] [--foreground:oklch(0.145_0_0)] [--card:oklch(1_0_0)] [--card-foreground:oklch(0.145_0_0)] [--muted:oklch(0.962_0_0)] [--muted-foreground:oklch(0.52_0_0)] [--border:oklch(0.915_0_0)] [--stage:oklch(0.968_0_0)]"
@@ -161,7 +161,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
               </React.Fragment>
             </div>
 
-            <div className="flex items-center justify-between border-t border-border/60 bg-background/70 px-4 py-2 backdrop-blur-xs">
+            <div className="flex items-center justify-between bg-background/55 px-4 py-2 backdrop-blur-xs">
               <span className="font-mono text-[11px] text-muted-foreground">
                 React 19 · Tailwind v4 · MIT
               </span>
@@ -208,7 +208,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
               "Install via shadcn CLI, or install peer dependencies and copy the standalone source below.",
             )}
           </p>
-          <div className="mt-3 flex flex-wrap gap-1 rounded-xl border border-border/80 bg-muted/40 p-1 w-fit">
+          <div className="mt-3 flex w-fit flex-wrap gap-1 rounded-xl bg-muted/55 p-1">
             {(["shadcn", "npm", "pnpm", "yarn", "bun"] as const).map((item) => (
               <button
                 key={item}
@@ -263,7 +263,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
             )}
           </p>
           {codeLoading || !activeFile ? (
-            <div className="mt-3 h-48 animate-pulse rounded-xl border border-border/80 bg-muted/40" />
+            <div className="mt-3 h-48 animate-pulse rounded-2xl bg-muted/45" />
           ) : (
             <CodeBlock
               code={activeFile.content}
@@ -304,20 +304,20 @@ export function ComponentDetail({ slug }: { slug: string }) {
           <h2 className="text-lg font-semibold tracking-tight">
             {t("API 参考", "API Reference")}
           </h2>
-          <div className="mt-3 overflow-x-auto rounded-xl border border-border/80">
+          <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-border/80 bg-muted/40 text-xs text-muted-foreground">
+              <thead className="border-b border-border/50 text-xs text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-2.5 font-medium">Prop</th>
+                  <th className="py-2.5 pr-4 font-medium">Prop</th>
                   <th className="px-4 py-2.5 font-medium">{t("类型", "Type")}</th>
                   <th className="px-4 py-2.5 font-medium">{t("默认值", "Default")}</th>
-                  <th className="px-4 py-2.5 font-medium">{t("说明", "Description")}</th>
+                  <th className="py-2.5 pl-4 font-medium">{t("说明", "Description")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60">
+              <tbody className="divide-y divide-border/35">
                 {meta.props.map((prop) => (
                   <tr key={prop.name}>
-                    <td className="px-4 py-3 font-mono text-xs font-medium text-foreground">
+                    <td className="py-3 pr-4 font-mono text-xs font-medium text-foreground">
                       {prop.name}
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
@@ -326,7 +326,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
                     <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
                       {prop.defaultValue ?? "—"}
                     </td>
-                    <td className="px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+                    <td className="py-3 pl-4 text-xs leading-relaxed text-muted-foreground">
                       {prop.description[locale]}
                     </td>
                   </tr>
@@ -335,7 +335,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
             </table>
           </div>
 
-          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-border/80 bg-muted/35 p-3.5 text-xs leading-relaxed text-muted-foreground">
+          <div className="mt-6 flex items-start gap-2.5 rounded-2xl bg-muted/45 p-4 text-xs leading-relaxed text-muted-foreground">
             <Info className="mt-0.5 size-4 shrink-0 text-foreground/70" />
             <div>
               <span className="font-medium text-foreground">{t("接入注意事项：", "Caveat: ")}</span>
@@ -345,12 +345,12 @@ export function ComponentDetail({ slug }: { slug: string }) {
         </section>
 
         {/* Prev / Next Footer */}
-        <nav className="mt-14 grid grid-cols-2 gap-3 border-t border-border/70 pt-6">
+        <nav className="mt-14 grid grid-cols-2 gap-3 pt-2">
           {prevEntry ? (
             <button
               type="button"
               onClick={() => navigate(`/components/${prevEntry.meta.slug}`)}
-              className="flex cursor-pointer flex-col items-start rounded-xl border border-border/80 p-3.5 text-left transition-colors hover:bg-muted/50"
+              className="flex cursor-pointer flex-col items-start rounded-2xl bg-muted/40 p-4 text-left transition-colors hover:bg-muted/75"
             >
               <span className="text-[11px] text-muted-foreground">{t("上一个", "Previous")}</span>
               <span className="mt-1 text-sm font-medium text-foreground">
@@ -364,7 +364,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
             <button
               type="button"
               onClick={() => navigate(`/components/${nextEntry.meta.slug}`)}
-              className="flex cursor-pointer flex-col items-end rounded-xl border border-border/80 p-3.5 text-right transition-colors hover:bg-muted/50"
+              className="flex cursor-pointer flex-col items-end rounded-2xl bg-muted/40 p-4 text-right transition-colors hover:bg-muted/75"
             >
               <span className="text-[11px] text-muted-foreground">{t("下一个", "Next")}</span>
               <span className="mt-1 text-sm font-medium text-foreground">
@@ -377,10 +377,10 @@ export function ComponentDetail({ slug }: { slug: string }) {
         </nav>
       </article>
 
-      {/* Right sticky TOC (LeiBox 3-column doc layout) */}
+      {/* Right sticky TOC */}
       <aside className="sticky top-[88px] hidden w-[172px] shrink-0 xl:block">
         <div className="text-xs font-medium text-foreground">{t("本页目录", "On This Page")}</div>
-        <ul className="mt-3 space-y-2 border-l border-border/70 pl-3 text-[13px] text-muted-foreground">
+        <ul className="mt-3 space-y-2 text-[13px] text-muted-foreground">
           {toc.map((item) => (
             <li key={item.id}>
               <a

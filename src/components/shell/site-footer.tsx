@@ -8,8 +8,8 @@ export function SiteFooter() {
   const { t, navigate } = useApp();
 
   return (
-    <footer className="border-t border-border/70 bg-background">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-4 py-12 sm:px-6 md:flex-row md:items-start md:justify-between">
+    <footer className="border-t border-border/45 bg-background">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-4 pb-10 pt-14 sm:px-6 md:flex-row md:items-start md:justify-between">
         <div className="max-w-sm">
           <button
             type="button"
@@ -18,7 +18,7 @@ export function SiteFooter() {
           >
             <CueKitMark className="size-6" />
             <span>CueKit</span>
-            <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[10px] font-normal text-muted-foreground">
+            <span className="rounded-full bg-muted/70 px-2 py-0.5 font-mono text-[10px] font-normal text-muted-foreground">
               MIT
             </span>
           </button>
@@ -108,13 +108,13 @@ export function SiteFooter() {
             <ul className="mt-3 space-y-2 text-muted-foreground">
               <li className="flex items-center justify-between gap-4">
                 <span>{t("全局搜索", "Quick Search")}</span>
-                <kbd className="rounded-md border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-[11px] text-foreground">
+                <kbd className="rounded-md bg-muted/75 px-1.5 py-0.5 font-mono text-[11px] text-foreground">
                   ⌘K
                 </kbd>
               </li>
               <li className="flex items-center justify-between gap-4">
                 <span>{t("光圈昼夜切换", "Cue Iris Theme")}</span>
-                <kbd className="rounded-md border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-[11px] text-foreground">
+                <kbd className="rounded-md bg-muted/75 px-1.5 py-0.5 font-mono text-[11px] text-foreground">
                   D
                 </kbd>
               </li>
@@ -123,15 +123,13 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="border-t border-border/50">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:px-6">
-          <span>
-            © {new Date().getFullYear()} CueKit · {t("纯代码原创 · MIT 开源协议", "100% Original Code · MIT License")}
-          </span>
-          <span className="font-mono tabular-nums">
-            React 19 · Tailwind CSS v4 · Motion
-          </span>
-        </div>
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 pb-8 pt-2 text-xs text-muted-foreground/80 sm:px-6">
+        <span>
+          © {new Date().getFullYear()} CueKit · {t("纯代码原创 · MIT 开源协议", "100% Original Code · MIT License")}
+        </span>
+        <span className="font-mono tabular-nums">
+          React 19 · Tailwind CSS v4 · Motion
+        </span>
       </div>
     </footer>
   );

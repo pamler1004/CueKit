@@ -37,6 +37,9 @@
 - [x] **图文类组件实景摄影升级（10 张原创 WebP，总计仅 648 KB）**：
   - 使用 Nano Banana 生成 10 张画廊级实景建筑/自然/器物/棱镜摄影（含像素级对齐的晨光/蓝调暮色悬挑海馆双图），统一压缩为轻量 WebP 落盘至 `public/demo-art/`。
   - 为 `ImageDustDissolve` 与 `AiImageReveal` 补齐原生 `src` 真图粒子采样与 5 级扩散金字塔能力（同时保留缺省程序画作回退），全面替换 `image-dust-dissolve`、`ai-image-reveal`、`ink-reveal-slider`、`image-accordion-strip` 与 `card-deck-swipe` 里的手绘 SVG 示意图。
+- [x] **全站去描边与去分割线视觉减噪（Surface-First 画廊重构）**：
+  - 全站 11 个外壳与页面文件（顶栏、侧栏、页脚、首页、组件列表、详情页、代码块、AI 接入页、命令搜索、Agent 检索演示）全面由“线框描边驱动”切换为“色块层次与留白驱动”：移除顶栏底线与按钮圆框、移除侧栏外框矩形、拆除首页展品双层浏览器外框与假标题栏、去边框化分类筛选胶囊/代码块/API 外框/底部翻页卡，仅保留极轻表格行分隔与页脚单条细线。
+  - 顶栏桌面端改为 `md:grid-cols-[1fr_auto_1fr]` 严格几何居中，移除 Hero Logo 下方冗余指标胶囊。
 - [x] **全站昼夜切换 & 中英切换质感重塑（`Cue Prism Iris` + `Cue Optical Focus`）**：
   - **昼夜切换**升级为原创 WebGL2 实时光学光圈色散波（[src/lib/motion/theme-transitions.ts](src/lib/motion/theme-transitions.ts)）：用 `36px -> 164px` 羽化径向渐变遮罩取代生硬 `clip-path: circle()`，叠加同帧锁步的三通道光学色散波前（暗色银蓝暮紫 / 亮色珍珠晴空）、微弱星尘光点、边沿光晕与太阳/月亮交叉旋转预热按钮，耗时与曲线调优至 `900ms cubic-bezier(0.28, 0.02, 0.36, 1)`，无硬边且不锁交互。
   - **中英切换**升级为空间光学移焦（[src/hooks/use-language-transition.ts](src/hooks/use-language-transition.ts)）：彻底消除旧版按钮/胶囊双层边框重影，改为剥离底色与描边的纯字形 `1.6px` 柔焦叠化，从 `EN / 中` 机械纵滑按钮向外按空间距离辐射，并自动对导航项、CTA 按钮与筛选标签做 `overflow: hidden` 宽度 FLIP 呼吸补间。

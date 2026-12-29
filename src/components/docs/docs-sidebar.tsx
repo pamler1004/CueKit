@@ -203,7 +203,7 @@ export function DocsSidebar({
 
   return (
     <>
-      <aside className="sticky top-[72px] hidden h-[calc(100vh-88px)] w-[240px] shrink-0 rounded-2xl border border-border/70 bg-background/85 backdrop-blur-md lg:block">
+      <aside className="sticky top-[72px] hidden h-[calc(100vh-88px)] w-[236px] shrink-0 lg:block">
         {navContent}
       </aside>
 
@@ -222,9 +222,9 @@ export function DocsSidebar({
               animate={{ x: 0 }}
               exit={reduced ? undefined : { x: "-100%" }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-y-0 left-0 z-10 flex w-[270px] flex-col border-r border-border bg-background shadow-2xl"
+              className="fixed inset-y-0 left-0 z-10 flex w-[270px] flex-col bg-background shadow-2xl"
             >
-              <div className="flex h-14 items-center justify-between border-b border-border/70 px-4">
+              <div className="flex h-14 items-center justify-between px-4">
                 <span className="text-sm font-semibold">CueKit</span>
                 <button
                   type="button"

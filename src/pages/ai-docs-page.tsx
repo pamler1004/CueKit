@@ -64,19 +64,19 @@ node integrations/skills/cuekit/scripts/cuekit.mjs pull thinking-pill --out src/
         <p className="mt-1.5 text-xs font-mono text-muted-foreground">
           Total: {REGISTERED_COMPONENTS.length} · Revision: {REGISTRY_REVISION.slice(0, 16)}
         </p>
-        <div className="mt-3 overflow-hidden rounded-xl border border-border/80">
+        <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-border/80 bg-muted/40 text-muted-foreground">
+            <thead className="border-b border-border/50 text-muted-foreground">
               <tr>
-                <th className="px-4 py-2.5 font-medium">Endpoint</th>
-                <th className="px-4 py-2.5 font-medium">{t("用途", "Purpose")}</th>
+                <th className="py-2.5 pr-4 font-medium">Endpoint</th>
+                <th className="py-2.5 pl-4 font-medium">{t("用途", "Purpose")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/60">
+            <tbody className="divide-y divide-border/35">
               {endpoints.map((ep) => (
                 <tr key={ep.path}>
-                  <td className="px-4 py-3 font-mono text-foreground">{ep.path}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{ep.desc}</td>
+                  <td className="py-3 pr-4 font-mono text-foreground">{ep.path}</td>
+                  <td className="py-3 pl-4 text-muted-foreground">{ep.desc}</td>
                 </tr>
               ))}
             </tbody>

@@ -71,9 +71,9 @@ export function CommandSearch() {
             initial={reduced ? false : MENU_POPUP_MOTION.closed}
             animate={{ ...MENU_POPUP_MOTION.open, transition: reduced ? { duration: 0 } : MENU_POPUP_MOTION.enter }}
             exit={{ ...MENU_POPUP_MOTION.closed, transition: reduced ? { duration: 0 } : MENU_POPUP_MOTION.exit }}
-            className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
+            className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl bg-card shadow-[0_24px_64px_rgba(0,0,0,0.16)] ring-1 ring-foreground/[0.08] dark:shadow-[0_24px_64px_rgba(0,0,0,0.55)]"
           >
-            <div className="flex items-center gap-2.5 border-b border-border/80 px-4 py-3">
+            <div className="flex items-center gap-2.5 border-b border-border/40 px-4 py-3">
               <Search className="size-4 text-muted-foreground" />
               <input
                 ref={inputRef}
@@ -96,7 +96,7 @@ export function CommandSearch() {
                 placeholder={t("按用途或名称搜索（如：思考、推理、工具、输入框）", "Search by intent or name...")}
                 className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
               />
-              <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+              <kbd className="rounded-md bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
                 ESC
               </kbd>
             </div>

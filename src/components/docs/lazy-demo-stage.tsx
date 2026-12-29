@@ -29,7 +29,7 @@ class DemoErrorBoundary extends React.Component<
   override render() {
     if (this.state.hasError) {
       return (
-        <div className="rounded-xl border border-border/80 bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
+        <div className="rounded-xl bg-muted/50 px-4 py-3 text-xs text-muted-foreground">
           Demo preview unavailable ({this.props.slug})
         </div>
       );
@@ -83,14 +83,14 @@ export function LazyDemoStage({
         <DemoErrorBoundary slug={entry.meta.slug}>
           <React.Suspense
             fallback={
-              <div className="h-24 w-48 animate-pulse rounded-2xl border border-border/60 bg-muted/50" />
+              <div className="h-24 w-48 animate-pulse rounded-2xl bg-muted/50" />
             }
           >
             <LazyDemo compact={compact} locale={locale} />
           </React.Suspense>
         </DemoErrorBoundary>
       ) : (
-        <div className="h-24 w-48 rounded-2xl border border-border/50 bg-muted/35" />
+        <div className="h-24 w-48 rounded-2xl bg-muted/35" />
       )}
     </div>
   );

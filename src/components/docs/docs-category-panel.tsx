@@ -89,7 +89,7 @@ export function DocsCategoryPanel({
       inert={!expanded}
       className="overflow-hidden"
     >
-      <ul ref={list} className="space-y-0.5 border-l border-border/70 py-1 pl-2 ml-4">
+      <ul ref={list} className="ml-4 space-y-0.5 border-l border-border/35 py-1 pl-2">
         {children}
       </ul>
     </div>

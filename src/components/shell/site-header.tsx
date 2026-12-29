@@ -40,7 +40,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
   return (
     <ScrollHideHeader
       route={route}
-      className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md"
+      className="sticky top-0 z-30 bg-background/85 backdrop-blur-md"
     >
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr]">
         <div className="flex items-center gap-3 md:justify-self-start">
@@ -49,7 +49,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
               type="button"
               onClick={onOpenMobileNav}
               aria-label={t("打开侧栏导航", "Open navigation")}
-              className="inline-flex size-8 items-center justify-center rounded-lg border border-border/70 text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
+              className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
             >
               <Menu className="size-4" />
             </button>
@@ -61,7 +61,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
           >
             <CueKitMark className="size-6" />
             <span>CueKit</span>
-            <span className="hidden rounded-full border border-border px-1.5 py-0.5 font-mono text-[10px] font-normal text-muted-foreground sm:inline-block">
+            <span className="hidden rounded-full bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] font-normal text-muted-foreground sm:inline-block">
               v0.5
             </span>
           </button>
@@ -85,15 +85,15 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
           ))}
         </nav>
 
-        <div className="flex items-center gap-1.5 md:justify-self-end">
+        <div className="flex items-center gap-1 md:justify-self-end">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="inline-flex h-8 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-border/70 bg-muted/40 px-3 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="inline-flex h-8 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-muted/55 px-3 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <Search className="size-3.5 shrink-0" />
             <span className="hidden sm:inline-block">{t("搜索组件...", "Search...")}</span>
-            <kbd className="hidden shrink-0 rounded border border-border bg-background px-1 font-mono text-[10px] sm:inline">
+            <kbd className="hidden shrink-0 rounded bg-background/80 px-1 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline">
               ⌘K
             </kbd>
           </button>
@@ -105,7 +105,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
             lang={locale === "zh" ? "en" : "zh-CN"}
             title={locale === "zh" ? "Switch to English" : "切换为中文"}
             aria-label={locale === "zh" ? "Switch to English" : "切换为中文"}
-            className="relative inline-flex h-8 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-border/70 text-xs font-medium text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-95 motion-reduce:transition-none"
+            className="relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full text-xs font-medium text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-95 motion-reduce:transition-none"
           >
             <span
               aria-hidden="true"
@@ -143,7 +143,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
             onClick={(event) => toggleTheme(event.currentTarget)}
             title={t("切换明暗主题 (快捷键 D)", "Toggle theme (press D)")}
             aria-label={t("切换明暗主题", "Toggle theme")}
-            className="relative grid size-8 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full border border-border/70 text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.94] motion-reduce:transition-none"
+            className="relative grid size-8 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.94] motion-reduce:transition-none"
           >
             <Sun
               aria-hidden="true"
@@ -170,7 +170,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
             aria-expanded={mobileMenu}
             onClick={() => setMobileMenu((prev) => !prev)}
             aria-label="Menu"
-            className="inline-flex size-8 items-center justify-center rounded-full border border-border/70 text-muted-foreground md:hidden"
+            className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground md:hidden"
           >
             {mobileMenu ? <X className="size-4" /> : <Menu className="size-4" />}
           </button>
@@ -178,7 +178,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
       </div>
 
       {mobileMenu && (
-        <div className="border-t border-border/60 bg-background px-4 py-2 md:hidden">
+        <div className="bg-background/95 px-4 pb-3 pt-1 backdrop-blur-md md:hidden">
           <div className="flex flex-wrap gap-1.5">
             {navItems.map((item) => (
               <button

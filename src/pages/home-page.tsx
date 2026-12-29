@@ -113,7 +113,7 @@ export function HomePage({ onSelectCategory }: HomePageProps) {
           <button
             type="button"
             onClick={() => navigate("/docs/ai")}
-            className="inline-flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-border bg-card px-5 text-sm font-medium text-foreground transition-colors hover:bg-muted active:scale-[0.97]"
+            className="inline-flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-muted/75 px-5 text-sm font-medium text-foreground transition-colors hover:bg-muted active:scale-[0.97]"
           >
             <Sparkles className="size-4 shrink-0" />
             <span className="inline-block">{t("AI Skill 接入", "AI Skill Setup")}</span>
@@ -124,7 +124,7 @@ export function HomePage({ onSelectCategory }: HomePageProps) {
         <button
           type="button"
           onClick={copySkill}
-          className="mt-5 inline-flex max-w-full cursor-pointer items-center gap-2.5 rounded-full border border-border/80 bg-muted/40 px-4 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="mt-5 inline-flex max-w-full cursor-pointer items-center gap-2.5 rounded-full bg-muted/55 px-4 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <Terminal className="size-3.5 shrink-0" />
           <span className="truncate">{skillCmd}</span>
@@ -136,43 +136,54 @@ export function HomePage({ onSelectCategory }: HomePageProps) {
         </button>
       </section>
 
-      {/* Flagship Gallery Showcase Frame */}
-      <section className="mt-16 overflow-hidden rounded-3xl border border-border/80 bg-card shadow-[0_12px_48px_rgba(0,0,0,0.05)] dark:shadow-[0_12px_48px_rgba(0,0,0,0.4)]">
-        <div className="flex items-center justify-between border-b border-border/70 px-5 py-3">
-          <div className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-border" />
-            <span className="size-2.5 rounded-full bg-border" />
-            <span className="size-2.5 rounded-full bg-border" />
-            <span className="ml-2 font-mono text-xs tabular-nums text-muted-foreground">
-              cuekit · {REGISTERED_COMPONENTS.length} components · MIT
+      {/* Flagship Gallery Showcase — open on the gallery wall, zero heavy nested chrome */}
+      <section className="mt-20">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+              {t("精选展品", "Featured Showcase")}
+            </h2>
+            <div className="hidden sm:block">
+              <ThinkingPill
+                state={pillState}
+                elapsedSeconds={1.2}
+                labels={
+                  locale === "en"
+                    ? {
+                        thinking: "Understanding context",
+                        searching: "Searching gallery index",
+                        tool: "Verifying source hash",
+                        done: "Ready to paste",
+                      }
+                    : undefined
+                }
+              />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              onSelectCategory?.(null);
+              navigate("/components");
+            }}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-muted/65 px-4 text-xs font-medium text-foreground transition-colors hover:bg-muted active:scale-95"
+          >
+            <span className="inline-block">
+              {t(
+                `浏览全部 ${REGISTERED_COMPONENTS.length} 个组件`,
+                `View all ${REGISTERED_COMPONENTS.length} components`,
+              )}
             </span>
-          </div>
-          <div className="hidden items-center gap-2 sm:flex">
-            <ThinkingPill
-              state={pillState}
-              elapsedSeconds={1.2}
-              labels={
-                locale === "en"
-                  ? {
-                      thinking: "Understanding context",
-                      searching: "Searching gallery index",
-                      tool: "Verifying source hash",
-                      done: "Ready to paste",
-                    }
-                  : undefined
-              }
-            />
-          </div>
+            <ArrowRight className="size-3.5 shrink-0" />
+          </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 p-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2">
           {featuredEntries.map((entry) => {
             const { meta } = entry;
             return (
-              <div
-                key={meta.slug}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-background transition-colors hover:border-foreground/25"
-              >
+              <div key={meta.slug} className="group flex flex-col gap-3.5">
                 <div
                   onClick={() => navigate(`/components/${meta.slug}`)}
                   role="link"
@@ -183,7 +194,7 @@ export function HomePage({ onSelectCategory }: HomePageProps) {
                       navigate(`/components/${meta.slug}`);
                     }
                   }}
-                  className="cuekit-stage-grid relative flex h-[300px] cursor-pointer items-center justify-center overflow-hidden bg-stage p-6"
+                  className="cuekit-stage-grid relative flex h-[310px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl bg-stage p-6 ring-1 ring-inset ring-foreground/[0.04] transition-shadow group-hover:ring-foreground/[0.11]"
                 >
                   <div
                     className="pointer-events-none flex w-full items-center justify-center"
@@ -195,27 +206,24 @@ export function HomePage({ onSelectCategory }: HomePageProps) {
                 <button
                   type="button"
                   onClick={() => navigate(`/components/${meta.slug}`)}
-                  className="flex flex-1 cursor-pointer flex-col items-start justify-between p-4 text-left"
+                  className="flex cursor-pointer flex-col items-start px-1 text-left"
                 >
-                  <div>
-                    <h2 className="text-[15.5px] font-medium tracking-tight text-foreground">
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <h3 className="text-[15.5px] font-medium tracking-tight text-foreground group-hover:underline">
                       {meta.name[locale]}
-                    </h2>
-                    <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
-                      {meta.description[locale]}
-                    </p>
+                    </h3>
+                    <ArrowRight className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                   </div>
-                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
-                    {t("试玩并查看源码", "Inspect & Copy")}
-                    <ArrowRight className="size-3.5" />
-                  </span>
+                  <p className="mt-1 line-clamp-2 text-[13.5px] leading-relaxed text-muted-foreground">
+                    {meta.description[locale]}
+                  </p>
                 </button>
               </div>
             );
           })}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border/70 bg-muted/25 px-6 py-4">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-muted/40 px-5 py-3.5">
           <div className="flex items-center gap-3">
             <StreamingActions
               streaming={false}
@@ -246,15 +254,12 @@ export function HomePage({ onSelectCategory }: HomePageProps) {
               onSelectCategory?.(null);
               navigate("/components");
             }}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90 active:scale-95"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-foreground px-3.5 text-xs font-medium text-background transition-opacity hover:opacity-90 active:scale-95"
           >
-            <span>
-              {t(
-                `浏览全部 ${REGISTERED_COMPONENTS.length} 个组件`,
-                `View all ${REGISTERED_COMPONENTS.length} components`,
-              )}
+            <span className="inline-block">
+              {t("进入组件库", "Open Gallery")}
             </span>
-            <ArrowRight className="size-3.5" />
+            <ArrowRight className="size-3.5 shrink-0" />
           </button>
         </div>
       </section>
@@ -263,7 +268,7 @@ export function HomePage({ onSelectCategory }: HomePageProps) {
       <AgentFinderDemo />
 
       {/* 8-Category Explorer Grid */}
-      <section className="mt-20">
+      <section className="mt-24">
         <div className="flex items-end justify-between gap-4">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
@@ -286,14 +291,14 @@ export function HomePage({ onSelectCategory }: HomePageProps) {
                 key={cat.id}
                 type="button"
                 onClick={() => openCategory(cat.id)}
-                className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-border/80 bg-card p-4 text-left transition-colors hover:border-foreground/30 hover:bg-muted/30"
+                className="group flex cursor-pointer flex-col justify-between rounded-2xl bg-muted/40 p-4 text-left transition-colors hover:bg-muted/75"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-medium text-foreground">
                       {cat.label[locale]}
                     </span>
-                    <span className="rounded-full border border-border/80 bg-muted/50 px-2 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">
+                    <span className="font-mono text-xs tabular-nums text-muted-foreground">
                       {count}
                     </span>
                   </div>
@@ -311,8 +316,8 @@ export function HomePage({ onSelectCategory }: HomePageProps) {
         </div>
       </section>
 
-      {/* 3-Way Distribution Strip */}
-      <section className="mt-20 grid grid-cols-1 gap-4 md:grid-cols-3">
+      {/* 3-Way Distribution Strip — pure editorial layout without boxes */}
+      <section className="mt-24 grid grid-cols-1 gap-8 md:grid-cols-3">
         {[
           {
             icon: Code2,
@@ -341,17 +346,14 @@ export function HomePage({ onSelectCategory }: HomePageProps) {
         ].map((card) => {
           const Icon = card.icon;
           return (
-            <div
-              key={card.title}
-              className="rounded-2xl border border-border/80 bg-card p-5"
-            >
-              <div className="inline-flex size-9 items-center justify-center rounded-xl border border-border/80 bg-muted/50 text-foreground">
+            <div key={card.title} className="px-1">
+              <div className="inline-flex size-9 items-center justify-center rounded-xl bg-muted/65 text-foreground">
                 <Icon className="size-4" />
               </div>
               <h3 className="mt-4 text-[15px] font-medium tracking-tight text-foreground">
                 {card.title}
               </h3>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">
                 {card.desc}
               </p>
             </div>

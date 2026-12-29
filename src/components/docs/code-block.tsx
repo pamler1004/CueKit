@@ -36,18 +36,18 @@ export function CodeBlock({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-xl border border-border/80 bg-card",
+        "overflow-hidden rounded-2xl bg-muted/45",
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-muted/35 px-3.5 py-2">
+      <div className="flex items-center justify-between gap-2 px-4 pb-1 pt-2.5">
         <span className="font-mono text-xs text-muted-foreground">{label ?? "tsx"}</span>
         <div className="flex items-center gap-1.5">
           {extraAction}
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-border/70 bg-background px-2.5 text-xs text-muted-foreground transition-colors hover:text-foreground active:scale-95"
+            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs text-muted-foreground transition-colors hover:bg-background/80 hover:text-foreground active:scale-95"
           >
             {copied ? (
               <>

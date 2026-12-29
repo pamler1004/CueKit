@@ -63,8 +63,8 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Grid / List segmented pill (LeiBox catalog bar) */}
-          <div className="inline-flex rounded-full border border-border/80 bg-muted/40 p-0.5">
+          {/* Grid / List segmented pill */}
+          <div className="inline-flex rounded-full bg-muted/60 p-0.5">
             <button
               type="button"
               onClick={() => setView("grid")}
@@ -100,7 +100,7 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               placeholder={t("筛选组件...", "Filter...")}
-              className="h-8 w-40 rounded-full border border-border/80 bg-muted/40 pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground/75 focus:border-foreground/40 focus:bg-background focus:outline-none sm:w-52"
+              className="h-8 w-40 rounded-full bg-muted/55 pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground/75 transition-colors focus:bg-muted/90 focus:outline-none sm:w-52"
             />
           </div>
         </div>
@@ -112,10 +112,10 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
           type="button"
           onClick={() => onSelectCategory(null)}
           className={cn(
-            "h-7 cursor-pointer whitespace-nowrap rounded-full border px-3 text-xs transition-colors",
+            "h-7 cursor-pointer whitespace-nowrap rounded-full px-3 text-xs transition-colors",
             !activeCategory
-              ? "border-foreground bg-foreground font-medium text-background"
-              : "border-border bg-card text-muted-foreground hover:text-foreground",
+              ? "bg-foreground font-medium text-background"
+              : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
         >
           <span className="inline-block">{t("全部", "All")} ({REGISTERED_COMPONENTS.length})</span>
@@ -131,10 +131,10 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
               type="button"
               onClick={() => onSelectCategory(active ? null : cat.id)}
               className={cn(
-                "h-7 cursor-pointer whitespace-nowrap rounded-full border px-3 text-xs transition-colors",
+                "h-7 cursor-pointer whitespace-nowrap rounded-full px-3 text-xs transition-colors",
                 active
-                  ? "border-foreground bg-foreground font-medium text-background"
-                  : "border-border bg-card text-muted-foreground hover:text-foreground",
+                  ? "bg-foreground font-medium text-background"
+                  : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
               <span className="inline-block">{cat.label[locale]} ({count})</span>
@@ -144,7 +144,7 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
       </div>
 
       {sections.length === 0 ? (
-        <div className="mt-16 rounded-2xl border border-dashed border-border py-16 text-center text-sm text-muted-foreground">
+        <div className="mt-16 rounded-2xl bg-muted/35 py-16 text-center text-sm text-muted-foreground">
           {t("没有符合筛选条件的组件。", "No components match your filter.")}
         </div>
       ) : (
@@ -176,7 +176,7 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
                             navigate(`/components/${meta.slug}`);
                           }
                         }}
-                        className="cuekit-stage-grid relative flex h-[320px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-border/80 bg-stage p-6 transition-colors group-hover:border-foreground/25"
+                        className="cuekit-stage-grid relative flex h-[320px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl bg-stage p-6 ring-1 ring-inset ring-foreground/[0.04] transition-shadow group-hover:ring-foreground/[0.11]"
                       >
                         <div
                           className="pointer-events-none flex w-full items-center justify-center"
@@ -205,13 +205,13 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
                   })}
                 </ul>
               ) : (
-                <ul className="divide-y divide-border/70 rounded-2xl border border-border/80 bg-card">
+                <ul className="space-y-1">
                   {section.items.map(({ meta }) => (
                     <li key={meta.slug}>
                       <button
                         type="button"
                         onClick={() => navigate(`/components/${meta.slug}`)}
-                        className="flex w-full cursor-pointer items-center justify-between gap-4 px-4 py-3.5 text-left transition-colors hover:bg-muted/50"
+                        className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl px-3.5 py-3 text-left transition-colors hover:bg-muted/55"
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
