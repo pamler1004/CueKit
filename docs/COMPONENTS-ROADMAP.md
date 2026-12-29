@@ -1,8 +1,8 @@
-# CueKit 组件总清单与路线图（60 / 60）
+# CueKit 组件总清单与路线图（72 / 72）
 
-> 所有组件严格遵循 [DESIGN.md](../DESIGN.md) 第一节《组件本体六大顶层设计宪法》：纯中性 OKLCH 语义令牌、亮/暗双主题、中/英双语 Demo、60fps GPU/rAF 优先、尊重 `prefers-reduced-motion`、1:1 原生 `compact` 预览、100% 原创 MIT 源码。
+> 所有组件严格遵循 [DESIGN.md](../DESIGN.md) 第零节《体验一致性感官文法》与第一节《组件本体六大顶层设计宪法》：纯中性 OKLCH 语义令牌、亮/暗双主题、中/英双语 Demo、60fps GPU/rAF 优先、尊重 `prefers-reduced-motion`、1:1 原生 `compact` 预览、100% 原创 MIT 源码。
 
-## 1. AI 思考与反馈（`ai-feedback` · 8 个）
+## 1. AI 思考与反馈（`ai-feedback` · 9 个）
 
 | Slug | 中文名 | 核心卖点与交互 |
 | --- | --- | --- |
@@ -14,20 +14,23 @@
 | `thinking-particles` | 流体思维粒子场 | 200 粒子 + 空间网格神经连线，在待机/思考/流式/完成 4 形态间形变 |
 | `dot-matrix-status` | LED 点阵状态胶囊 | 5×5 / 7×7 精密荧光点阵动画，6 种状态编排与等宽计时器 |
 | `token-stream-text` | 流式词元显影器 | 零垂直跳动中英文逐词元渐显 + 柔和呼吸光标 + 速度/暂停/重播 |
+| `source-stack-pill` | 来源堆叠胶囊 | 中性字母微章堆叠 + 悬停快阻尼扇形展开 + 点击弹出毛玻璃溯源清单 |
 
-## 2. AI 输入与指令（`ai-composer` · 7 个）
+## 2. AI 输入与指令（`ai-composer` · 9 个）
 
 | Slug | 中文名 | 核心卖点与交互 |
 | --- | --- | --- |
 | `prompt-composer` | 智能 Prompt 输入框 | 真实文件选择/拖放附件、4 条 `/` 斜杠命令菜单与深度思考切换 |
 | `streaming-actions` | 流式输出操作栏 | 生成中停止态与完成后复制/重试/反馈态平滑宽度切换 |
 | `attachment-dissolve` | 附件聚散托盘 | Canvas 粒子聚合上传、进度圆环、原地碎裂消散与弹簧补位 |
-| `magnetic-command-dock` | 磁性快捷指令坞 | 连续高斯磁性放大曲线 + 悬浮快捷键提示与弹性点击 |
-| `command-palette` | 命令面板 | 内嵌/模态双模式 + 中英关键词搜索 + Raycast 风格克制键盘高亮 |
 | `radial-action-wheel` | 径向扇形指令盘 | 点击或长按滑选 6 项 AI 快捷指令、指针角度弧线追踪与方向键导航 |
 | `voice-waveform-pill` | 语音声波输入胶囊 | 4 态平滑形变、实时多柱谐波波形、录制计时、取消与发送 |
+| `mention-prompt-editor` | 上下文引用编辑器 | `@` 行内搜索插入文件芯片、上下文 Token 用量读数与模型选择发送 |
+| `selection-ai-toolbar` | 划词改写工具栏 | 框选正文或快速选句弹出原地 AI 润色/精简/翻译/解释预览与采纳撤回 |
+| `branch-switcher` | 回答分支切换器 | 方向键逐版比对回复、历史版本跳转、Token 读数与新分支生成 |
+| `model-selector-card` | 模型对比选择卡 | 下拉或常开对比面板，直观展示上下文窗口、能力标签与四档速度/智能仪表 |
 
-## 3. AI 工具与协作（`ai-workflow` · 8 个）
+## 3. AI 工具与协作（`ai-workflow` · 11 个）
 
 | Slug | 中文名 | 核心卖点与交互 |
 | --- | --- | --- |
@@ -39,8 +42,11 @@
 | `live-cursors-stage` | 多人协作光标舞台 | 多 Agent 贝塞尔阻尼光标、实时角色胶囊、选区高亮与真实指针追踪 |
 | `terminal-runner-card` | 终端命令执行卡 | 命令行状态条、逐行流式单色日志折叠、退出码与一键复制 |
 | `animated-beam-flow` | AI 节点流光连线 | 响应式贝塞尔路径能量光束，连接多输入源、AI 核心与输出目标（支持双向/调速） |
+| `tool-approval-bar` | 工具授权审批条 | 工具名/风险徽章/等宽命令与折叠参数 + 拒绝/仅本次/始终允许三键原地收束审计条 |
+| `agent-plan-card` | Agent 任务计划卡 | 执行前勾选/增删计划步骤，批准后逐项脉冲运行并回显实时计时 |
+| `memory-chip-vault` | 长期记忆芯片库 | 分类筛选用户偏好记忆、暂停/恢复、回车新增与 4 秒遗忘撤销条 |
 
-## 4. 创意物理与动效（`creative-motion` · 10 个）
+## 4. 创意物理与动效（`creative-motion` · 11 个）
 
 | Slug | 中文名 | 核心卖点与交互 |
 | --- | --- | --- |
@@ -54,8 +60,9 @@
 | `confetti-burst-button` | 微物理纸屑按钮 | 惰性挂载高分 Canvas 抛射重力与空气阻力粒子微爆，极克制画廊配色 |
 | `interactive-dot-grid` | 交互脉冲点阵背景 | 指针邻域位移点亮 + 点击扩散阻尼冲击波的高分 Canvas 交互背景 |
 | `canvas-bounding-box` | 设计工具缩放选区框 | 8 方向缩放句柄 + 顶部旋转柄 + 实时等宽 `W × H` / 角度读数 + Shift 等比锁 |
+| `split-flap-board` | 机械翻页信息牌 | 600px 3D 透视上下双瓣独立翻板、真实 `rotateX` 跌落与错峰级联翻转 |
 
-## 5. 导航与空间定位（`navigation` · 6 个）
+## 5. 导航与空间定位（`navigation` · 7 个）
 
 | Slug | 中文名 | 核心卖点与交互 |
 | --- | --- | --- |
@@ -65,6 +72,7 @@
 | `floating-pill-navbar` | 悬浮胶囊导航栏 | 悬停跟手底色滑块 + 滚动自动收缩紧凑态切换 |
 | `step-progress-rail` | 弹簧步骤导轨 | 路径填充动画、完成态勾号切换、当前步呼吸环与可回退节点 |
 | `scroll-edge-dock` | 动态岛多态操作栏 | `ResizeObserver` 实测宽度在待机/多选批量操作/保存中/已保存间丝滑形变 |
+| `ambient-spotlight-tabs` | 顶光漫射标签栏 | 快阻尼底部细线指示器 + 顶部光学聚光追踪指针 X 轴与方向键导航 |
 
 ## 6. 卡片与画廊材质（`surfaces` · 10 个）
 
@@ -81,7 +89,7 @@
 | `infinite-marquee-wall` | 双行反向无缝跑马灯 | 双端柔和遮罩淡出 + 反向无缝循环 + 悬停暂停与调速 |
 | `aurora-shader-surface` | 轻量流体光晕材质 | 零重依赖原生 Canvas 多谐波柔光流体与细腻胶片颗粒，3 套画廊色盘 |
 
-## 7. 精密表单与控件（`controls` · 6 个）
+## 7. 精密表单与控件（`controls` · 10 个）
 
 | Slug | 中文名 | 核心卖点与交互 |
 | --- | --- | --- |
@@ -91,6 +99,10 @@
 | `number-ticker` | 机械数字滚轮 | 独立数位按增减方向纵滑滚转，支持千分位、小数与前后缀单位 |
 | `status-dot-picker` | 状态点选择器 | 呼吸脉冲语义圆点 + 快阻尼弹簧菜单 + 键盘方向导航 |
 | `elastic-range-slider` | 橡皮筋弹性滑块 | 拖过边界触发对数阻尼拉伸与弹性回弹 + 速度倾斜悬浮读数胶囊 |
+| `magnetic-command-dock` | 磁性快捷指令坞 | 连续高斯磁性放大曲线 + 悬浮快捷键提示与弹性点击 |
+| `command-palette` | 命令面板 | 内嵌/模态双模式 + 中英关键词搜索 + Raycast 风格克制键盘高亮 |
+| `slide-to-confirm` | 滑轨确认开关 | 92% 阻尼锁定点 + 光学扫光文案 + 中性/高危双态 + 提前松手回弹与键盘确认 |
+| `magnetic-stepper` | 磁阻微调步进器 | 机械按键 + 水平拖拽微调 + 光学微刻度尺 + 越界对数橡皮筋回弹 |
 
 ## 8. 通知浮层与数据（`feedback` · 5 个）
 

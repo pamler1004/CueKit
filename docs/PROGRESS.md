@@ -1,6 +1,6 @@
 # CueKit 项目进度记录
 
-> 最后更新：2026-12-29 · 当前版本：`v0.5`（**60 个**原创 MIT 组件 · 8 大分类 · 全量懒加载拆包 + 真中英双语 + 真实 Chrome 60/60 质检通过）
+> 最后更新：2026-12-29 · 当前版本：`v0.6.0`（**72 个**原创 MIT 组件 · 8 大分类 · 体验一致性感官文法 + 展台流原地可玩与秒切源码 + 真实 Chrome 全量质检通过）
 
 ## 总体进度仪表盘
 
@@ -11,12 +11,26 @@
 | Sprint 1 | 站点原创灵魂动效、Shiki 单色高亮、去雷同与活文档体系 | ✅ 已完成 | 正式定稿 `Cue Iris` + `Vertical Slot` + 原创品牌主张与快阻尼节奏 |
 | Sprint 2 | 5 个招牌创意 AI 微交互组件（把玩感 & 视觉惊艳度） | ✅ 已完成 | 累计 10 个组件，全部 100% 原创 MIT |
 | Sprint 3 | 制定《组件本体六大顶层设计宪法》+ 5 个日常通用高质感控件 | ✅ 已完成 | 顶层设计宪法写入 `DESIGN.md` & `AGENTS.md`；累计 15 个组件全部验收 |
-| Sprint 4 | 静态部署上线（Cloudflare Pages）+ 本机 Skill 接入准备 | ✅ 已上线 | [https://cuekit-ddi.pages.dev](https://cuekit-ddi.pages.dev) 与 GitHub 仓库已同步发布 `v0.5.0` |
-| Sprint 5 | **v0.5 工程重构 + 60 组件大跃迁（8 大分类）+ 首页产品化** | ✅ 已发布 | 拆包懒加载、无 `#` 路由、全 60 组件真双语、光学级昼夜/语言切换与全站去描边减噪，60/60 真机质检通过 |
+| Sprint 4 | 静态部署上线（Cloudflare Pages）+ 本机 Skill 接入准备 | ✅ 已上线 | [https://cuekit-ddi.pages.dev](https://cuekit-ddi.pages.dev) 与 GitHub 仓库已同步发布 |
+| Sprint 5 | **v0.5 工程重构 + 60 组件大跃迁（8 大分类）+ 首页产品化** | ✅ 已发布 | 拆包懒加载、无 `#` 路由、全 60 组件真双语、光学级昼夜/语言切换与全站去描边减噪 |
+| Sprint 6 | **v0.6 体验一致性感官文法 + 展台流画廊 + 12 个真实 AI 业务与机械手感组件（72 组件）** | ✅ 已完成 | 写入第零节感官文法、新增展台流原地 Preview/Code 秒切、中心淡出淡方格展台与侧栏图标过滤，并完成真实 Chrome 逐项质检 |
 
 ---
 
 ## 详细迭代日志
+
+### 2026-12-29 · Sprint 6（`v0.6.0` · 体验一致性感官文法 + 展台流画廊 + 60 → 72 组件）
+- [x] **体验一致性感官文法定稿（`DESIGN.md` 第零节）**：沉淀「三阶中性表面阶梯 + 精密光学仪器阻尼脾气 + 编辑部克制微文案」统一准则，确保多轮迭代与多组件之间的感受高度统一。
+- [x] **画廊浏览体验升级（吸收美叶精华，保持 CueKit 统一美学）**：
+  - 组件库新增 **展台流（Feed）模式**（`src/components/docs/feed-stage-card.tsx`、`src/pages/catalog-page.tsx`）：零跳转原地交互试玩、顶部无描边工具栏支持 `预览 / 源码` 秒切（按需加载 Shiki 单色高亮）、反转舞台明暗、一键重置 / 复制源码 / 下载 ZIP；网格模式卡片同步增加悬停一键复制。
+  - 展台背景升级为**中心渐变淡出的淡方格网格**（`src/index.css`）；侧栏补齐 8 大分类细线图标与底部快速筛选框（`src/components/docs/docs-sidebar.tsx`）。
+- [x] **新增 12 个统一风格高质量原创组件（60 → 72）**：
+  - **Wave 6A（AI 创作与上下文 4 个）**：`mention-prompt-editor`、`selection-ai-toolbar`、`branch-switcher`、`model-selector-card`。
+  - **Wave 6B（AI 治理、计划、记忆与溯源 4 个）**：`tool-approval-bar`、`agent-plan-card`、`memory-chip-vault`、`source-stack-pill`。
+  - **Wave 6C（触觉物理、机械翻页与顶光导航 4 个）**：`slide-to-confirm`、`magnetic-stepper`、`split-flap-board`、`ambient-spotlight-tabs`。
+- [x] **真实 Chromium 实机质检拦截并修复 2 处隐蔽缺陷**：
+  - 拦截 `reasoning-trace/demo.tsx` 中 `requestAnimationFrame` 首帧回调时间戳略早于 `performance.now()` 导致 `steps[-1].durationMs` 偶发 `TypeError`，已做非负夹紧修复；
+  - 肉眼截屏检出 `slide-to-confirm/index.tsx` 中 `color: transparent` 导致 `currentColor` 扫光文字完全透明的问题，改用 `WebkitTextFillColor: "transparent"` 与 `var(--foreground)` 彻底修复并复测通过。
 
 ### 2026-12-29 · Sprint 5（`v0.5` · 工程解耦 + 15 组件深度翻新 + 新增 45 个组件达 60 组件规模）
 - [x] **核心工程架构升级（解决 50+ 组件包体隐患）**：

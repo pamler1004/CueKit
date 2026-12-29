@@ -1,11 +1,37 @@
 import * as React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { BookOpen, ChevronRight, Download, LayoutGrid, Sparkles, X } from "lucide-react";
+import {
+  Bell,
+  BookOpen,
+  ChevronRight,
+  Compass,
+  Download,
+  GitBranch,
+  Layers,
+  LayoutGrid,
+  Orbit,
+  PenLine,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { CUE_CATEGORIES, type CueCategoryId } from "@registry/schema";
 import { REGISTERED_COMPONENTS } from "@/generated/registry";
 import { useApp } from "@/context/app-context";
 import { DocsCategoryPanel } from "@/components/docs/docs-category-panel";
 import { cn } from "@/lib/utils";
+
+const CATEGORY_ICONS: Record<CueCategoryId, React.ComponentType<{ className?: string }>> = {
+  "ai-feedback": Sparkles,
+  "ai-composer": PenLine,
+  "ai-workflow": GitBranch,
+  "creative-motion": Orbit,
+  navigation: Compass,
+  surfaces: Layers,
+  controls: SlidersHorizontal,
+  feedback: Bell,
+};
 
 interface DocsSidebarProps {
   activeCategory?: CueCategoryId | null;
@@ -35,6 +61,7 @@ export function DocsSidebar({
     if (activeComponentCategory) initial.add(activeComponentCategory);
     return initial;
   });
+  const [sidebarQuery, setSidebarQuery] = React.useState("");
 
   React.useEffect(() => {
     if (activeComponentCategory) {
@@ -57,13 +84,25 @@ export function DocsSidebar({
     { href: "/", icon: BookOpen, label: t("关于 CueKit", "Introduction") },
   ];
 
-  const grouped = CUE_CATEGORIES.map((cat) => ({
-    ...cat,
-    items: REGISTERED_COMPONENTS.filter((c) => c.meta.category === cat.id),
-  })).filter((g) => g.items.length > 0);
+  const q = sidebarQuery.trim().toLowerCase();
+  const grouped = CUE_CATEGORIES.map((cat) => {
+    const items = REGISTERED_COMPONENTS.filter((c) => {
+      if (c.meta.category !== cat.id) return false;
+      if (!q) return true;
+      return (
+        c.meta.slug.toLowerCase().includes(q) ||
+        c.meta.name.zh.toLowerCase().includes(q) ||
+        c.meta.name.en.toLowerCase().includes(q) ||
+        cat.label.zh.toLowerCase().includes(q) ||
+        cat.label.en.toLowerCase().includes(q)
+      );
+    });
+    return { ...cat, items };
+  }).filter((g) => g.items.length > 0);
 
   const navContent = (
-    <div className="flex h-full flex-col gap-5 overflow-y-auto px-3 py-4">
+    <div className="flex h-full flex-col">
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-2 py-4">
       <div>
         <div className="px-2 pb-1.5 text-[11.5px] font-medium text-muted-foreground/75">
           {t("入门指南", "Getting Started")}
@@ -127,9 +166,10 @@ export function DocsSidebar({
           </li>
 
           {grouped.map((group) => {
-            const isOpen = expanded.has(group.id);
+            const isOpen = q ? true : expanded.has(group.id);
             const isCatSelected = route === "/components" && activeCategory === group.id;
             const panelId = `${navId}-cat-${group.id}`;
+            const CatIcon = CATEGORY_ICONS[group.id];
             return (
               <li key={group.id} className="pt-0.5">
                 <button
@@ -150,17 +190,20 @@ export function DocsSidebar({
                       : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                   )}
                 >
-                  <span className="flex items-center gap-1.5">
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <CatIcon className="size-3.5 shrink-0 opacity-70" />
+                    <span className="truncate">{group.label[locale]}</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1">
+                    <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                      {group.items.length}
+                    </span>
                     <ChevronRight
                       className={cn(
-                        "size-3.5 transition-transform duration-200",
+                        "size-3 opacity-55 transition-transform duration-200",
                         isOpen && "rotate-90",
                       )}
                     />
-                    <span>{group.label[locale]}</span>
-                  </span>
-                  <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                    {group.items.length}
                   </span>
                 </button>
 
@@ -197,6 +240,30 @@ export function DocsSidebar({
             );
           })}
         </ul>
+      </div>
+      </div>
+
+      {/* Bottom quick filter */}
+      <div className="px-2 pb-3 pt-2">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground/75" />
+          <input
+            value={sidebarQuery}
+            onChange={(e) => setSidebarQuery(e.target.value)}
+            placeholder={t("快速筛侧栏...", "Filter sidebar...")}
+            className="h-8 w-full rounded-xl bg-muted/55 pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground/70 transition-colors focus:bg-muted/90 focus:outline-none"
+          />
+          {sidebarQuery && (
+            <button
+              type="button"
+              onClick={() => setSidebarQuery("")}
+              aria-label={t("清空筛选", "Clear filter")}
+              className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground"
+            >
+              <X className="size-3" />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

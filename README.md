@@ -12,17 +12,17 @@ CueKit 是基于 **React 19 + TypeScript + Tailwind CSS v4 + Motion** 构建的�
 ## 核心特点
 
 - **纯中性画廊美学（亮/暗双主题）**：OKLCH 零色偏灰阶令牌；按 `D` 键或点右上角图标触发原创 **Cue Prism Iris 光学光圈色散波**（WebGL2 实时着色器 + 羽化径向软边遮罩）；点 `EN / 中` 触发 **Cue Optical Focus 空间光学移焦**；按 `⌘K` 全局检索。
-- **60 个原创独立组件 · 覆盖 8 大高频场景**（全部 100% 遵循 [DESIGN.md](./DESIGN.md) 六大设计宪法，支持中英双语演示、亮/暗主题、`prefers-reduced-motion` 与干净卸载）：
-  - **AI 思考与反馈（8）**：`thinking-pill`、`thinking-orb`、`reasoning-trace`、`ai-image-reveal`、`effort-galaxy-slider`、`thinking-particles`、`dot-matrix-status`、`token-stream-text`
-  - **AI 输入与指令（7）**：`prompt-composer`、`streaming-actions`、`attachment-dissolve`、`magnetic-command-dock`、`command-palette`、`radial-action-wheel`、`voice-waveform-pill`
-  - **AI 工具与协作（8）**：`tool-call-card`、`diff-viewer-card`、`agent-timeline`、`citation-popover`、`context-meter`、`live-cursors-stage`、`terminal-runner-card`、`animated-beam-flow`
-  - **创意物理与动效（10）**：`image-dust-dissolve`、`ink-reveal-slider`、`elastic-split-pane`、`liquid-metaball-menu`、`magnetic-button`、`text-scramble-morph`、`hold-to-confirm`、`confetti-burst-button`、`interactive-dot-grid`、`canvas-bounding-box`
-  - **导航与空间定位（6）**：`fluid-tabs`、`sailing-toc`、`breadcrumb-morph`、`floating-pill-navbar`、`step-progress-rail`、`scroll-edge-dock`
+- **72 个原创独立组件 · 覆盖 8 大高频场景**（全部 100% 遵循 [DESIGN.md](./DESIGN.md) 体验一致性感官文法与六大设计宪法，支持中英双语演示、亮/暗主题、`prefers-reduced-motion` 与干净卸载）：
+  - **AI 思考与反馈（9）**：`thinking-pill`、`thinking-orb`、`reasoning-trace`、`ai-image-reveal`、`effort-galaxy-slider`、`thinking-particles`、`dot-matrix-status`、`token-stream-text`、`source-stack-pill`
+  - **AI 输入与指令（9）**：`prompt-composer`、`streaming-actions`、`attachment-dissolve`、`radial-action-wheel`、`voice-waveform-pill`、`mention-prompt-editor`、`selection-ai-toolbar`、`branch-switcher`、`model-selector-card`
+  - **AI 工具与协作（11）**：`tool-call-card`、`diff-viewer-card`、`agent-timeline`、`citation-popover`、`context-meter`、`live-cursors-stage`、`terminal-runner-card`、`animated-beam-flow`、`tool-approval-bar`、`agent-plan-card`、`memory-chip-vault`
+  - **创意物理与动效（11）**：`image-dust-dissolve`、`ink-reveal-slider`、`elastic-split-pane`、`liquid-metaball-menu`、`magnetic-button`、`text-scramble-morph`、`hold-to-confirm`、`confetti-burst-button`、`interactive-dot-grid`、`canvas-bounding-box`、`split-flap-board`
+  - **导航与空间定位（7）**：`fluid-tabs`、`sailing-toc`、`breadcrumb-morph`、`floating-pill-navbar`、`step-progress-rail`、`scroll-edge-dock`、`ambient-spotlight-tabs`
   - **卡片与画廊材质（10）**：`spotlight-feature-card`、`card-deck-swipe`、`holographic-tilt-card`、`expandable-bento-card`、`image-accordion-strip`、`folder-peek-card`、`perforated-ticket-card`、`border-beam-card`、`infinite-marquee-wall`、`aurora-shader-surface`
-  - **精密表单与控件（6）**：`tactile-switch`、`spring-segmented`、`otp-code-input`、`number-ticker`、`status-dot-picker`、`elastic-range-slider`
+  - **精密表单与控件（10）**：`tactile-switch`、`spring-segmented`、`otp-code-input`、`number-ticker`、`status-dot-picker`、`elastic-range-slider`、`magnetic-command-dock`、`command-palette`、`slide-to-confirm`、`magnetic-stepper`
   - **通知浮层与数据（5）**：`glass-toast`、`fluid-tooltip`、`morphing-dialog`、`sparkline-stat-card`、`skeleton-shimmer-card`
 - **一套源码，三路分发**：
-  1. **在线试玩展示站**：1:1 真实尺寸预览、按需懒加载拆包、构建期 Shiki 四阶单色高亮、下载 ZIP、一键「复制给 AI」
+  1. **在线试玩展示站**：网格 / **展台流（原地可玩 + Preview / Code 秒切）** / 列表三视图切换、1:1 真实尺寸预览、按需懒加载拆包、构建期 Shiki 四阶单色高亮、下载 ZIP、一键「复制给 AI」
   2. **shadcn Registry 兼容**：自动生成 `/r/registry.json` 与 `/r/<slug>.json`，支持 `npx shadcn@latest add` 一行拉取
   3. **零后端 AI Skill**：自动生成 `/ai/search-index.json`、`/ai/packages/<slug>/react.json`、`/.well-known/skills/index.json` 与 `/llms.txt`，配合零依赖 CLI `cuekit.mjs` 实现 `recommend / search / show / pull`（SHA-256 校验 + 冲突保护）
 
@@ -41,7 +41,7 @@ npm install
 npm run dev
 ```
 
-打开本地地址即可浏览并实时试玩全部 60 个组件。
+打开本地地址即可浏览并实时试玩全部 72 个组件。
 
 ## 常用命令
 

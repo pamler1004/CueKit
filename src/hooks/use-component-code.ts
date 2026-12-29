@@ -1,6 +1,8 @@
 import * as React from "react";
 import type { ComponentCodePayload } from "@/generated/registry";
 
+export type { ComponentCodePayload };
+
 const codeCache = new Map<string, ComponentCodePayload>();
 const pendingCache = new Map<string, Promise<ComponentCodePayload>>();
 

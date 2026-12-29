@@ -6,6 +6,25 @@
 
 ---
 
+## 零、体验一致性感官文法（Unified Sensory Grammar）
+
+CueKit 的一致性不是“所有组件硬抄同一组毫秒数和弹簧参数”，而是让用户在不同页面、不同组件间切换时，始终感受到**同一套工作室出品的材质、阻尼脾气与信息秩序**：
+
+1. **三阶中性表面阶梯（Surface-First，少描边）**：
+   - 画布 `bg-background` → 浅凹槽/舞台 `bg-muted/45` / `bg-stage` → 抬升面板 `bg-card`；
+   - 优先靠微弱明度差与极轻内环（`ring-1 ring-inset ring-foreground/[0.06]` 或 `border-border/70`）建立边界，**禁止箱套箱双层粗描边、禁止装饰性彩色大面积铺底**；
+   - 彩色（`emerald` / `sky` / `amber` / `rose`）仅作为语义信号点、极淡徽章（`bg-*-500/10 text-*-600 dark:text-*-400`）或细微状态提示出现，95% 画面保持零色偏 OKLCH 中性灰阶。
+2. **统一的物理阻尼脾气（Precision Optical Instrument）**：
+   - **按压即时**：所有可点控件给干脆轻按（`active:scale-[0.96..0.97]`，`120–150ms`），无粘滞延迟；
+   - **展开有分量、收起更利落**：展开/切态走快阻尼减速到位（几乎零多余晃动），收起比展开快约 30%–40%；
+   - **原地变形优于闪现替换**：状态与尺寸变化优先采用实测宽/高过渡、光学柔焦叠化、共享滑块或机械翻页，拒绝生硬的挂载闪跳；
+   - **遥测数字零抖动**：所有计数、Token、延迟、进度、步骤编号统一 `font-mono tabular-nums`。
+3. **一致的编辑部微文案与控件标尺**：
+   - 中英文演示文案克制、真实、贴近现代 AI / 工程工作流（杜绝 lorem ipsum 和营销空话）；
+   - 元信息统一 `text-[11px] font-mono tabular-nums text-muted-foreground`，交互试玩按钮统一不小于 `h-8 px-3.5 text-[13px]`，悬停态统一柔和中性底色（`hover:bg-muted`），暗色激活态绝不出现白字白底或刺眼全白高亮条。
+
+---
+
 ## 一、组件本体六大顶层设计宪法（Component Constitution）
 
 ### 1. 视觉克制原则（Neutral First · 零色偏优先）

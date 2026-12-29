@@ -70,8 +70,8 @@ export default function ReasoningTraceDemo({
     const startedAt = performance.now();
     let frame = 0;
     const tick = (now: number) => {
-      const t = Math.min(now - startedAt, totalMs);
-      const index = Math.min(Math.floor(t / STEP_PLAY_MS), steps.length - 1);
+      const t = Math.max(0, Math.min(now - startedAt, totalMs));
+      const index = Math.max(0, Math.min(Math.floor(t / STEP_PLAY_MS), steps.length - 1));
       const cumStart = steps.slice(0, index).reduce((sum, s) => sum + s.durationMs, 0);
       const cumEnd = cumStart + steps[index].durationMs;
       const ratio = (t - index * STEP_PLAY_MS) / STEP_PLAY_MS;

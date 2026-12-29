@@ -1,9 +1,11 @@
 import * as React from "react";
-import { ArrowRight, LayoutGrid, List, Search } from "lucide-react";
+import { ArrowRight, Check, Copy, LayoutGrid, List, Rows3, Search } from "lucide-react";
 import { CUE_CATEGORIES, type CueCategoryId } from "@registry/schema";
 import { REGISTERED_COMPONENTS } from "@/generated/registry";
 import { useApp } from "@/context/app-context";
+import { fetchComponentCode } from "@/hooks/use-component-code";
 import { LazyDemoStage } from "@/components/docs/lazy-demo-stage";
+import { FeedStageCard } from "@/components/docs/feed-stage-card";
 import { cn } from "@/lib/utils";
 
 interface CatalogPageProps {
@@ -13,8 +15,22 @@ interface CatalogPageProps {
 
 export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPageProps) {
   const { t, locale, navigate } = useApp();
-  const [view, setView] = React.useState<"grid" | "list">("grid");
+  const [view, setView] = React.useState<"grid" | "feed" | "list">("grid");
   const [filter, setFilter] = React.useState("");
+  const [copiedSlug, setCopiedSlug] = React.useState<string | null>(null);
+
+  const quickCopy = async (event: React.MouseEvent, slug: string) => {
+    event.stopPropagation();
+    try {
+      const payload = await fetchComponentCode(slug);
+      const bundle = payload.files.map((f) => f.content).join("\n\n");
+      await navigator.clipboard.writeText(bundle);
+      setCopiedSlug(slug);
+      window.setTimeout(() => setCopiedSlug((curr) => (curr === slug ? null : curr)), 1400);
+    } catch {
+      // Ignore clipboard/fetch errors
+    }
+  };
 
   const filtered = React.useMemo(() => {
     const q = filter.trim().toLowerCase();
@@ -63,7 +79,7 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Grid / List segmented pill */}
+          {/* Grid / Feed / List segmented pill */}
           <div className="inline-flex rounded-full bg-muted/60 p-0.5">
             <button
               type="button"
@@ -77,6 +93,19 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
             >
               <LayoutGrid className="size-3.5 shrink-0" />
               <span className="inline-block">{t("网格", "Grid")}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setView("feed")}
+              className={cn(
+                "inline-flex h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs transition-colors",
+                view === "feed"
+                  ? "bg-background font-medium text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Rows3 className="size-3.5 shrink-0" />
+              <span className="inline-block">{t("展台流", "Feed")}</span>
             </button>
             <button
               type="button"
@@ -164,46 +193,77 @@ export function CatalogPage({ activeCategory, onSelectCategory }: CatalogPagePro
                 <ul className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2">
                   {section.items.map((entry) => {
                     const { meta } = entry;
+                    const isCopied = copiedSlug === meta.slug;
                     return (
-                    <li key={meta.slug} className="group flex flex-col gap-3.5">
-                      <div
-                        onClick={() => navigate(`/components/${meta.slug}`)}
-                        role="link"
-                        tabIndex={0}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            navigate(`/components/${meta.slug}`);
-                          }
-                        }}
-                        className="cuekit-stage-grid relative flex h-[320px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl bg-stage p-6 ring-1 ring-inset ring-foreground/[0.04] transition-shadow group-hover:ring-foreground/[0.11]"
-                      >
+                      <li key={meta.slug} className="group flex flex-col gap-3.5">
                         <div
-                          className="pointer-events-none flex w-full items-center justify-center"
-                          aria-hidden="true"
+                          onClick={() => navigate(`/components/${meta.slug}`)}
+                          role="link"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              navigate(`/components/${meta.slug}`);
+                            }
+                          }}
+                          className="cuekit-stage-grid relative flex h-[320px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl bg-stage p-6 ring-1 ring-inset ring-foreground/[0.04] transition-shadow group-hover:ring-foreground/[0.11]"
                         >
-                          <LazyDemoStage entry={entry} compact locale={locale} />
+                          <button
+                            type="button"
+                            onClick={(e) => void quickCopy(e, meta.slug)}
+                            aria-label={t("复制源码", "Copy source")}
+                            title={t("复制源码", "Copy source")}
+                            className={cn(
+                              "absolute right-3 top-3 z-10 inline-flex h-7 cursor-pointer items-center gap-1 rounded-full bg-background/85 px-2.5 text-[11px] font-medium text-muted-foreground backdrop-blur-xs transition-[opacity,color,background-color,transform] duration-150 hover:bg-background hover:text-foreground active:scale-95",
+                              isCopied
+                                ? "opacity-100 text-emerald-600 dark:text-emerald-400"
+                                : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
+                            )}
+                          >
+                            {isCopied ? (
+                              <>
+                                <Check className="size-3" />
+                                <span>{t("已复制", "Copied")}</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="size-3" />
+                                <span>{t("复制", "Copy")}</span>
+                              </>
+                            )}
+                          </button>
+                          <div
+                            className="pointer-events-none flex w-full items-center justify-center"
+                            aria-hidden="true"
+                          >
+                            <LazyDemoStage entry={entry} compact locale={locale} />
+                          </div>
                         </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/components/${meta.slug}`)}
-                        className="cursor-pointer px-1 text-left"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="text-[15.5px] font-medium tracking-tight text-foreground group-hover:underline">
-                            {meta.name[locale]}
-                          </h3>
-                          <ArrowRight className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-                        </div>
-                        <p className="mt-1 line-clamp-2 text-[13.5px] leading-relaxed text-muted-foreground">
-                          {meta.description[locale]}
-                        </p>
-                      </button>
-                    </li>
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/components/${meta.slug}`)}
+                          className="cursor-pointer px-1 text-left"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="text-[15.5px] font-medium tracking-tight text-foreground group-hover:underline">
+                              {meta.name[locale]}
+                            </h3>
+                            <ArrowRight className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                          </div>
+                          <p className="mt-1 line-clamp-2 text-[13.5px] leading-relaxed text-muted-foreground">
+                            {meta.description[locale]}
+                          </p>
+                        </button>
+                      </li>
                     );
                   })}
                 </ul>
+              ) : view === "feed" ? (
+                <div className="mx-auto max-w-3xl space-y-12">
+                  {section.items.map((entry) => (
+                    <FeedStageCard key={entry.meta.slug} entry={entry} />
+                  ))}
+                </div>
               ) : (
                 <ul className="space-y-1">
                   {section.items.map(({ meta }) => (

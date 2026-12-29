@@ -62,7 +62,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
             <CueKitMark className="size-6" />
             <span>CueKit</span>
             <span className="hidden rounded-full bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] font-normal text-muted-foreground sm:inline-block">
-              v0.5
+              v0.6
             </span>
           </button>
         </div>
