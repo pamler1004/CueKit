@@ -1,4 +1,4 @@
-# CueKit 组件总清单与路线图（75 个）
+# CueKit 组件总清单与路线图（80 个）
 
 > 所有组件严格遵循 [DESIGN.md](../DESIGN.md) 第零节《体验一致性感官文法》与第一节《组件本体六大顶层设计宪法》：纯中性 OKLCH 语义令牌、亮/暗双主题、中/英双语 Demo、60fps GPU/rAF 优先、尊重 `prefers-reduced-motion`、1:1 原生 `compact` 预览、100% 原创 MIT 源码。
 
@@ -17,7 +17,7 @@
 | `source-stack-pill` | 来源堆叠胶囊 | 中性字母微章堆叠 + 悬停快阻尼扇形展开 + 点击弹出毛玻璃溯源清单 |
 | `run-recovery-card` | 任务恢复卡 | 展示最近存档与已保留的进度，由调用方接入继续或重新开始 |
 
-## 2. AI 输入与指令（`ai-composer` · 9 个）
+## 2. AI 输入与指令（`ai-composer` · 10 个）
 
 | Slug | 中文名 | 核心卖点与交互 |
 | --- | --- | --- |
@@ -29,9 +29,10 @@
 | `mention-prompt-editor` | 上下文引用编辑器 | `@` 行内搜索插入文件芯片、上下文 Token 用量读数与模型选择发送 |
 | `selection-ai-toolbar` | 划词改写工具栏 | 框选正文或快速选句弹出原地 AI 润色/精简/翻译/解释预览与采纳撤回 |
 | `branch-switcher` | 回答分支切换器 | 方向键逐版比对回复、历史版本跳转、Token 读数与新分支生成 |
+| `agent-clarification-card` | Agent 补问卡 | 在任务停下的位置收集选项与文本，校验通过后交还调用方 |
 | `model-selector-card` | 模型对比选择卡 | 下拉或常开对比面板，直观展示上下文窗口、能力标签与四档速度/智能仪表 |
 
-## 3. AI 工具与协作（`ai-workflow` · 13 个）
+## 3. AI 工具与协作（`ai-workflow` · 16 个）
 
 | Slug | 中文名 | 核心卖点与交互 |
 | --- | --- | --- |
@@ -48,6 +49,9 @@
 | `memory-chip-vault` | 长期记忆芯片库 | 分类筛选用户偏好记忆、暂停/恢复、回车新增与 4 秒遗忘撤销条 |
 | `artifact-tray` | 任务产物托盘 | 用键盘选择交付文件，交给调用方打开或下载 |
 | `change-review-queue` | 修改审阅队列 | 逐条采纳或跳过建议，显式提交已采纳的修改 ID |
+| `pending-task-inbox` | 待处理任务收件箱 | 汇总待补问、待授权与可重试任务，筛选后打开对应任务 |
+| `citation-review-strip` | 引用校对条 | 对照断言和来源原文，逐条记录校对结果 |
+| `artifact-version-compare` | 产物版本对照 | 并排查看文本版本并选择采用 |
 
 ## 4. 创意物理与动效（`creative-motion` · 11 个）
 
@@ -107,7 +111,7 @@
 | `slide-to-confirm` | 滑轨确认开关 | 92% 阻尼锁定点 + 光学扫光文案 + 中性/高危双态 + 提前松手回弹与键盘确认 |
 | `magnetic-stepper` | 磁阻微调步进器 | 机械按键 + 水平拖拽微调 + 光学微刻度尺 + 越界对数橡皮筋回弹 |
 
-## 8. 通知浮层与数据（`feedback` · 5 个）
+## 8. 通知浮层与数据（`feedback` · 6 个）
 
 | Slug | 中文名 | 核心卖点与交互 |
 | --- | --- | --- |
@@ -116,20 +120,12 @@
 | `morphing-dialog` | 触发源形变弹窗 | 从按钮精确矩形平滑生长为居中毛玻璃弹窗，关闭收回原位 |
 | `sparkline-stat-card` | 交互微折线指标卡 | 单调三次贝塞尔微折线 + 指针/键盘吸附准星 + 实时等宽读数与涨跌徽章 |
 | `skeleton-shimmer-card` | 骨架屏丝滑溶解卡 | 零布局偏移同几何覆层网格，从微光骨架屏平滑溶解为真实内容 |
+| `undo-action-notice` | 限时撤销提示 | 按绝对截止时间提供撤销入口，由调用方执行恢复 |
 
 ---
 
-## 下一阶段候选
+## 竞品对照与候选
 
-美叶的 AI 分类按操作目的组织，适合检查 CueKit 的业务缺口。LeiBox 的紧凑网格和拖拽编辑案例适合验证浏览效率与操作反馈。CueKit 延续现有八个一级分类，以 AI 任务阶段挑选组件。参考 [美叶组件库](https://kit.meiye.art/) 与 [LeiBox 组件库](https://leibox.pantoria.cn/components)。
-
-| 优先级 | 候选组件 | 适用任务 |
-| --- | --- | --- |
-| P1 | Agent 补问卡 | 缺参数时在对话原位收集必要输入，回答后继续任务 |
-| P1 | 待处理任务收件箱 | 汇总跨任务的待授权、待补问和重试入口，跳转到对应对话 |
-| P1 | 引用校对条 | 在答案中定位断言、查看原文片段，并标记待核实或引用无效 |
-| P2 | 产物版本比较 | 对照同一文件的两个版本，记录当前采用哪一版 |
-| P2 | 可撤销操作提示 | 对可撤销的应用或归档操作提供短时撤销入口 |
-| P2 | 键盘可用的排序控件 | 调整任务步骤或素材顺序，支持键盘移动及当前位置提示 |
-
-实现顺序以可组合的业务入口优先。动效分别服务于状态连续、选中反馈和空间定位，统一采用现有语义色、焦点样式与减弱动效规则。
+- 补问卡和收件箱吸收了将人工问题直接放进任务、将待办集中展示的思路。CueKit 分别提供可验证的表单和跨任务的状态入口。[assistant-ui 工具审批](https://www.assistant-ui.com/docs/tools/tool-approvals) · [AI Elements Question](https://elements.ai-sdk.dev/components/question) · [Queue](https://elements.ai-sdk.dev/components/queue)
+- 引用校对、版本对照和限时撤销把查看原文、采用结果和恢复变成连续操作。对照与撤销由接入方持有状态。[AI Elements Inline Citation](https://elements.ai-sdk.dev/components/inline-citation) · [Checkpoint](https://elements.ai-sdk.dev/components/checkpoint)
+- 待排期的键盘排序控件用于调整任务步骤或素材顺序，应支持焦点保留及位置提示。
