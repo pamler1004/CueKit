@@ -1,21 +1,36 @@
 # CueKit
 
-**让每一次 AI 响应，都有恰到好处的反馈。**
+**让每一次 AI 响应，都有恰到好处的反馈。** · *Tactile cues for AI interfaces.*
 
-CueKit 是基于 **React 19 + TypeScript + Tailwind CSS v4 + Motion** 构建的个人开源组件库，主打纯中性美术馆画廊美学、CueKit 原创交互动效，以及「一组件一目录 → 三路分发」的极简工程架构。
+CueKit 是基于 **React 19 + TypeScript + Tailwind CSS v4 + Motion** 构建的开源微交互组件画廊，主打纯中性美术馆白墙美学、原创光学交互动效，以及「一组件一目录 → 三路分发」的极简工程架构。
+
+- **在线画廊**：[https://cuekit-ddi.pages.dev](https://cuekit-ddi.pages.dev)
+- **开源协议**：[MIT](./LICENSE)
+
+---
 
 ## 核心特点
 
-- **纯中性画廊美学（亮/暗双主题）**：OKLCH 无色偏灰阶令牌；按 `D` 键触发原创 **Cue Iris 光圈脉冲**切换明暗主题；点 `EN / 中` 触发 **Vertical Slot 机械微距纵滑**切换中英文；按 `⌘K` 全局检索。
-- **AI 专属 + 日常高质感双轨组件**：已严格按 [DESIGN.md](./DESIGN.md) 六大设计宪法内置 **15 个**独立组件（全部支持亮/暗双主题、`prefers-reduced-motion` 与干净卸载）：
-  - **AI 思考与反馈**：`thinking-pill`、`reasoning-trace`、`thinking-orb`、`ai-image-reveal`
-  - **AI 输入与操作**：`prompt-composer`、`streaming-actions`、`attachment-dissolve`
-  - **AI 工具与轨迹**：`tool-call-card`、`diff-viewer-card`
-  - **通用交互控件与表面**：`tactile-switch`、`spring-segmented`、`magnetic-command-dock`、`command-palette`、`spotlight-feature-card`、`glass-toast`
+- **纯中性画廊美学（亮/暗双主题）**：OKLCH 零色偏灰阶令牌；按 `D` 键或点右上角图标触发原创 **Cue Prism Iris 光学光圈色散波**（WebGL2 实时着色器 + 羽化径向软边遮罩）；点 `EN / 中` 触发 **Cue Optical Focus 空间光学移焦**；按 `⌘K` 全局检索。
+- **60 个原创独立组件 · 覆盖 8 大高频场景**（全部 100% 遵循 [DESIGN.md](./DESIGN.md) 六大设计宪法，支持中英双语演示、亮/暗主题、`prefers-reduced-motion` 与干净卸载）：
+  - **AI 思考与反馈（8）**：`thinking-pill`、`thinking-orb`、`reasoning-trace`、`ai-image-reveal`、`effort-galaxy-slider`、`thinking-particles`、`dot-matrix-status`、`token-stream-text`
+  - **AI 输入与指令（7）**：`prompt-composer`、`streaming-actions`、`attachment-dissolve`、`magnetic-command-dock`、`command-palette`、`radial-action-wheel`、`voice-waveform-pill`
+  - **AI 工具与协作（8）**：`tool-call-card`、`diff-viewer-card`、`agent-timeline`、`citation-popover`、`context-meter`、`live-cursors-stage`、`terminal-runner-card`、`animated-beam-flow`
+  - **创意物理与动效（10）**：`image-dust-dissolve`、`ink-reveal-slider`、`elastic-split-pane`、`liquid-metaball-menu`、`magnetic-button`、`text-scramble-morph`、`hold-to-confirm`、`confetti-burst-button`、`interactive-dot-grid`、`canvas-bounding-box`
+  - **导航与空间定位（6）**：`fluid-tabs`、`sailing-toc`、`breadcrumb-morph`、`floating-pill-navbar`、`step-progress-rail`、`scroll-edge-dock`
+  - **卡片与画廊材质（10）**：`spotlight-feature-card`、`card-deck-swipe`、`holographic-tilt-card`、`expandable-bento-card`、`image-accordion-strip`、`folder-peek-card`、`perforated-ticket-card`、`border-beam-card`、`infinite-marquee-wall`、`aurora-shader-surface`
+  - **精密表单与控件（6）**：`tactile-switch`、`spring-segmented`、`otp-code-input`、`number-ticker`、`status-dot-picker`、`elastic-range-slider`
+  - **通知浮层与数据（5）**：`glass-toast`、`fluid-tooltip`、`morphing-dialog`、`sparkline-stat-card`、`skeleton-shimmer-card`
 - **一套源码，三路分发**：
-  1. **在线试玩展示站**：1:1 真实尺寸预览、构建期 Shiki 四阶单色高亮、下载 ZIP、一键「复制给 AI」
-  2. **shadcn Registry 兼容**：自动生成 `/r/registry.json` 与 `/r/<slug>.json`
+  1. **在线试玩展示站**：1:1 真实尺寸预览、按需懒加载拆包、构建期 Shiki 四阶单色高亮、下载 ZIP、一键「复制给 AI」
+  2. **shadcn Registry 兼容**：自动生成 `/r/registry.json` 与 `/r/<slug>.json`，支持 `npx shadcn@latest add` 一行拉取
   3. **零后端 AI Skill**：自动生成 `/ai/search-index.json`、`/ai/packages/<slug>/react.json`、`/.well-known/skills/index.json` 与 `/llms.txt`，配合零依赖 CLI `cuekit.mjs` 实现 `recommend / search / show / pull`（SHA-256 校验 + 冲突保护）
+
+## AI Skill 一键接入
+
+```sh
+npx skills add https://cuekit-ddi.pages.dev --skill cuekit
+```
 
 ## 本地运行
 
@@ -26,7 +41,7 @@ npm install
 npm run dev
 ```
 
-打开 [http://localhost:5178](http://localhost:5178) 即可浏览并实时试玩所有组件。
+打开本地地址即可浏览并实时试玩全部 60 个组件。
 
 ## 常用命令
 
@@ -34,6 +49,7 @@ npm run dev
 npm run registry:build   # 扫描 registry/components/ 并重建所有索引、Registry、Shiki 高亮与 AI Skill 静态目录
 npm run build            # 重建 Registry + TypeScript 校验 + Vite 生产静态打包（输出至 dist/）
 npm run test:ai          # 运行 AI Skill CLI 自动化测试（recommend / exclude-tag / pull 校验与冲突保护）
+npm run deploy:cf        # 构建生产包并部署至 Cloudflare Pages
 ```
 
 ## 新增组件（零中心配置）
@@ -44,7 +60,7 @@ npm run test:ai          # 运行 AI Skill CLI 自动化测试（recommend / exc
 registry/components/<your-slug>/
 ├── meta.ts      # 名称、分类、Props、AI 检索词与注意事项
 ├── index.tsx    # 独立 React 组件本体（零站点耦合）
-└── demo.tsx     # 展示站交互试玩用例（支持 compact 列表纯净预览）
+└── demo.tsx     # 展示站交互试玩用例（支持 compact 与 locale 双语模式）
 ```
 
 运行 `npm run registry:build` 后，展示站、shadcn Registry 与 AI Skill 静态目录将全部自动更新。

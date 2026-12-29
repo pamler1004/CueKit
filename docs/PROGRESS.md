@@ -11,8 +11,8 @@
 | Sprint 1 | 站点原创灵魂动效、Shiki 单色高亮、去雷同与活文档体系 | ✅ 已完成 | 正式定稿 `Cue Iris` + `Vertical Slot` + 原创品牌主张与快阻尼节奏 |
 | Sprint 2 | 5 个招牌创意 AI 微交互组件（把玩感 & 视觉惊艳度） | ✅ 已完成 | 累计 10 个组件，全部 100% 原创 MIT |
 | Sprint 3 | 制定《组件本体六大顶层设计宪法》+ 5 个日常通用高质感控件 | ✅ 已完成 | 顶层设计宪法写入 `DESIGN.md` & `AGENTS.md`；累计 15 个组件全部验收 |
-| Sprint 4 | 静态部署上线（Cloudflare Pages）+ 本机 Skill 接入准备 | ✅ 首次验证 | 初版部署验证 [https://cuekit-ddi.pages.dev](https://cuekit-ddi.pages.dev) 全部端点 200（当前 v0.5 待 Leon 检阅确认后再推送线上） |
-| Sprint 5 | **v0.5 工程重构 + 60 组件大跃迁（8 大分类）+ 首页产品化** | ✅ 本地就绪 | 拆包懒加载、无 `#` 路由、全 60 组件真双语 + 跨生态招牌展品，60/60 经真实无头 Chromium 亮/暗/英文实测通过 |
+| Sprint 4 | 静态部署上线（Cloudflare Pages）+ 本机 Skill 接入准备 | ✅ 已上线 | [https://cuekit-ddi.pages.dev](https://cuekit-ddi.pages.dev) 与 GitHub 仓库已同步发布 `v0.5.0` |
+| Sprint 5 | **v0.5 工程重构 + 60 组件大跃迁（8 大分类）+ 首页产品化** | ✅ 已发布 | 拆包懒加载、无 `#` 路由、全 60 组件真双语、光学级昼夜/语言切换与全站去描边减噪，60/60 真机质检通过 |
 
 ---
 
