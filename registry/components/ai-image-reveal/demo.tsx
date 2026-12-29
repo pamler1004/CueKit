@@ -5,9 +5,21 @@ import type { CueDemoProps } from "../../schema";
 import { AiImageReveal, type RevealScene } from "./index";
 
 const scenes = {
-  monolith: { zh: ["光之庭", "混凝土美术馆，斜阳穿过圆形天井"], en: ["Monolith", "Late sun through a concrete gallery oculus"] },
-  alpine: { zh: ["雾中湖", "日出时分，薄雾漫过山脊与湖面"], en: ["Alpine", "Dawn mist over a still alpine lake"] },
-  prism: { zh: ["棱镜", "玻璃棱柱，珍珠光落在缎面上"], en: ["Prism", "Pearl light through glass onto dark satin"] },
+  monolith: {
+    src: "/demo-art/reveal-monolith.webp",
+    zh: ["光之庭", "清水混凝土美术馆，斜阳穿过圆形天井落入静水池"],
+    en: ["Oculus Atrium", "Golden afternoon beam pouring through a concrete oculus onto still water"],
+  },
+  alpine: {
+    src: "/demo-art/reveal-alpine.webp",
+    zh: ["雾中湖", "蓝调拂晓，薄雾漫过雪峰与镜面冰川湖"],
+    en: ["Alpine Mirror", "Blue-hour mist drifting across jagged peaks over a still glacial lake"],
+  },
+  prism: {
+    src: "/demo-art/reveal-prism.webp",
+    zh: ["棱镜", "光学水晶棱柱静置玄武岩板，折射细密珍珠焦散光"],
+    en: ["Crystal Prism", "Precision optical crystal refracting silver caustics onto dark slate"],
+  },
 };
 const copy = {
   zh: { replay: "重播", pause: "暂停", resume: "继续", progress: "显影进度" },
@@ -68,7 +80,13 @@ export default function AiImageRevealDemo({ compact = false, locale = "zh" }: Cu
 
   return (
     <div ref={host} className={`flex w-full flex-col items-center gap-3.5 ${compact ? "max-w-[360px]" : "max-w-[400px]"}`}>
-      <AiImageReveal progress={progress} scene={scene} locale={locale} prompt={scenes[scene][locale][1]} />
+      <AiImageReveal
+        progress={progress}
+        scene={scene}
+        src={scenes[scene].src}
+        locale={locale}
+        prompt={scenes[scene][locale][1]}
+      />
       {!compact && <>
         <div className="flex flex-wrap justify-center gap-2">
           {(Object.keys(scenes) as RevealScene[]).map((id) => (

@@ -34,6 +34,9 @@
   - **Wave 3（导航定位与卡片材质 12 个）**：`fluid-tabs`、`sailing-toc`、`breadcrumb-morph`、`floating-pill-navbar`、`step-progress-rail`、`scroll-edge-dock`、`card-deck-swipe`、`holographic-tilt-card`、`expandable-bento-card`、`image-accordion-strip`、`folder-peek-card`、`perforated-ticket-card`。
   - **Wave 4（精密控件与浮层遥测 8 个）**：`otp-code-input`、`number-ticker`、`status-dot-picker`、`elastic-range-slider`、`fluid-tooltip`、`morphing-dialog`、`sparkline-stat-card`、`skeleton-shimmer-card`。
   - **Wave 5（跨生态精华吸收 6 个，灵感汲取 Magic UI / React Bits / Penpot）**：`animated-beam-flow`、`border-beam-card`、`infinite-marquee-wall`、`interactive-dot-grid`、`aurora-shader-surface`、`canvas-bounding-box`。
+- [x] **图文类组件实景摄影升级（10 张原创 WebP，总计仅 648 KB）**：
+  - 使用 Nano Banana 生成 10 张画廊级实景建筑/自然/器物/棱镜摄影（含像素级对齐的晨光/蓝调暮色悬挑海馆双图），统一压缩为轻量 WebP 落盘至 `public/demo-art/`。
+  - 为 `ImageDustDissolve` 与 `AiImageReveal` 补齐原生 `src` 真图粒子采样与 5 级扩散金字塔能力（同时保留缺省程序画作回退），全面替换 `image-dust-dissolve`、`ai-image-reveal`、`ink-reveal-slider`、`image-accordion-strip` 与 `card-deck-swipe` 里的手绘 SVG 示意图。
 - [x] **真实 Chromium 60 组件全量质检与缺陷修复**：
   - 全量扫描 60 个组件 + 首页 + 列表页的亮/暗主题、运行时异常、横向溢出与英文零中文残留；拦截并修复了 `fluid-tooltip` 的 Context 重复注册死循环（React #185）、3 处 Tailwind v4 `text-foreground`/`text-background` 同权覆盖导致暗色按钮隐字问题（`fluid-tooltip`、`sparkline-stat-card`、`floating-pill-navbar`），以及 `image-dust-dissolve` 舞台横向溢出判定问题。
 

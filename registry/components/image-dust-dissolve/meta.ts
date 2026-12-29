@@ -65,6 +65,14 @@ Requirements:
       },
     },
     {
+      name: "src",
+      type: "string",
+      description: {
+        zh: "可选图片地址（同源或支持 CORS），将直接采样真实像素化作随风消散粒子；缺省时回退到内置程序画作",
+        en: "Optional image URL (same-origin or CORS-enabled) sampled directly into dust particles; falls back to the procedural painter when omitted",
+      },
+    },
+    {
       name: "paint",
       type: "(ctx: CanvasRenderingContext2D, width: number, height: number) => void",
       defaultValue: "paintAtrium",

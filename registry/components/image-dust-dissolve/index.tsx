@@ -12,7 +12,9 @@ export interface ImageDustDissolveProps {
   onDissolvedChange?: (dissolved: boolean) => void;
   /** Fires once the particles have fully settled in either direction. */
   onSettled?: (dissolved: boolean) => void;
-  /** Custom procedural painter. Defaults to the built-in "Atrium" study. */
+  /** Optional image URL (same-origin or CORS-enabled) sampled directly into wind-blown dust particles. */
+  src?: string;
+  /** Custom procedural painter fallback when `src` is not provided. Defaults to the built-in "Atrium" study. */
   paint?: DustPainter;
   /** Particle edge length in CSS pixels (1–6). Smaller is finer and heavier. */
   grain?: number;
@@ -396,11 +398,26 @@ function renderField(f: DustField, ctx: CanvasRenderingContext2D, t: number) {
   ctx.putImageData(f.image, 0, 0);
 }
 
+function drawCoverImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  width: number,
+  height: number,
+) {
+  const iw = img.naturalWidth || width;
+  const ih = img.naturalHeight || height;
+  const scale = Math.max(width / iw, height / ih);
+  const dw = iw * scale;
+  const dh = ih * scale;
+  ctx.drawImage(img, (width - dw) / 2, (height - dh) / 2, dw, dh);
+}
+
 export function ImageDustDissolve({
   dissolved,
   defaultDissolved = false,
   onDissolvedChange,
   onSettled,
+  src,
   paint = paintAtrium,
   grain = 2,
   duration = 1800,
@@ -414,6 +431,7 @@ export function ImageDustDissolve({
   const isDissolved = dissolved ?? inner;
   const [settled, setSettled] = React.useState(isDissolved);
   const [size, setSize] = React.useState<{ w: number; h: number } | null>(null);
+  const [loadedImage, setLoadedImage] = React.useState<{ src: string; img: HTMLImageElement } | null>(null);
   const hostRef = React.useRef<HTMLButtonElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const fieldRef = React.useRef<DustField | null>(null);
@@ -424,6 +442,26 @@ export function ImageDustDissolve({
   const kickRef = React.useRef<() => void>(() => {});
   durationRef.current = Math.max(200, duration);
   settleRef.current = onSettled;
+
+  React.useEffect(() => {
+    if (!src) {
+      setLoadedImage(null);
+      return;
+    }
+    let cancelled = false;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      if (!cancelled) setLoadedImage({ src, img });
+    };
+    img.onerror = () => {
+      if (!cancelled) setLoadedImage(null);
+    };
+    img.src = src;
+    return () => {
+      cancelled = true;
+    };
+  }, [src]);
 
   React.useEffect(() => {
     const host = hostRef.current;
@@ -437,10 +475,22 @@ export function ImageDustDissolve({
     return () => observer.disconnect();
   }, []);
 
+  const effectivePaint = React.useMemo<DustPainter>(() => {
+    if (src && loadedImage && loadedImage.src === src) {
+      return (ctx, w, h) => drawCoverImage(ctx, loadedImage.img, w, h);
+    }
+    return paint;
+  }, [src, loadedImage, paint]);
+
   React.useEffect(() => {
     const canvas = canvasRef.current;
     if (!size || !canvas) return;
-    const field = buildField(size.w, size.h, grain, paint);
+    let field: DustField | null = null;
+    try {
+      field = buildField(size.w, size.h, grain, effectivePaint);
+    } catch {
+      field = buildField(size.w, size.h, grain, paint);
+    }
     fieldRef.current = field;
     if (!field) return;
     canvas.width = field.CW;
@@ -451,7 +501,7 @@ export function ImageDustDissolve({
     canvas.style.top = `${-field.padT / field.dpr}px`;
     const ctx = canvas.getContext("2d");
     if (ctx) renderField(field, ctx, progress.current);
-  }, [size, grain, paint]);
+  }, [size, grain, effectivePaint, paint]);
 
   React.useEffect(() => {
     const host = hostRef.current;

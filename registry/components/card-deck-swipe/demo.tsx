@@ -6,7 +6,7 @@ const COPY = {
   zh: {
     leftLabel: "略过",
     rightLabel: "保留",
-    emptyTitle: "全部提案已审阅",
+    emptyTitle: "全部展品已审阅",
     resetLabel: "重置牌堆",
     ariaLabel: "可拖拽叠牌审阅栈",
     skipBtn: "略过",
@@ -19,45 +19,49 @@ const COPY = {
     hint: "拖拽或按 ← / → 键切换",
     cards: [
       {
-        id: "aperture",
-        tag: "光圈研究",
-        title: "昼夜光圈转场",
-        subtitle: "从触发点向外扩散的单色细光环，520ms 阻尼收束。",
-        metaLeft: "方案 01",
-        metaRight: "60fps",
+        id: "monolith",
+        tag: "建筑光影",
+        title: "圆形天井静水馆",
+        subtitle: "清水混凝土与午后斜阳交汇，呈现画廊级克制光感。",
+        metaLeft: "展品 01",
+        metaRight: "16:10",
+        src: "/demo-art/reveal-monolith.webp",
       },
       {
-        id: "contour",
-        tag: "空间层次",
-        title: "等高线灰度表面",
-        subtitle: "用 1px 描边与轻投影取代厚重背景色，保持画廊克制感。",
-        metaLeft: "方案 02",
+        id: "courtyard",
+        tag: "空间几何",
+        title: "洞石日光拱廊",
+        subtitle: "浅米洞石台阶在斜射日光下形成利落明暗切角。",
+        metaLeft: "展品 02",
         metaRight: "OKLCH",
+        src: "/demo-art/dust-courtyard.webp",
       },
       {
-        id: "prism",
-        tag: "物理手感",
-        title: "快阻尼机械回弹",
-        subtitle: "跟手拖拽与速度阈值判定，松手瞬间沿惯性利落飞出。",
-        metaLeft: "方案 03",
-        metaRight: "stiff 430",
+        id: "sculpture",
+        tag: "材质研究",
+        title: "拉丝钛与雪花石",
+        subtitle: "金属光泽与半透玉石曲面相互咬合，深色底衬出立体轮廓。",
+        metaLeft: "展品 03",
+        metaRight: "3D",
+        src: "/demo-art/dust-sculpture.webp",
       },
       {
-        id: "signal",
-        tag: "检索反馈",
-        title: "脉冲信号轨迹卡",
-        subtitle: "用等宽数字与节律波形表达实时流式状态，无眩光干扰。",
-        metaLeft: "方案 04",
-        metaRight: "12 ms",
+        id: "alpine",
+        tag: "自然静谧",
+        title: "冰川镜湖拂晓",
+        subtitle: "蓝调薄雾漫过群峰，湖面如镜般映射冷暖天际。",
+        metaLeft: "展品 04",
+        metaRight: "RAW",
+        src: "/demo-art/reveal-alpine.webp",
       },
     ],
   },
   en: {
     leftLabel: "Skip",
     rightLabel: "Keep",
-    emptyTitle: "All proposals reviewed",
+    emptyTitle: "All plates reviewed",
     resetLabel: "Reset deck",
-    ariaLabel: "Swipeable proposal card deck",
+    ariaLabel: "Swipeable curation card deck",
     skipBtn: "Skip",
     keepBtn: "Keep",
     undoBtn: "Undo",
@@ -68,104 +72,52 @@ const COPY = {
     hint: "Drag or press ← / → keys",
     cards: [
       {
-        id: "aperture",
-        tag: "Optics",
-        title: "Iris Theme Transition",
-        subtitle: "Monochrome aperture ring expanding from the trigger in 520ms.",
-        metaLeft: "Study 01",
-        metaRight: "60fps",
+        id: "monolith",
+        tag: "Architecture",
+        title: "Oculus Reflection Hall",
+        subtitle: "Board-formed concrete pierced by a golden afternoon shaft.",
+        metaLeft: "Plate 01",
+        metaRight: "16:10",
+        src: "/demo-art/reveal-monolith.webp",
       },
       {
-        id: "contour",
-        tag: "Surface",
-        title: "Tonal Contour Planes",
-        subtitle: "Hairline 1px borders and whispered shadows over flat neutral cards.",
-        metaLeft: "Study 02",
+        id: "courtyard",
+        tag: "Geometry",
+        title: "Travertine Arches",
+        subtitle: "Warm limestone steps carved by crisp late-day shadows.",
+        metaLeft: "Plate 02",
         metaRight: "OKLCH",
+        src: "/demo-art/dust-courtyard.webp",
       },
       {
-        id: "prism",
-        tag: "Physics",
-        title: "Fast-Damped Fling",
-        subtitle: "Velocity-aware swipe threshold with spring re-entry on undo.",
-        metaLeft: "Study 03",
-        metaRight: "stiff 430",
+        id: "sculpture",
+        tag: "Material",
+        title: "Titanium & Alabaster",
+        subtitle: "Brushed metal ribbons embracing translucent carved stone.",
+        metaLeft: "Plate 03",
+        metaRight: "3D",
+        src: "/demo-art/dust-sculpture.webp",
       },
       {
-        id: "signal",
-        tag: "Telemetry",
-        title: "Signal Cadence Card",
-        subtitle: "Tabular figures and quiet wave geometry for live streaming states.",
-        metaLeft: "Study 04",
-        metaRight: "12 ms",
+        id: "alpine",
+        tag: "Atmosphere",
+        title: "Alpine Dawn Mirror",
+        subtitle: "Blue-hour peaks suspended above a glass-still glacial lake.",
+        metaLeft: "Plate 04",
+        metaRight: "RAW",
+        src: "/demo-art/reveal-alpine.webp",
       },
     ],
   },
 } as const;
 
-function CardArtwork({ variant }: { variant: string }) {
-  if (variant === "aperture") {
-    return (
-      <svg viewBox="0 0 240 96" className="h-full w-full text-foreground" aria-hidden>
-        <defs>
-          <radialGradient id="cue-deck-ap" cx="50%" cy="50%" r="55%">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width="240" height="96" fill="url(#cue-deck-ap)" />
-        <circle cx="120" cy="48" r="34" fill="none" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
-        <circle cx="120" cy="48" r="22" fill="none" stroke="currentColor" strokeOpacity="0.28" strokeWidth="1" />
-        <circle cx="120" cy="48" r="10" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1" />
-        <line x1="28" y1="48" x2="212" y2="48" stroke="currentColor" strokeOpacity="0.12" strokeDasharray="2 4" />
-      </svg>
-    );
-  }
-  if (variant === "contour") {
-    return (
-      <svg viewBox="0 0 240 96" className="h-full w-full text-foreground" aria-hidden>
-        <path d="M0 78 Q 62 34, 124 54 T 240 36" fill="none" stroke="currentColor" strokeOpacity="0.24" strokeWidth="1.2" />
-        <path d="M0 64 Q 70 20, 134 42 T 240 24" fill="none" stroke="currentColor" strokeOpacity="0.15" strokeWidth="1" />
-        <path d="M0 90 Q 56 50, 120 68 T 240 50" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.2" />
-        <rect x="18" y="14" width="38" height="14" rx="4" fill="currentColor" fillOpacity="0.08" />
-        <circle cx="196" cy="24" r="4" fill="currentColor" fillOpacity="0.3" />
-      </svg>
-    );
-  }
-  if (variant === "prism") {
-    return (
-      <svg viewBox="0 0 240 96" className="h-full w-full text-foreground" aria-hidden>
-        <polygon points="120,12 162,80 78,80" fill="currentColor" fillOpacity="0.06" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.2" />
-        <polygon points="120,12 162,80 120,66" fill="currentColor" fillOpacity="0.12" />
-        <line x1="20" y1="54" x2="100" y2="46" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.2" />
-        <line x1="142" y1="48" x2="220" y2="34" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
-        <line x1="145" y1="52" x2="220" y2="62" stroke="currentColor" strokeOpacity="0.15" strokeWidth="1" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 240 96" className="h-full w-full text-foreground" aria-hidden>
-      {Array.from({ length: 19 }).map((_, idx) => {
-        const h = 14 + Math.round(Math.abs(Math.sin((idx + 1) * 0.62)) * 46);
-        const x = 24 + idx * 10.5;
-        return (
-          <rect
-            key={idx}
-            x={x}
-            y={48 - h / 2}
-            width="4"
-            height={h}
-            rx="2"
-            fill="currentColor"
-            fillOpacity={idx % 3 === 0 ? 0.34 : 0.14}
-          />
-        );
-      })}
-    </svg>
-  );
-}
-
-export default function Demo({ compact = false, locale = "zh" }: { compact?: boolean; locale?: "zh" | "en" }) {
+export default function Demo({
+  compact = false,
+  locale = "zh",
+}: {
+  compact?: boolean;
+  locale?: "zh" | "en";
+}) {
   const t = COPY[locale];
   const [dismissed, setDismissed] = useState<CardDeckDecision[]>([]);
 
@@ -176,12 +128,15 @@ export default function Demo({ compact = false, locale = "zh" }: { compact?: boo
         tag: card.tag,
         title: card.title,
         subtitle: card.subtitle,
-        artwork: <CardArtwork variant={card.id} />,
-        meta: (
-          <>
-            <span>{card.metaLeft}</span>
-            <span className="font-mono tabular-nums text-foreground/80">{card.metaRight}</span>
-          </>
+        metaLeft: card.metaLeft,
+        metaRight: card.metaRight,
+        visual: (
+          <img
+            src={card.src}
+            alt={card.title}
+            draggable={false}
+            className="size-full select-none object-cover"
+          />
         ),
       })),
     [t],

@@ -326,7 +326,40 @@ function renderScene(scene: RevealScene, width: number, height: number, tile: HT
   return levels;
 }
 
-function Diffusion({ scene, ratio, reduced }: { scene?: RevealScene; ratio: number; reduced: boolean }) {
+function buildPyramidFromImage(img: HTMLImageElement, width: number, height: number): HTMLCanvasElement[] {
+  const art = surface(width, height);
+  const ctx = art.getContext("2d")!;
+  const iw = img.naturalWidth || width;
+  const ih = img.naturalHeight || height;
+  const scale = Math.max(width / iw, height / ih);
+  const dw = iw * scale;
+  const dh = ih * scale;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, (width - dw) / 2, (height - dh) / 2, dw, dh);
+
+  const levels = [art];
+  for (const w of [192, 64, 24, 8]) {
+    if (w >= width) continue;
+    const layer = surface(w, Math.max(1, Math.round((w * height) / width)));
+    const down = layer.getContext("2d")!;
+    down.imageSmoothingQuality = "high";
+    down.drawImage(levels[0], 0, 0, w, layer.height);
+    levels.unshift(layer);
+  }
+  return levels;
+}
+
+function Diffusion({
+  scene,
+  image,
+  ratio,
+  reduced,
+}: {
+  scene?: RevealScene;
+  image?: HTMLImageElement | null;
+  ratio: number;
+  reduced: boolean;
+}) {
   const ref = React.useRef<HTMLCanvasElement>(null);
   const paint = React.useRef<((progress: number) => void) | null>(null);
   React.useEffect(() => {
@@ -358,18 +391,23 @@ function Diffusion({ scene, ratio, reduced }: { scene?: RevealScene; ratio: numb
       const w = Math.min(1920, Math.round(canvas.clientWidth * dpr));
       const h = Math.round(w * 0.625);
       if (!w || !h) return;
-      if (canvas.width !== w || canvas.height !== h || (scene && !levels.length)) {
+      const hasSource = Boolean(image || scene);
+      if (canvas.width !== w || canvas.height !== h || (hasSource && !levels.length)) {
         canvas.width = w;
         canvas.height = h;
-        if (scene) levels = renderScene(scene, w, h, tile);
+        if (image) {
+          levels = buildPyramidFromImage(image, w, h);
+        } else if (scene) {
+          levels = renderScene(scene, w, h, tile);
+        }
       }
       ctx.clearRect(0, 0, w, h);
-      if (scene) {
+      if (hasSource && levels.length > 0) {
         const position = progress * (levels.length - 1);
         const index = Math.floor(position);
         const mix = position - index;
         ctx.drawImage(levels[index], 0, 0, w, h);
-        if (mix > 0) {
+        if (mix > 0 && levels[index + 1]) {
           ctx.globalAlpha = mix * mix * (3 - 2 * mix);
           ctx.drawImage(levels[index + 1], 0, 0, w, h);
           ctx.globalAlpha = 1;
@@ -378,7 +416,7 @@ function Diffusion({ scene, ratio, reduced }: { scene?: RevealScene; ratio: numb
       if (reduced || progress === 1) return;
       const remaining = 1 - progress;
       if (progress < 0.6) grain(dpr * 5, (0.6 - progress) ** 2 * 1.6);
-      grain(1, remaining ** 1.55 * (scene ? 0.52 : 0.96));
+      grain(1, remaining ** 1.55 * (hasSource ? 0.52 : 0.96));
       const y = h * (progress * 1.24 - 0.12);
       const beam = ctx.createLinearGradient(0, y - h * 0.14, 0, y + h * 0.08);
       beam.addColorStop(0, "transparent");
@@ -417,8 +455,8 @@ function Diffusion({ scene, ratio, reduced }: { scene?: RevealScene; ratio: numb
       window.removeEventListener("resize", invalidate);
       document.removeEventListener("visibilitychange", invalidate);
     };
-  }, [scene, reduced]);
-  React.useEffect(() => paint.current?.(ratio), [ratio, scene, reduced]);
+  }, [scene, image, reduced]);
+  React.useEffect(() => paint.current?.(ratio), [ratio, scene, image, reduced]);
   return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 size-full" />;
 }
 
@@ -426,22 +464,53 @@ export function AiImageReveal({
   progress, prompt, src, alt, scene, preset, children, locale = "zh", className = "",
 }: AiImageRevealProps) {
   const reduced = Boolean(useReducedMotion());
+  const [loadedImage, setLoadedImage] = React.useState<{ src: string; img: HTMLImageElement } | null>(null);
+
+  React.useEffect(() => {
+    if (!src) {
+      setLoadedImage(null);
+      return;
+    }
+    let cancelled = false;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      if (!cancelled) setLoadedImage({ src, img });
+    };
+    img.onerror = () => {
+      if (!cancelled) setLoadedImage(null);
+    };
+    img.src = src;
+    return () => {
+      cancelled = true;
+    };
+  }, [src]);
+
   const percent = Number.isFinite(progress) ? Math.min(100, Math.max(0, progress)) : 0;
   const ratio = percent / 100;
   const done = ratio === 1;
   const phase = phases[locale][done ? 3 : ratio >= 0.74 ? 2 : ratio >= 0.36 ? 1 : 0];
   const artwork = scene ?? (preset ? legacy[preset] : "monolith");
   const description = alt ?? prompt ?? (locale === "zh" ? "生成画作" : "Generated artwork");
-  const custom = children != null || Boolean(src);
+  const activeImg = src && loadedImage?.src === src ? loadedImage.img : null;
+  const hasChildren = children != null;
+
   return (
     <div className={`relative w-full max-w-[400px] overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)] ${className}`}>
       <div className="relative aspect-16/10 w-full overflow-hidden bg-muted">
-        {custom ? (
+        {hasChildren ? (
           <div className="size-full" style={{ opacity: reduced ? 1 : Math.min(1, ratio * 1.5) }}>
-            {children ?? <img src={src} alt={description} className="size-full object-cover" />}
+            {children}
           </div>
-        ) : <span role="img" aria-label={description} className="sr-only" />}
-        <Diffusion scene={custom ? undefined : artwork} ratio={ratio} reduced={reduced} />
+        ) : (
+          <span role="img" aria-label={description} className="sr-only" />
+        )}
+        <Diffusion
+          scene={hasChildren ? undefined : artwork}
+          image={hasChildren ? null : activeImg}
+          ratio={ratio}
+          reduced={reduced}
+        />
         <div className="pointer-events-none absolute left-3 top-3 inline-flex h-7 items-center gap-2 rounded-full border border-border bg-background/90 px-3 text-xs font-medium text-foreground">
           {done ? <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" /> : <Sparkles className="size-3" />}
           <span role="status">{phase}</span>
