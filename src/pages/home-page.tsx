@@ -86,15 +86,7 @@ export function HomePage({ onSelectCategory }: HomePageProps) {
       <section className="flex flex-col items-center text-center">
         <CueKitMark className="size-11 shadow-sm" />
 
-        <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-border/80 bg-muted/40 px-3.5 py-1 font-mono text-[11.5px] tabular-nums text-muted-foreground">
-          <span>{REGISTERED_COMPONENTS.length} {t("个组件", "Components")}</span>
-          <span className="opacity-40">·</span>
-          <span>{CUE_CATEGORIES.length} {t("大分类", "Categories")}</span>
-          <span className="opacity-40">·</span>
-          <span>MIT</span>
-        </div>
-
-        <h1 className="mt-5 max-w-2xl whitespace-pre-line text-4xl font-semibold tracking-[-0.035em] text-foreground sm:text-6xl sm:leading-[1.12]">
+        <h1 className="mt-7 max-w-2xl whitespace-pre-line text-4xl font-semibold tracking-[-0.035em] text-foreground sm:text-6xl sm:leading-[1.12]">
           {t("让每一次 AI 响应，\n都有恰到好处的反馈", "Tactile cues\nfor AI interfaces.")}
         </h1>
 

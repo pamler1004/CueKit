@@ -42,8 +42,8 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
       route={route}
       className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md"
     >
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6">
-        <div className="flex items-center gap-3">
+      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr]">
+        <div className="flex items-center gap-3 md:justify-self-start">
           {onOpenMobileNav && (
             <button
               type="button"
@@ -67,7 +67,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
           </button>
         </div>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+        <nav className="hidden items-center gap-1 md:flex md:justify-self-center" aria-label="Main">
           {navItems.map((item) => (
             <button
               key={item.href}
@@ -85,7 +85,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
           ))}
         </nav>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 md:justify-self-end">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
