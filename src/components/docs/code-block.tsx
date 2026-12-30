@@ -21,15 +21,20 @@ export function CodeBlock({
   extraAction,
 }: CodeBlockProps) {
   const { t } = useApp();
-  const [copied, setCopied] = React.useState(false);
+  const [status, setStatus] = React.useState<"idle" | "copied" | "error">("idle");
+
+  React.useEffect(() => {
+    if (status === "idle") return;
+    const timer = window.setTimeout(() => setStatus("idle"), 1600);
+    return () => window.clearTimeout(timer);
+  }, [status]);
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
+      setStatus("copied");
     } catch {
-      // Ignore restricted clipboard environments
+      setStatus("error");
     }
   };
 
@@ -46,21 +51,33 @@ export function CodeBlock({
           {extraAction}
           <button
             type="button"
-            onClick={handleCopy}
+            onClick={() => void handleCopy()}
             className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[12px] px-3.5 text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
           >
-            {copied ? (
+            {status === "copied" ? (
               <>
-                <Check className="size-3.5 text-emerald-500" />
+                <Check aria-hidden="true" className="size-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span className="cuekit-optical-label">{t("已复制", "Copied")}</span>
+              </>
+            ) : status === "error" ? (
+              <>
+                <Copy aria-hidden="true" className="size-3.5" />
+                <span className="cuekit-optical-label">{t("复制失败", "Copy failed")}</span>
               </>
             ) : (
               <>
-                <Copy className="size-3.5" />
+                <Copy aria-hidden="true" className="size-3.5" />
                 <span className="cuekit-optical-label">{t("复制", "Copy")}</span>
               </>
             )}
           </button>
+          <span role="status" className="sr-only">
+            {status === "copied"
+              ? t("已复制到剪贴板", "Copied to clipboard")
+              : status === "error"
+                ? t("复制失败，请手动选中复制", "Copy failed. Select and copy manually.")
+                : ""}
+          </span>
         </div>
       </div>
 

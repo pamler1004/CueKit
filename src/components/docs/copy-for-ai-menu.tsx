@@ -21,7 +21,16 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
   const [failed, setFailed] = React.useState(false);
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
   const rootRef = React.useRef<HTMLDivElement>(null);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const menuRef = React.useRef<HTMLDivElement>(null);
+  const closeTimerRef = React.useRef<number | null>(null);
   const reduced = Boolean(useReducedMotion());
+
+  React.useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
 
   React.useEffect(() => {
     if (!open) return;
@@ -29,7 +38,11 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -38,6 +51,25 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
+
+  const handleMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const items = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
+    if (!items.length) return;
+    const current = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      items[(current + 1) % items.length]?.focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      items[(current - 1 + items.length) % items.length]?.focus();
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      items[0]?.focus();
+    } else if (e.key === "End") {
+      e.preventDefault();
+      items[items.length - 1]?.focus();
+    }
+  };
 
   const copySource = async () => {
     try {
@@ -61,7 +93,7 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
       const md = [
         `# ${meta.name.en} / ${meta.name.zh}`,
         "",
-        meta.description.zh,
+        meta.description[locale],
         "",
         "## Dependencies",
         meta.dependencies.length ? `npm install ${meta.dependencies.join(" ")}` : "None",
@@ -89,7 +121,9 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedId(id);
-      window.setTimeout(() => {
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = window.setTimeout(() => {
+        closeTimerRef.current = null;
         setCopiedId(null);
         setOpen(false);
       }, 850);
@@ -191,11 +225,12 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
   return (
     <div ref={rootRef} className="relative shrink-0">
       <button
+        ref={triggerRef}
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => { setFailed(false); setOpen((prev) => !prev); }}
-        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-muted/65 px-3 text-[13px] font-medium text-foreground/85 transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground active:scale-95"
+        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-muted/65 px-3 text-[13px] font-medium text-foreground/85 transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring active:scale-95 motion-reduce:transition-none"
       >
         <Sparkles className="size-3.5" />
         <span className="cuekit-optical-label">{t("复制给 AI", "Copy for AI")}</span>
@@ -207,7 +242,9 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
       <AnimatePresence>
         {open && (
           <motion.div
+            ref={menuRef}
             role="menu"
+            onKeyDown={handleMenuKeyDown}
             initial={reduced ? false : MENU_POPUP_MOTION.closed}
             animate={{
               ...MENU_POPUP_MOTION.open,
@@ -217,7 +254,7 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
               ...MENU_POPUP_MOTION.closed,
               transition: reduced ? { duration: 0 } : MENU_POPUP_MOTION.exit,
             }}
-            className="absolute right-0 top-full z-40 mt-2 w-56 origin-top-right rounded-xl bg-popover p-1 shadow-[0_12px_36px_rgba(0,0,0,0.12)] ring-1 ring-foreground/[0.08] dark:shadow-[0_12px_36px_rgba(0,0,0,0.45)]"
+            className="absolute left-0 top-full z-40 mt-2 w-56 max-w-[calc(100vw-2rem)] origin-top-left rounded-xl bg-popover p-1 shadow-[0_12px_36px_rgba(0,0,0,0.12)] ring-1 ring-foreground/[0.08] sm:left-auto sm:right-0 sm:origin-top-right dark:shadow-[0_12px_36px_rgba(0,0,0,0.45)]"
           >
             {actions.map((item) => {
               const isCopied = copiedId === item.id;
@@ -228,7 +265,7 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
                   role="menuitem"
                   type="button"
                   onClick={() => { setFailed(false); item.onClick(); }}
-                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   <Icon className={cn("size-4 shrink-0", isCopied && "text-emerald-500")} />
                   <span>{isCopied ? t("已复制", "Copied") : item.label}</span>

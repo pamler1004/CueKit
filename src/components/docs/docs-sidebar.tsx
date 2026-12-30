@@ -1,5 +1,5 @@
 import * as React from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Dialog } from "@base-ui/react/dialog";
 import {
   Bell,
   BookOpen,
@@ -44,8 +44,7 @@ export function DocsSidebar({
   mobileOpen = false,
   onCloseMobile,
 }: DocsSidebarProps) {
-  const { t, locale, route, navigate } = useApp();
-  const reduced = Boolean(useReducedMotion());
+  const { t, locale, route } = useApp();
 
   const activeSlug = route.startsWith("/components/") ? route.replace("/components/", "") : null;
   const activeComponentCategory = React.useMemo(() => {
@@ -81,13 +80,7 @@ export function DocsSidebar({
               const active = route === item.href;
               return (
                 <li key={item.href}>
-                  <button
-                    type="button"
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => {
-                      navigate(item.href);
-                      onCloseMobile?.();
-                    }}
+                  <SiteLink href={item.href} onClick={onCloseMobile} aria-current={active ? "page" : undefined}
                     className={cn(
                       "flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[14px] transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none",
                       active
@@ -97,7 +90,7 @@ export function DocsSidebar({
                   >
                     <Icon className="size-4 shrink-0 stroke-[1.7] opacity-75" />
                     <span className="truncate">{item.label}</span>
-                  </button>
+                  </SiteLink>
                 </li>
               );
             })}
@@ -184,38 +177,23 @@ export function DocsSidebar({
         {navContent}
       </aside>
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={onCloseMobile}
-              className="fixed inset-0 bg-background/60 backdrop-blur-xs"
-            />
-            <motion.aside
-              initial={reduced ? false : { x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={reduced ? undefined : { x: "-100%" }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-y-0 left-0 z-10 flex w-[264px] flex-col bg-background shadow-2xl"
-            >
-              <div className="flex h-14 items-center justify-between px-4">
-                <span className="text-sm font-semibold">CueKit</span>
-                <button
-                  type="button"
-                  onClick={onCloseMobile}
-                  className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
-              <div className="min-h-0 flex-1">{navContent}</div>
-            </motion.aside>
-          </div>
-        )}
-      </AnimatePresence>
+      <Dialog.Root open={mobileOpen} onOpenChange={(open) => { if (!open) onCloseMobile?.(); }}>
+        <Dialog.Portal>
+          <Dialog.Backdrop className="fixed inset-0 z-40 bg-background/60 backdrop-blur-xs transition-opacity duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none lg:hidden" />
+          <Dialog.Popup
+            id="component-sidebar"
+            className="fixed inset-y-0 left-0 z-50 flex w-[min(17rem,calc(100%-2.5rem))] flex-col bg-background text-foreground shadow-2xl transition-[translate] duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] data-starting-style:-translate-x-full data-ending-style:-translate-x-full motion-reduce:transition-none lg:hidden"
+          >
+            <div className="flex min-h-14 shrink-0 items-center justify-between px-4">
+              <Dialog.Title className="text-sm font-semibold">{t("组件与指南", "Components and guides")}</Dialog.Title>
+              <Dialog.Close aria-label={t("关闭组件侧栏", "Close component sidebar")} className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring">
+                <X aria-hidden="true" className="size-4" />
+              </Dialog.Close>
+            </div>
+            <nav className="min-h-0 flex-1 overscroll-contain" aria-label={t("组件与指南", "Components and guides")}>{navContent}</nav>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
     </>
   );
 }

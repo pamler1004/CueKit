@@ -22,9 +22,31 @@ export function CueKitMark({ className = "size-[26px]" }: { className?: string }
   );
 }
 
-export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }) {
-  const { t, locale, toggleLocale, theme, toggleTheme, route, navigate, setSearchOpen } = useApp();
+export function SiteHeader({ onOpenMobileNav, mobileNavOpen = false }: {
+  onOpenMobileNav?: () => void;
+  mobileNavOpen?: boolean;
+}) {
+  const { t, locale, toggleLocale, theme, toggleTheme, route, searchOpen, setSearchOpen } = useApp();
   const [mobileMenu, setMobileMenu] = React.useState(false);
+  const menuButton = React.useRef<HTMLButtonElement>(null);
+
+  React.useEffect(() => setMobileMenu(false), [route, searchOpen, mobileNavOpen]);
+  React.useEffect(() => {
+    if (!mobileMenu) return;
+    const desktop = window.matchMedia("(min-width: 48rem)");
+    const onBreakpoint = () => { if (desktop.matches) setMobileMenu(false); };
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      setMobileMenu(false);
+      menuButton.current?.focus();
+    };
+    desktop.addEventListener("change", onBreakpoint);
+    window.addEventListener("keydown", onEscape);
+    return () => {
+      desktop.removeEventListener("change", onBreakpoint);
+      window.removeEventListener("keydown", onEscape);
+    };
+  }, [mobileMenu]);
 
   const navItems = [
     { href: "/", label: t("首页", "Home") },
@@ -45,29 +67,32 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
       route={route}
       className="cuekit-site-header sticky top-0 z-30"
     >
-      <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr]">
-        <div className="flex items-center gap-3 md:justify-self-start">
+      <div className="mx-auto flex h-16 max-w-[1360px] min-w-0 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-8 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-3 md:justify-self-start">
           {onOpenMobileNav && (
             <button
               type="button"
               onClick={onOpenMobileNav}
               aria-label={t("打开组件侧栏", "Open component sidebar")}
-              className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
+              aria-haspopup="dialog"
+              aria-expanded={mobileNavOpen}
+              aria-controls={mobileNavOpen ? "component-sidebar" : undefined}
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring lg:hidden"
             >
               <PanelLeft aria-hidden="true" className="size-4" />
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => navigate("/")}
-            className="inline-flex cursor-pointer items-center gap-2.5 text-[15px] font-semibold tracking-tight text-foreground"
+          <SiteLink
+            href="/"
+            onClick={() => setMobileMenu(false)}
+            className="inline-flex min-w-0 items-center gap-2 rounded-lg text-[15px] font-semibold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             <CueKitMark className="size-[26px]" />
-            <span>CueKit</span>
-          </button>
+            <span className={onOpenMobileNav ? "max-[360px]:sr-only" : undefined}>CueKit</span>
+          </SiteLink>
         </div>
 
-        <nav className="hidden items-center gap-3 md:flex md:justify-self-center lg:gap-6" aria-label="Main">
+        <nav className="hidden items-center gap-3 md:flex md:justify-self-center lg:gap-6" aria-label={t("主导航", "Main navigation")}>
           {navItems.map((item) => {
             const active = isActive(item.href);
             return (
@@ -76,7 +101,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative cursor-pointer whitespace-nowrap py-1 text-[13.5px] transition-colors",
+                  "relative cursor-pointer whitespace-nowrap rounded-sm py-1 text-[13.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
                   active
                     ? "font-medium text-foreground after:absolute after:inset-x-0 after:-bottom-1 after:h-[1.5px] after:rounded-full after:bg-foreground"
                     : "text-muted-foreground hover:text-foreground",
@@ -88,12 +113,13 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
           })}
         </nav>
 
-        <div className="flex items-center gap-2 md:justify-self-end">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 md:justify-self-end">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label={t("搜索组件", "Search components")}
-            className="cuekit-exhibit-slot inline-flex h-8 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+            aria-haspopup="dialog"
+            className="cuekit-exhibit-slot inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full xl:w-auto xl:px-3 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
           >
             <Search className="size-3.5 shrink-0 opacity-75" />
             <span className="cuekit-optical-label hidden xl:inline-block">{t("搜索组件...", "Search components...")}</span>
@@ -153,10 +179,12 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
 
           <button
             type="button"
+            ref={menuButton}
             aria-expanded={mobileMenu}
+            aria-controls={mobileMenu ? "mobile-site-menu" : undefined}
             onClick={() => setMobileMenu((prev) => !prev)}
-            aria-label="Menu"
-            className="inline-flex size-8 items-center justify-center rounded-full border border-border/75 bg-card/70 text-muted-foreground hover:bg-muted hover:text-foreground md:hidden"
+            aria-label={mobileMenu ? t("关闭网站菜单", "Close site menu") : t("打开网站菜单", "Open site menu")}
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border/75 bg-card/70 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring md:hidden"
           >
             {mobileMenu ? <X className="size-4" /> : <Menu className="size-4" />}
           </button>
@@ -164,7 +192,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
       </div>
 
       {mobileMenu && (
-        <div className="px-4 pb-3 pt-1 md:hidden">
+        <nav id="mobile-site-menu" className="px-3 pb-3 pt-1 md:hidden" aria-label={t("主导航", "Main navigation")}>
           <div className="flex flex-wrap gap-1.5">
             {navItems.map((item) => (
               <SiteLink
@@ -173,7 +201,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
                 aria-current={isActive(item.href) ? "page" : undefined}
                 onClick={() => setMobileMenu(false)}
                 className={cn(
-                  "rounded-full px-3 py-1.5 text-xs",
+                  "inline-flex min-h-8 items-center rounded-full px-3 text-xs focus-visible:outline-2 focus-visible:outline-ring",
                   isActive(item.href)
                     ? "bg-foreground font-medium text-background"
                     : "bg-muted text-muted-foreground",
@@ -183,7 +211,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
               </SiteLink>
             ))}
           </div>
-        </div>
+        </nav>
       )}
     </ScrollHideHeader>
   );

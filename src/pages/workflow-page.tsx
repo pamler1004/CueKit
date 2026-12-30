@@ -126,7 +126,7 @@ export default function WorkflowPage() {
   }
 
   return (
-    <main className="mx-auto max-w-[1120px] px-4 pt-7 pb-20 sm:px-8 sm:pt-12">
+    <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1120px] px-4 pt-7 pb-20 sm:px-8 sm:pt-12">
       <header className="grid items-end gap-4 md:grid-cols-[1fr_auto]">
         <div>
           <SiteLink href="/components" className="inline-flex min-h-8 items-center gap-1.5 rounded-full text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
@@ -156,23 +156,44 @@ export default function WorkflowPage() {
       <div className="mt-6 grid min-w-0 items-start gap-4 lg:mt-8 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-5">
         <div className="min-w-0">
           <ol aria-label={t("任务步骤", "Workflow steps")} className="cuekit-exhibit-frame grid grid-cols-4 gap-1 rounded-[19px] p-1 lg:grid-cols-1 lg:gap-1.5 lg:rounded-[23px] lg:p-2">
-            {EXHIBITION_STEPS.map(({ id, label, icon: Icon }, index) => (
-              <li key={id} className="min-w-0">
-                <div
-                  aria-current={position === index ? "step" : undefined}
-                  className={cn(
-                    "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl p-1.5 text-center text-[11px] leading-tight lg:min-h-11 lg:flex-row lg:justify-start lg:gap-2.5 lg:text-[13px]",
-                    position === index ? "cuekit-exhibit-slot font-semibold text-foreground" : "text-muted-foreground",
-                  )}
-                >
+            {EXHIBITION_STEPS.map(({ id, label, icon: Icon }, index) => {
+              const completed = index < position;
+              const current = position === index;
+              const content = (
+                <>
                   <span aria-hidden="true" className="cuekit-exhibit-control grid size-6 shrink-0 place-items-center rounded-md cuekit-telemetry text-[10px]">
-                    {index < position ? <Check className="size-3" /> : String(index + 1).padStart(2, "0")}
+                    {completed ? <Check className="size-3" /> : String(index + 1).padStart(2, "0")}
                   </span>
                   <Icon aria-hidden="true" className="ml-auto hidden size-3.5 shrink-0 text-muted-foreground lg:order-last lg:block" />
                   <span>{label[locale]}</span>
-                </div>
-              </li>
-            ))}
+                </>
+              );
+              const sharedClass = cn(
+                "flex min-h-14 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl p-1.5 text-center text-[11px] leading-tight lg:min-h-11 lg:flex-row lg:justify-start lg:gap-2.5 lg:text-left lg:text-[13px]",
+                current ? "cuekit-exhibit-slot font-semibold text-foreground" : "text-muted-foreground",
+              );
+              return (
+                <li key={id} className="min-w-0">
+                  {completed ? (
+                    <button
+                      type="button"
+                      onClick={() => goTo(index)}
+                      aria-label={t(`返回第 ${index + 1} 步：${label.zh}`, `Return to step ${index + 1}: ${label.en}`)}
+                      className={cn(
+                        sharedClass,
+                        "cursor-pointer transition-colors hover:bg-muted/65 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none",
+                      )}
+                    >
+                      {content}
+                    </button>
+                  ) : (
+                    <div aria-current={current ? "step" : undefined} className={sharedClass}>
+                      {content}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ol>
 
           <figure className="cuekit-exhibit-frame mt-4 hidden rounded-[23px] p-2 lg:block">

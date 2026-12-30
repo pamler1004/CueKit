@@ -141,6 +141,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Global keyboard shortcuts: D triggers Cue Iris theme toggle, Cmd/Ctrl+K opens search
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.repeat) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setSearchOpen((prev) => !prev);
@@ -152,6 +153,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         target &&
         (target.tagName === "INPUT" ||
           target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
           target.isContentEditable)
       ) {
         return;

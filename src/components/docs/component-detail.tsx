@@ -25,7 +25,7 @@ import { cn } from "@/lib/utils";
 type PackageManager = "shadcn" | "npm" | "pnpm" | "yarn" | "bun";
 
 export function ComponentDetail({ slug }: { slug: string }) {
-  const { t, locale, theme, navigate, routeSearch } = useApp();
+  const { t, locale, theme, routeSearch } = useApp();
   const catalogState = readCatalogState(routeSearch);
   const backHref = catalogHref(catalogState);
   const entry = COMPONENT_BY_SLUG.get(slug);
@@ -35,14 +35,41 @@ export function ComponentDetail({ slug }: { slug: string }) {
   const [stageInverted, setStageInverted] = React.useState(false);
   const [pm, setPm] = React.useState<PackageManager>("shadcn");
   const [fileIndex, setFileIndex] = React.useState(0);
+  const [activeSection, setActiveSection] = React.useState("preview");
+
+  React.useEffect(() => {
+    if (!entry) return;
+    const ids = docs
+      ? ["preview", "install", "code", "usage", "prompt", "api"]
+      : ["preview", "install", "code"];
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (!elements.length || typeof IntersectionObserver === "undefined") return;
+
+    const visible = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const item of entries) {
+          if (item.isIntersecting) visible.add(item.target.id);
+          else visible.delete(item.target.id);
+        }
+        const first = ids.find((id) => visible.has(id));
+        if (first) setActiveSection(first);
+      },
+      { rootMargin: "-88px 0px -65% 0px", threshold: 0 },
+    );
+    for (const el of elements) observer.observe(el);
+    return () => observer.disconnect();
+  }, [entry, docs]);
 
   if (!entry) {
     return (
       <div className="mx-auto max-w-2xl py-20 text-center">
-        <p className="text-lg font-medium">{t("未找到该组件", "Component not found")}</p>
+        <h1 className="text-xl font-semibold">{t("未找到该组件", "Component not found")}</h1>
         <SiteLink
           href={backHref}
-          className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background"
+          className="mt-4 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <ChevronLeft className="size-4" />
           {t("返回组件库", "Back to Components")}
@@ -84,19 +111,19 @@ export function ComponentDetail({ slug }: { slug: string }) {
   ];
 
   return (
-    <div className="flex w-full items-start justify-center gap-10">
+    <div className="flex w-full items-start justify-center gap-7 xl:gap-10">
       <article className="min-w-0 flex-1 max-w-3xl pb-24">
         <SiteLink
           href={backHref}
-          className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-full pr-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
         >
           <ChevronLeft className="size-3.5" />
           <span>{t("返回组件库", "Back to Components")}</span>
         </SiteLink>
 
         {/* Header: Title + Copy for AI + Prev/Next arrows (LeiBox layout) */}
-        <header className="mt-4 flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 flex-1">
+        <header className="mt-4 flex flex-col items-start justify-between gap-3 sm:flex-row sm:gap-4">
+          <div className="min-w-0 sm:flex-1">
             <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               {meta.name[locale]}
             </h1>
@@ -109,24 +136,40 @@ export function ComponentDetail({ slug }: { slug: string }) {
           <div className="flex items-center gap-2">
             <CopyForAiMenu entry={entry} />
             <div className="hidden items-center gap-1 sm:flex">
-              <button
-                type="button"
-                disabled={!prevEntry}
-                onClick={() => prevEntry && navigate(catalogDetailHref(prevEntry.meta.slug, catalogState))}
-                aria-label={t("上一个组件", "Previous component")}
-                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-muted/55 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
-              >
-                <ArrowLeft className="size-3.5" />
-              </button>
-              <button
-                type="button"
-                disabled={!nextEntry}
-                onClick={() => nextEntry && navigate(catalogDetailHref(nextEntry.meta.slug, catalogState))}
-                aria-label={t("下一个组件", "Next component")}
-                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-muted/55 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
-              >
-                <ArrowRight className="size-3.5" />
-              </button>
+              {prevEntry ? (
+                <SiteLink
+                  href={catalogDetailHref(prevEntry.meta.slug, catalogState)}
+                  aria-label={t(`上一个组件：${prevEntry.meta.name.zh}`, `Previous component: ${prevEntry.meta.name.en}`)}
+                  title={prevEntry.meta.name[locale]}
+                  className="inline-flex size-8 items-center justify-center rounded-full bg-muted/55 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  <ArrowLeft aria-hidden="true" className="size-3.5" />
+                </SiteLink>
+              ) : (
+                <span
+                  aria-disabled="true"
+                  className="inline-flex size-8 items-center justify-center rounded-full bg-muted/55 text-muted-foreground opacity-35"
+                >
+                  <ArrowLeft aria-hidden="true" className="size-3.5" />
+                </span>
+              )}
+              {nextEntry ? (
+                <SiteLink
+                  href={catalogDetailHref(nextEntry.meta.slug, catalogState)}
+                  aria-label={t(`下一个组件：${nextEntry.meta.name.zh}`, `Next component: ${nextEntry.meta.name.en}`)}
+                  title={nextEntry.meta.name[locale]}
+                  className="inline-flex size-8 items-center justify-center rounded-full bg-muted/55 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  <ArrowRight aria-hidden="true" className="size-3.5" />
+                </SiteLink>
+              ) : (
+                <span
+                  aria-disabled="true"
+                  className="inline-flex size-8 items-center justify-center rounded-full bg-muted/55 text-muted-foreground opacity-35"
+                >
+                  <ArrowRight aria-hidden="true" className="size-3.5" />
+                </span>
+              )}
             </div>
           </div>
         </header>
@@ -150,7 +193,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
             </header>
             <div
               style={{ minHeight: meta.stageHeight ?? 340 }}
-              className="cuekit-exhibit-stage cuekit-stage-grid flex w-full flex-1 items-center justify-center overflow-x-clip rounded-2xl p-4 sm:p-8"
+              className="cuekit-exhibit-stage cuekit-stage-grid flex w-full flex-1 items-center justify-center overflow-x-clip rounded-2xl p-2.5 sm:p-8"
             >
               <React.Fragment key={demoSeed}>
                 <LazyDemoStage entry={entry} locale={locale} eager />
@@ -356,56 +399,65 @@ export function ComponentDetail({ slug }: { slug: string }) {
         </>}
 
         {/* Prev / Next Footer */}
-        <nav className="mt-14 grid grid-cols-2 gap-3 pt-2">
+        <nav aria-label={t("组件翻页", "Component pagination")} className="mt-14 grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
           {prevEntry ? (
-            <button
-              type="button"
-              onClick={() => navigate(catalogDetailHref(prevEntry.meta.slug, catalogState))}
-              className="flex cursor-pointer flex-col items-start cuekit-exhibit-frame rounded-2xl p-4 text-left transition-colors hover:border-foreground/25 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+            <SiteLink
+              href={catalogDetailHref(prevEntry.meta.slug, catalogState)}
+              className="flex min-w-0 flex-col items-start cuekit-exhibit-frame rounded-2xl p-4 text-left transition-colors hover:border-foreground/25 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
             >
               <span className="text-[11px] text-muted-foreground">{t("上一个", "Previous")}</span>
-              <span className="mt-1 text-sm font-medium text-foreground">
+              <span className="mt-1 w-full truncate text-sm font-medium text-foreground">
                 {prevEntry.meta.name[locale]}
               </span>
-            </button>
+            </SiteLink>
           ) : (
-            <div />
+            <div className="hidden sm:block" />
           )}
           {nextEntry ? (
-            <button
-              type="button"
-              onClick={() => navigate(catalogDetailHref(nextEntry.meta.slug, catalogState))}
-              className="flex cursor-pointer flex-col items-end cuekit-exhibit-frame rounded-2xl p-4 text-right transition-colors hover:border-foreground/25 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+            <SiteLink
+              href={catalogDetailHref(nextEntry.meta.slug, catalogState)}
+              className="flex min-w-0 flex-col items-end cuekit-exhibit-frame rounded-2xl p-4 text-right transition-colors hover:border-foreground/25 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
             >
               <span className="text-[11px] text-muted-foreground">{t("下一个", "Next")}</span>
-              <span className="mt-1 text-sm font-medium text-foreground">
+              <span className="mt-1 w-full truncate text-sm font-medium text-foreground">
                 {nextEntry.meta.name[locale]}
               </span>
-            </button>
+            </SiteLink>
           ) : (
-            <div />
+            <div className="hidden sm:block" />
           )}
         </nav>
       </article>
 
       {/* Right sticky TOC */}
-      <aside className="sticky top-[88px] hidden w-[172px] shrink-0 xl:block">
+      <aside aria-label={t("本页目录", "On This Page")} className="sticky top-[88px] hidden w-[172px] shrink-0 xl:block">
         <div className="text-xs font-medium text-foreground">{t("本页目录", "On This Page")}</div>
-        <ul className="mt-3 space-y-2 text-[13px] text-muted-foreground">
-          {toc.map((item) => (
-            <li key={item.id}>
-              <a
-                href={`#${item.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById(item.id)?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="transition-colors hover:text-foreground"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
+        <ul className="mt-3 space-y-1 border-l border-border/60 text-[13px]">
+          {toc.map((item) => {
+            const isCurrent = activeSection === item.id;
+            return (
+              <li key={item.id}>
+                <a
+                  href={`#${item.id}`}
+                  aria-current={isCurrent ? "location" : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setActiveSection(item.id);
+                    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                    document.getElementById(item.id)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+                  }}
+                  className={cn(
+                    "-ml-px block border-l-2 py-1 pl-3 transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                    isCurrent
+                      ? "border-foreground font-medium text-foreground"
+                      : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+                  )}
+                >
+                  {item.label}
+                </a>
+              </li>
+            );
+          })}
         </ul>
       </aside>
     </div>

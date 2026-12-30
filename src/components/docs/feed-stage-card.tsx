@@ -127,7 +127,7 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
         )}
       >
         {/* Stage controls */}
-        <div className="relative z-10 flex items-center justify-between gap-1 px-1 pb-1 sm:gap-2 sm:px-2">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-1 px-1 pb-1 sm:gap-2 sm:px-2">
           <div className="cuekit-exhibit-slot inline-flex rounded-full p-0.5">
             <button
               type="button"
@@ -167,7 +167,7 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
                   onClick={() => setSeed((s) => s + 1)}
                   title={t("重置演示", "Reset demo")}
                   aria-label={t("重置演示", "Reset demo")}
-                  className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
+                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
                 >
                   <RotateCcw className="size-3.5" />
                 </button>
@@ -177,7 +177,7 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
                   aria-pressed={stageInverted}
                   title={t("反转舞台明暗", "Invert stage theme")}
                   aria-label={t("反转舞台明暗", "Invert stage theme")}
-                  className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
+                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
                 >
                   {stageInverted ? (
                     theme === "dark" ? (
@@ -199,7 +199,7 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
               onClick={() => void handleCopy()}
               title={t("复制组件源码", "Copy component source")}
               aria-label={t("复制组件源码", "Copy component source")}
-              className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
             >
               {copied ? (
                 <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -213,7 +213,7 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
               onClick={() => void handleDownloadZip()}
               title={t("下载 ZIP 代码包", "Download ZIP")}
               aria-label={t("下载 ZIP 代码包", "Download ZIP")}
-              className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
             >
               <Download className="size-3.5" />
             </button>
@@ -224,7 +224,7 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
         {tab === "preview" ? (
           <div
             style={{ minHeight: Math.max(320, meta.stageHeight ?? 340) }}
-            className="cuekit-exhibit-stage cuekit-stage-grid flex w-full items-center justify-center overflow-x-clip rounded-2xl p-4 sm:p-8"
+            className="cuekit-exhibit-stage cuekit-stage-grid flex w-full items-center justify-center overflow-x-clip rounded-2xl p-2.5 sm:p-8"
           >
             <React.Fragment key={seed}>
               <LazyDemoStage entry={entry} locale={locale} eager={false} />
@@ -271,6 +271,9 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
           {actionError === "copy" ? t("复制失败，请重试。", "Could not copy. Try again.") : t("下载失败，请重试。", "Could not download. Try again.")}
         </p>
       )}
+      <span role="status" className="sr-only">
+        {copied ? t("已复制组件源码", "Component source copied") : ""}
+      </span>
       <p className="px-0.5 text-[13.5px] leading-relaxed text-muted-foreground">
         {meta.description[locale]}
       </p>

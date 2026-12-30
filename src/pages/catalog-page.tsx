@@ -84,8 +84,8 @@ export function CatalogPage({ state }: { state: CatalogState }) {
           ))}
         </div>
 
-        <div className="flex items-center gap-2 xl:w-64">
-          <div className="relative min-w-0 max-w-[46%] shrink-0 lg:hidden">
+        <div className="flex flex-col gap-2 min-[380px]:flex-row min-[380px]:items-center xl:w-64">
+          <div className="relative min-w-0 min-[380px]:max-w-[46%] shrink-0 lg:hidden">
             <select
               value={category ?? ""}
               aria-label={t("组件分类", "Component category")}
@@ -93,7 +93,7 @@ export function CatalogPage({ state }: { state: CatalogState }) {
                 const next = CUE_CATEGORIES.find(({ id }) => id === event.target.value);
                 navigate(catalogHref({ ...state, category: next?.id ?? null }));
               }}
-              className="cuekit-exhibit-slot h-9 max-w-full appearance-none rounded-full pl-3 pr-8 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="cuekit-exhibit-slot h-9 w-full appearance-none rounded-full pl-3 pr-8 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
               <option value="">{t("全部分类", "All categories")}</option>
               {CUE_CATEGORIES.map(({ id, label }) => <option value={id} key={id}>{label[locale]}</option>)}
@@ -131,9 +131,15 @@ export function CatalogPage({ state }: { state: CatalogState }) {
       {count === 0 ? (
         <div className="mt-5 cuekit-exhibit-slot rounded-2xl px-4 py-12 text-center text-sm">
           <p>{t("没有符合条件的组件", "No matching components")}</p>
-          {query && <button type="button" onClick={() => { updateFilter(""); filterRef.current?.focus(); }} className="mt-3 min-h-8 rounded-full bg-background px-4 text-xs font-medium">
-            {t("清除筛选", "Clear filter")}
-          </button>}
+          {query && (
+            <button
+              type="button"
+              onClick={() => { updateFilter(""); filterRef.current?.focus(); }}
+              className="cuekit-exhibit-control mt-3 inline-flex min-h-8 cursor-pointer items-center rounded-full px-4 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {t("清除筛选", "Clear filter")}
+            </button>
+          )}
         </div>
       ) : (
         <div className="mt-5 space-y-12">

@@ -60,13 +60,22 @@ export function InstallDocsPage() {
         <CodeBlock
           className="mt-3"
           label="text"
-          code={`registry/components/<your-slug>/
+          code={t(
+            `registry/components/<your-slug>/
 ├── meta.ts      # 名称、分类、Props、AI 检索词与注意事项
 ├── index.tsx    # 独立 React 组件本体（零站点耦合）
 └── demo.tsx     # 展示站里的可交互试玩用例
 
 # 然后运行一次构建，展示站 + shadcn Registry + AI Skill 静态目录全部自动更新：
-npm run registry:build`}
+npm run registry:build`,
+            `registry/components/<your-slug>/
+├── meta.ts      # Name, category, props, discovery terms, and caveats
+├── index.tsx    # Standalone React component (zero site coupling)
+└── demo.tsx     # Interactive playground demo for the showcase
+
+# Rebuild once to update the site, shadcn Registry, and AI Skill static index:
+npm run registry:build`,
+          )}
         />
       </section>
     </article>

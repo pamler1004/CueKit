@@ -6,27 +6,26 @@ import { SiteLink } from "@/components/shell/site-link";
 import { cn } from "@/lib/utils";
 
 export function SiteFooter() {
-  const { t, locale, toggleLocale, theme, toggleTheme, navigate } = useApp();
+  const { t, locale, toggleLocale, theme, toggleTheme } = useApp();
 
   return (
     <footer className="border-t border-border/55 bg-background">
       <div className="mx-auto max-w-[1360px] px-4 py-10 sm:px-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <button
-            type="button"
-            onClick={() => navigate("/")}
-            className="inline-flex w-fit cursor-pointer items-center gap-2.5 text-[15px] font-semibold tracking-tight text-foreground"
+          <SiteLink
+            href="/"
+            className="inline-flex min-h-8 w-fit items-center gap-2.5 rounded-lg text-[15px] font-semibold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             <CueKitMark className="size-7" />
             <span>CueKit</span>
-          </button>
+          </SiteLink>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
             <a
               href="https://github.com/pamler1004/CueKit"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-md transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
               <Github aria-hidden="true" className="size-3.5" />
               <span>GitHub</span>
@@ -34,7 +33,7 @@ export function SiteFooter() {
 
             <SiteLink
               href="/docs/install"
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-md transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
               <BookOpen aria-hidden="true" className="size-3.5" />
               <span className="inline-block">{t("安装指南", "Docs")}</span>
@@ -42,7 +41,7 @@ export function SiteFooter() {
 
             <SiteLink
               href="/docs/ai"
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-md transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
               <Sparkles aria-hidden="true" className="size-3.5" />
               <span className="inline-block">{t("AI Skill", "AI Skill")}</span>
@@ -52,7 +51,7 @@ export function SiteFooter() {
               type="button"
               onClick={toggleLocale}
               aria-label={locale === "zh" ? "Switch to English" : "切换为中文"}
-              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-border/80 bg-card/70 px-2.5 text-[11px] font-medium transition-colors hover:border-foreground/25 hover:text-foreground"
+              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border/80 bg-card/70 px-2.5 text-[11px] font-medium transition-colors hover:border-foreground/25 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
               <span className={cn(locale === "en" ? "font-semibold text-foreground" : "opacity-60")}>
                 EN
@@ -70,7 +69,7 @@ export function SiteFooter() {
               onFocus={warmCueIrisTheme}
               onClick={(event) => toggleTheme(event.currentTarget)}
               aria-label={t("切换明暗主题", "Toggle theme")}
-              className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full border border-border/80 bg-card/70 text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border/80 bg-card/70 text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
               {theme === "dark" ? (
                 <Moon aria-hidden="true" className="size-3.5" />
@@ -81,22 +80,20 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col gap-2 border-t border-border/40 pt-5 text-[11.5px] text-muted-foreground/80 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-3 border-t border-border/40 pt-5 text-[11.5px] text-muted-foreground/80 sm:flex-row sm:items-center sm:justify-between">
           <span>
             © {new Date().getFullYear()} CueKit.{" "}
             {t("100% 原创开源 · MIT 协议。", "Open source, MIT License.")}
           </span>
 
-          <div className="flex flex-wrap items-center gap-3 font-mono text-[10.5px]">
-            <a href="/ai/search-index.json" target="_blank" rel="noreferrer" className="hover:text-foreground">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10.5px]">
+            <a href="/ai/search-index.json" target="_blank" rel="noreferrer" className="inline-flex min-h-7 items-center rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
               /ai/search-index.json
             </a>
-            <span aria-hidden="true" className="opacity-35">·</span>
-            <a href="/r/registry.json" target="_blank" rel="noreferrer" className="hover:text-foreground">
+            <a href="/r/registry.json" target="_blank" rel="noreferrer" className="inline-flex min-h-7 items-center rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
               /r/registry.json
             </a>
-            <span aria-hidden="true" className="opacity-35">·</span>
-            <a href="/llms.txt" target="_blank" rel="noreferrer" className="hover:text-foreground">
+            <a href="/llms.txt" target="_blank" rel="noreferrer" className="inline-flex min-h-7 items-center rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
               /llms.txt
             </a>
           </div>

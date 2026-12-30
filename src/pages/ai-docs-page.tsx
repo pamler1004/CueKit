@@ -6,13 +6,32 @@ export function AiDocsPage() {
   const { t } = useApp();
 
   const endpoints = [
-    { path: "/ai/search-index.json", desc: t("轻量任务索引（不含源码，按用途词快速推荐 1–3 个候选）", "Compact task index (no source code, fast intent matching)") },
-    { path: "/ai/catalog.json", desc: t("完整组件目录与元信息", "Full component catalog metadata") },
-    { path: "/ai/components/{slug}.json", desc: t("单组件详情、Props、注意事项与源码包地址", "Per-component details, props, caveat, and package ref") },
-    { path: "/ai/packages/{slug}/react.json", desc: t("单组件完整 React 源码 + SHA-256 校验值", "Complete React source bundle with SHA-256 checksums") },
-    { path: "/.well-known/skills/index.json", desc: t("AI 编程工具 Skill 自动发现入口", "Standard Agent Skill discovery endpoint") },
-    { path: "/llms.txt", desc: t("面向大模型的纯文本站内索引", "Plain-text index for LLM crawlers and agents") },
+    { path: "/ai/search-index.json", linkable: true, desc: t("轻量任务索引（不含源码，按用途词快速推荐 1–3 个候选）", "Compact task index (no source code, fast intent matching)") },
+    { path: "/ai/catalog.json", linkable: true, desc: t("完整组件目录与元信息", "Full component catalog metadata") },
+    { path: "/ai/components/{slug}.json", linkable: false, desc: t("单组件详情、Props、注意事项与源码包地址", "Per-component details, props, caveat, and package ref") },
+    { path: "/ai/packages/{slug}/react.json", linkable: false, desc: t("单组件完整 React 源码 + SHA-256 校验值", "Complete React source bundle with SHA-256 checksums") },
+    { path: "/.well-known/skills/index.json", linkable: true, desc: t("AI 编程工具 Skill 自动发现入口", "Standard Agent Skill discovery endpoint") },
+    { path: "/llms.txt", linkable: true, desc: t("面向大模型的纯文本站内索引", "Plain-text index for LLM crawlers and agents") },
   ];
+
+  const cliCode = t(
+    `# 按用途推荐 1–3 个候选
+node integrations/skills/cuekit/scripts/cuekit.mjs recommend "AI 思考状态反馈" --limit 3
+
+# 查看依赖与接入注意事项
+node integrations/skills/cuekit/scripts/cuekit.mjs show thinking-pill
+
+# 校验 SHA-256 并写入目标项目
+node integrations/skills/cuekit/scripts/cuekit.mjs pull thinking-pill --out src/components/cuekit`,
+    `# Recommend 1–3 candidates by intent
+node integrations/skills/cuekit/scripts/cuekit.mjs recommend "AI thinking feedback" --limit 3
+
+# Inspect dependencies and integration caveats
+node integrations/skills/cuekit/scripts/cuekit.mjs show thinking-pill
+
+# Verify SHA-256 and pull into your project
+node integrations/skills/cuekit/scripts/cuekit.mjs pull thinking-pill --out src/components/cuekit`,
+  );
 
   return (
     <article className="mx-auto max-w-3xl pb-24">
@@ -22,7 +41,7 @@ export function AiDocsPage() {
         </h1>
         <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
           {t(
-            "借鉴 LeiBox 的零后端静态目录设计：不需要部署数据库、不需要 MCP Server、不需要 API Key。部署静态站后，所有安装了 CueKit Skill 的 AI 编程工具都会实时读取最新组件目录。",
+            "纯静态零后端目录设计：不需要部署数据库、不需要 MCP Server、不需要 API Key。部署静态站后，所有安装了 CueKit Skill 的 AI 编程工具都会实时读取最新组件目录。",
             "Zero-backend static discovery: no database, no MCP server, no API keys. Any agent with the CueKit Skill reads the live static index and pulls verified source files directly into your project.",
           )}
         </p>
@@ -48,14 +67,7 @@ export function AiDocsPage() {
         <CodeBlock
           className="mt-3"
           label="sh"
-          code={`# 按用途推荐 1–3 个候选
-node integrations/skills/cuekit/scripts/cuekit.mjs recommend "AI 思考状态反馈" --limit 3
-
-# 查看依赖与接入注意事项
-node integrations/skills/cuekit/scripts/cuekit.mjs show thinking-pill
-
-# 校验 SHA-256 并写入目标项目
-node integrations/skills/cuekit/scripts/cuekit.mjs pull thinking-pill --out src/components/cuekit`}
+          code={cliCode}
         />
       </section>
 
@@ -64,20 +76,37 @@ node integrations/skills/cuekit/scripts/cuekit.mjs pull thinking-pill --out src/
           {t("3. 实时静态端点", "3. Static Endpoints")}
         </h2>
         <p className="cuekit-telemetry mt-1.5 text-xs text-muted-foreground">
-          Total: {REGISTERED_COMPONENTS.length} · Revision: <code>{REGISTRY_REVISION.slice(0, 16)}</code>
+          {t(
+            `共 ${REGISTERED_COMPONENTS.length} 个组件 · 修订版：`,
+            `Total: ${REGISTERED_COMPONENTS.length} · Revision: `,
+          )}
+          <code>{REGISTRY_REVISION.slice(0, 16)}</code>
         </p>
         <div className="cuekit-exhibit-slot mt-4 overflow-x-auto rounded-xl px-3 sm:px-4">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-border/50 text-muted-foreground">
               <tr>
-                <th className="py-2.5 pr-4 font-medium">Endpoint</th>
+                <th className="py-2.5 pr-4 font-medium">{t("端点", "Endpoint")}</th>
                 <th className="py-2.5 pl-4 font-medium">{t("用途", "Purpose")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/35">
               {endpoints.map((ep) => (
                 <tr key={ep.path}>
-                  <td className="py-3 pr-4 font-mono text-foreground">{ep.path}</td>
+                  <td className="py-3 pr-4 font-mono text-foreground">
+                    {ep.linkable ? (
+                      <a
+                        href={ep.path}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-sm underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                      >
+                        {ep.path}
+                      </a>
+                    ) : (
+                      ep.path
+                    )}
+                  </td>
                   <td className="py-3 pl-4 text-muted-foreground">{ep.desc}</td>
                 </tr>
               ))}

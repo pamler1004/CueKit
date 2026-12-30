@@ -135,7 +135,7 @@ export function HomePage() {
   ];
 
   return (
-    <main className="mx-auto max-w-[1360px] px-4 pb-24 pt-7 sm:px-8 sm:pt-8">
+    <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1360px] px-4 pb-24 pt-7 sm:px-8 sm:pt-8">
       {/* 1. Centered Monumental Optical Hero */}
       <section className="mx-auto flex max-w-3xl flex-col items-center text-center">
         <p className="cuekit-telemetry text-[11.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
@@ -153,7 +153,7 @@ export function HomePage() {
           {t("让每一次 AI 响应，\n都有恰到好处的反馈", "Tactile cues for\nAI interfaces.")}
         </h1>
 
-        <p className="mt-4 max-w-[34rem] text-pretty text-[15.5px] leading-relaxed text-muted-foreground sm:text-[17px]">
+        <p className="mt-4 max-w-[36rem] text-balance text-[15.5px] leading-relaxed text-muted-foreground sm:text-[17px]">
           {t(
             "为 AI 界面设计的开源 React + Tailwind 组件库，支持在线试玩和按需安装。",
             "An open-source React & Tailwind component library for building tactile AI interfaces.",
@@ -213,11 +213,11 @@ export function HomePage() {
 
           <div className="flex items-center gap-4">
             <span className="hidden cuekit-telemetry text-[11.5px] font-semibold tracking-[0.13em] text-muted-foreground sm:inline">
-              FRAME 01/{totalCount} &nbsp;→&nbsp; 04/{totalCount}
+              {t(`展品 01/${totalCount}  →  04/${totalCount}`, `FRAME 01/${totalCount}  →  04/${totalCount}`)}
             </span>
             <SiteLink
               href="/components"
-              className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
               <span className="inline-block">{t("查看全部", "View all")}</span>
               <ArrowRight aria-hidden="true" className="size-3.5" />
@@ -258,7 +258,7 @@ export function HomePage() {
                 </div>
 
                 <div className="cuekit-exhibit-stage cuekit-stage-grid flex min-h-[244px] min-w-0 items-center justify-center rounded-[18px] p-4 sm:p-5 text-foreground">
-                  <LazyDemoStage entry={entry} compact locale={locale} />
+                  <LazyDemoStage entry={entry} compact eager locale={locale} />
                 </div>
               </article>
             );
@@ -273,7 +273,7 @@ export function HomePage() {
               <SiteLink
                 key={cat.id}
                 href={catalogHref({ category: cat.id })}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border/65 bg-card/50 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-foreground/25 hover:bg-card hover:text-foreground"
+                className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border/65 bg-card/50 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-foreground/25 hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <span className="cuekit-optical-label">{cat.label[locale]}</span>
                 <span className="cuekit-telemetry text-[10.5px] opacity-65">{count}</span>

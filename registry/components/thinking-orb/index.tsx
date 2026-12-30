@@ -239,6 +239,8 @@ export function ThinkingOrb({
       schedule();
     };
     invalidate.current = schedule;
+    // Render one initial frame immediately so off-screen/initial captures are never blank.
+    draw(performance.now());
     const visibility = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       sync();

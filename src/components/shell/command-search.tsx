@@ -1,148 +1,155 @@
 import * as React from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Search, Sparkles } from "lucide-react";
+import { Dialog } from "@base-ui/react/dialog";
+import { ArrowRight, Search, X } from "lucide-react";
 import { REGISTERED_COMPONENTS } from "@/generated/registry";
 import { useApp } from "@/context/app-context";
-import { MENU_POPUP_MOTION } from "@/lib/motion-config";
+import { cn } from "@/lib/utils";
+
+const SEARCH_ENTRIES = REGISTERED_COMPONENTS.map((entry) => {
+  const { meta } = entry;
+  const names = [meta.slug, meta.name.zh, meta.name.en].map((part) => part.toLowerCase());
+  const searchable = [...names, meta.description.zh, meta.description.en, ...meta.discovery.searchTerms, ...meta.discovery.useCases]
+    .join(" ")
+    .toLowerCase();
+  return { entry, names, searchable };
+});
 
 export function CommandSearch() {
   const { searchOpen, setSearchOpen, locale, t, navigate } = useApp();
   const [query, setQuery] = React.useState("");
   const [selectedIndex, setSelectedIndex] = React.useState(0);
   const inputRef = React.useRef<HTMLInputElement>(null);
-  const reduced = Boolean(useReducedMotion());
+  const selectedRef = React.useRef<HTMLDivElement>(null);
+  const keyboardSelection = React.useRef(false);
+  const listId = React.useId();
 
   const results = React.useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return REGISTERED_COMPONENTS;
-    return REGISTERED_COMPONENTS.filter(({ meta }) => {
-      const haystack = [
-        meta.slug,
-        meta.name.zh,
-        meta.name.en,
-        meta.description.zh,
-        meta.description.en,
-        ...meta.discovery.searchTerms,
-        ...meta.discovery.useCases,
-      ]
-        .join(" ")
-        .toLowerCase();
-      return q.split(/\s+/).every((word) => haystack.includes(word));
-    });
+    const words = q.split(/\s+/);
+    return SEARCH_ENTRIES.filter(({ searchable }) => words.every((word) => searchable.includes(word)))
+      .map(({ entry, names }) => ({
+        entry,
+        rank: names.includes(q) ? 0 : names.some((name) => name.startsWith(q)) ? 1
+          : names.some((name) => name.includes(q)) ? 2 : 3,
+      }))
+      .sort((a, b) => a.rank - b.rank)
+      .map(({ entry }) => entry);
   }, [query]);
-
-  React.useEffect(() => {
-    setSelectedIndex(0);
-  }, [query, searchOpen]);
 
   React.useEffect(() => {
     if (!searchOpen) {
       setQuery("");
-      return;
+      setSelectedIndex(0);
+      keyboardSelection.current = false;
     }
-    const id = window.setTimeout(() => inputRef.current?.focus(), 20);
-    return () => window.clearTimeout(id);
   }, [searchOpen]);
 
-  const choose = (slug: string) => {
+  React.useLayoutEffect(() => {
+    if (searchOpen && keyboardSelection.current) {
+      selectedRef.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [searchOpen, selectedIndex, results]);
+
+  function choose(slug: string) {
     setSearchOpen(false);
     navigate(`/components/${slug}`);
-  };
+  }
+
+  const selected = results[selectedIndex];
+  const optionId = (slug: string) => `${listId}-${slug}`;
+  const searchLabel = t("搜索组件", "Search components");
 
   return (
-    <AnimatePresence>
-      {searchOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[14vh]"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t("搜索组件", "Search components")}
+    <Dialog.Root open={searchOpen} onOpenChange={setSearchOpen}>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-40 bg-background/60 backdrop-blur-xs transition-opacity duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none" />
+        <Dialog.Popup
+          initialFocus={inputRef}
+          className="fixed top-[min(12dvh,7rem)] left-1/2 z-50 flex max-h-[calc(100dvh-min(12dvh,7rem)-1rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 flex-col overflow-hidden rounded-2xl bg-card text-card-foreground shadow-[0_24px_64px_rgba(0,0,0,0.2)] ring-1 ring-foreground/10 transition-[opacity,transform,translate] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] data-starting-style:-translate-y-1 data-starting-style:opacity-0 data-ending-style:-translate-y-1 data-ending-style:opacity-0 motion-reduce:transition-none"
         >
-          <motion.div
-            initial={reduced ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={reduced ? undefined : { opacity: 0 }}
-            transition={{ duration: 0.16 }}
-            onClick={() => setSearchOpen(false)}
-            className="fixed inset-0 bg-background/60 backdrop-blur-xs"
-          />
-
-          <motion.div
-            initial={reduced ? false : MENU_POPUP_MOTION.closed}
-            animate={{ ...MENU_POPUP_MOTION.open, transition: reduced ? { duration: 0 } : MENU_POPUP_MOTION.enter }}
-            exit={{ ...MENU_POPUP_MOTION.closed, transition: reduced ? { duration: 0 } : MENU_POPUP_MOTION.exit }}
-            className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl bg-card shadow-[0_24px_64px_rgba(0,0,0,0.16)] ring-1 ring-foreground/[0.08] dark:shadow-[0_24px_64px_rgba(0,0,0,0.55)]"
-          >
-            <div className="flex items-center gap-2.5 border-b border-border/40 px-4 py-3">
-              <Search className="size-4 text-muted-foreground" />
-              <input
-                ref={inputRef}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") setSearchOpen(false);
-                  if (e.key === "ArrowDown") {
-                    e.preventDefault();
-                    setSelectedIndex((i) => (results.length ? (i + 1) % results.length : 0));
-                  }
-                  if (e.key === "ArrowUp") {
-                    e.preventDefault();
-                    setSelectedIndex((i) => (results.length ? (i - 1 + results.length) % results.length : 0));
-                  }
-                  if (e.key === "Enter" && results[selectedIndex]) {
-                    choose(results[selectedIndex].meta.slug);
-                  }
-                }}
-                placeholder={t("按用途或名称搜索（如：思考、推理、工具、输入框）", "Search by intent or name...")}
-                className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
-              />
-              <kbd className="rounded-md bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                ESC
-              </kbd>
-            </div>
-
-            <div className="max-h-80 overflow-y-auto p-1.5">
-              {results.length === 0 ? (
-                <div className="px-4 py-10 text-center text-sm text-muted-foreground">
-                  {t("没有找到匹配组件，试试更短的关键词。", "No matching components found.")}
+          <Dialog.Title className="sr-only">{searchLabel}</Dialog.Title>
+          <div className="flex shrink-0 items-center gap-2 border-b border-border/40 px-3 py-2 sm:px-4">
+            <Search aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            <input
+              ref={inputRef}
+              role="combobox"
+              aria-label={searchLabel}
+              aria-autocomplete="list"
+              aria-expanded="true"
+              aria-controls={listId}
+              aria-activedescendant={selected ? optionId(selected.meta.slug) : undefined}
+              autoComplete="off"
+              value={query}
+              onChange={(event) => {
+                keyboardSelection.current = true;
+                setQuery(event.target.value);
+                setSelectedIndex(0);
+              }}
+              onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                  event.preventDefault();
+                  if (!results.length) return;
+                  const delta = event.key === "ArrowDown" ? 1 : -1;
+                  keyboardSelection.current = true;
+                  setSelectedIndex((index) => (index + delta + results.length) % results.length);
+                } else if (event.key === "Enter" && selected) {
+                  event.preventDefault();
+                  choose(selected.meta.slug);
+                }
+              }}
+              placeholder={t("按用途或名称搜索…", "Search by intent or name…")}
+              className="h-9 min-w-0 flex-1 bg-transparent text-base text-foreground placeholder:text-muted-foreground/75 focus:outline-none sm:text-sm"
+            />
+            <Dialog.Close
+              aria-label={t("关闭搜索", "Close search")}
+              title={t("关闭搜索（Esc）", "Close search (Esc)")}
+              className="grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <X aria-hidden="true" className="size-4" />
+            </Dialog.Close>
+          </div>
+          <div id={listId} role="listbox" aria-label={t("匹配的组件", "Matching components")} className="min-h-0 max-h-[23rem] overflow-y-auto overscroll-contain p-1.5">
+            {results.map(({ meta }, index) => {
+              const active = index === selectedIndex;
+              return (
+                <div
+                  key={meta.slug}
+                  id={optionId(meta.slug)}
+                  ref={active ? selectedRef : undefined}
+                  role="option"
+                  aria-selected={active}
+                  onPointerMove={(event) => {
+                    if (event.pointerType !== "mouse") return;
+                    keyboardSelection.current = false;
+                    setSelectedIndex(index);
+                  }}
+                  onClick={() => choose(meta.slug)}
+                  className={cn(
+                    "flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left",
+                    active ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/60",
+                  )}
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex min-w-0 items-baseline gap-2">
+                      <span className="min-w-0 truncate text-sm font-medium text-foreground">{meta.name[locale]}</span>
+                      <span className="hidden min-w-0 truncate font-mono text-[11px] text-muted-foreground sm:inline">{meta.slug}</span>
+                    </div>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">{meta.description[locale]}</p>
+                  </div>
+                  <ArrowRight aria-hidden="true" className="size-3.5 shrink-0 opacity-60" />
                 </div>
-              ) : (
-                results.map(({ meta }, index) => {
-                  const selected = index === selectedIndex;
-                  return (
-                    <button
-                      key={meta.slug}
-                      type="button"
-                      onMouseEnter={() => setSelectedIndex(index)}
-                      onClick={() => choose(meta.slug)}
-                      className={[
-                        "flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
-                        selected ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/60",
-                      ].join(" ")}
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <Sparkles className="size-3.5 shrink-0 text-foreground/70" />
-                          <span className="truncate text-sm font-medium text-foreground">
-                            {meta.name[locale]}
-                          </span>
-                          <span className="font-mono text-[11px] text-muted-foreground">
-                            {meta.slug}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 truncate pl-5.5 text-xs text-muted-foreground">
-                          {meta.description[locale]}
-                        </p>
-                      </div>
-                      <ArrowRight className="size-3.5 shrink-0 opacity-60" />
-                    </button>
-                  );
-                })
-              )}
-            </div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+              );
+            })}
+          </div>
+          {!results.length && (
+            <p role="status" className="px-4 py-8 text-center text-sm text-muted-foreground">
+              {t("没有找到匹配组件，试试更短的关键词。", "No matching components found.")}
+            </p>
+          )}
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
