@@ -1,6 +1,6 @@
 # CueKit 项目进度记录
 
-> 最后更新：2027-01-18 · 线上版本记录为 `v0.6.0`（72 个组件）。本地候选包含 80 个组件、交互首页和摄影展简报试玩流程。
+> 最后更新：2027-01-18（北京时间）· Cloudflare Pages 生产环境已部署 80 个组件、交互首页及摄影展简报试玩，构建提交为 `cd52b5f`。
 
 ## 总体进度仪表盘
 
@@ -24,6 +24,7 @@
 - 首页改为双栏首屏。右侧预览可点选四个任务阶段，场景照片与状态反馈随之切换；为减弱动效设置提供静态呈现。
 - 从首页、顶栏或组件库打开 `/workflows`。用示例资料完成收件、补问、校对、版本对照和采用，可在 15 秒内撤销采用，也可下载当前版本的 Markdown。
 - 新增 `agent-clarification-card`、`pending-task-inbox`、`citation-review-strip`、`artifact-version-compare` 和 `undo-action-notice`。
+- 生产部署已核验。主站与部署快照均提供同一构建，Registry 和 AI 索引各 80 项。线上实测完成补问、校对、版本采用、撤销及 Markdown 下载。 [主站](https://cuekit-ddi.pages.dev/) · [部署快照](https://56945b38.cuekit-ddi.pages.dev/)
 
 ### 2027-01-18 · 画廊浏览与 AI 工作流补齐（72 → 75 组件）
 
