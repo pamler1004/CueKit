@@ -6,23 +6,19 @@ import { warmCueIrisTheme } from "@/lib/motion/theme-transitions";
 import { SiteLink } from "@/components/shell/site-link";
 import { cn } from "@/lib/utils";
 
-export function CueKitMark({ className = "size-6" }: { className?: string }) {
+export function CueKitMark({ className = "size-[26px]" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
-      <circle cx="16" cy="16" r="14.5" className="fill-foreground" />
-      <polygon
-        points="16,10.6 20.7,13.3 20.7,18.7 16,21.4 11.3,18.7 11.3,13.3"
-        className="fill-background"
-      />
-      <g className="stroke-background" strokeWidth="1.9" strokeLinecap="round">
-        <line x1="16" y1="10.6" x2="24.5" y2="5.7" />
-        <line x1="20.7" y1="13.3" x2="29.4" y2="18.3" />
-        <line x1="20.7" y1="18.7" x2="20.7" y2="28.6" />
-        <line x1="16" y1="21.4" x2="7.5" y2="26.3" />
-        <line x1="11.3" y1="18.7" x2="2.6" y2="13.7" />
-        <line x1="11.3" y1="13.3" x2="11.3" y2="3.4" />
-      </g>
-    </svg>
+    <img
+      src="/brand/cuekit-mark.webp"
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      decoding="async"
+      className={cn(
+        "shrink-0 select-none object-contain drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.18)] dark:drop-shadow-[0_1px_2.5px_rgba(0,0,0,0.55)]",
+        className,
+      )}
+    />
   );
 }
 
@@ -66,7 +62,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
             onClick={() => navigate("/")}
             className="inline-flex cursor-pointer items-center gap-2.5 text-[15px] font-semibold tracking-tight text-foreground"
           >
-            <CueKitMark className="size-[22px]" />
+            <CueKitMark className="size-[26px]" />
             <span>CueKit</span>
           </button>
         </div>

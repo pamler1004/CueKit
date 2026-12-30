@@ -47,21 +47,6 @@ function readInitialRoute(): string {
   return normalizeRoutePath(window.location.pathname || "/");
 }
 
-function syncDynamicFavicon(theme: Theme) {
-  const isDark = theme === "dark";
-  const bg = isDark ? "%23f5f5f3" : "%23141414";
-  const fg = isDark ? "%23141414" : "%23f5f5f3";
-  const svg = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='${bg}'/><polygon points='16,10.5 20.8,13.25 20.8,18.75 16,21.5 11.2,18.75 11.2,13.25' fill='${fg}'/><g stroke='${fg}' stroke-width='1.8' stroke-linecap='round'><line x1='16' y1='10.5' x2='24.5' y2='5.6'/><line x1='20.8' y1='13.25' x2='29.5' y2='18.2'/><line x1='20.8' y1='18.75' x2='20.8' y2='28.6'/><line x1='16' y1='21.5' x2='7.5' y2='26.4'/><line x1='11.2' y1='18.75' x2='2.5' y2='13.8'/><line x1='11.2' y1='13.25' x2='11.2' y2='3.4'/></g></svg>`;
-  let link = document.querySelector<HTMLLinkElement>("link[rel='icon']");
-  if (!link) {
-    link = document.createElement("link");
-    link.rel = "icon";
-    link.type = "image/svg+xml";
-    document.head.appendChild(link);
-  }
-  link.href = svg;
-}
-
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = React.useState<Locale>(() => {
     try {
@@ -120,10 +105,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     },
     [commitTheme],
   );
-
-  React.useEffect(() => {
-    syncDynamicFavicon(theme);
-  }, [theme]);
 
   const navigate = React.useCallback((
     to: string,

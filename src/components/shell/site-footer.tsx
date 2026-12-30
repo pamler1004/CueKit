@@ -18,7 +18,7 @@ export function SiteFooter() {
             onClick={() => navigate("/")}
             className="inline-flex w-fit cursor-pointer items-center gap-2.5 text-[15px] font-semibold tracking-tight text-foreground"
           >
-            <CueKitMark className="size-6" />
+            <CueKitMark className="size-7" />
             <span>CueKit</span>
           </button>
 
