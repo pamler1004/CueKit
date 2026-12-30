@@ -45,13 +45,13 @@ export default function TactileSwitchDemo({
   }
 
   return (
-    <div className="flex w-full max-w-md flex-col items-center gap-5 px-4">
+    <div className="flex w-full max-w-md flex-col items-center gap-5">
       <div className="w-full space-y-3">
         <TactileSwitch checked={thinking} onCheckedChange={setThinking} label={t.thinking} description={t.thinkingPlay} />
         <TactileSwitch checked={webSearch} onCheckedChange={setWebSearch} label={t.search} description={t.searchPlay} />
       </div>
 
-      <div className="flex items-center gap-5 rounded-full border border-border/80 bg-card px-5 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <div className="flex max-w-full flex-wrap items-center justify-center gap-3 rounded-2xl border border-border/70 bg-card px-3.5 py-2.5 sm:gap-5 sm:rounded-full sm:px-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
         <span className="text-[13px] text-muted-foreground">{t.sizes}</span>
         <TactileSwitch size="sm" defaultChecked ariaLabel={t.sizeNames.sm} />
         <TactileSwitch size="md" defaultChecked ariaLabel={t.sizeNames.md} />

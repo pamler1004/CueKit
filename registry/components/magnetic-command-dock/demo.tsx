@@ -53,14 +53,14 @@ export default function MagneticCommandDockDemo({
 
   if (compact) {
     return (
-      <div className="flex items-center justify-center pt-5">
+      <div className="flex w-full min-w-0 items-center justify-center pt-5">
         <MagneticCommandDock items={copy.items} ariaLabel={copy.ariaLabel} activeId="reason" />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col items-center gap-6 px-4 pt-6">
+    <div className="flex w-full min-w-0 flex-col items-center gap-6 pt-6">
       <MagneticCommandDock
         items={copy.items}
         ariaLabel={copy.ariaLabel}

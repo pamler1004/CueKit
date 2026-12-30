@@ -225,7 +225,7 @@ export function MemoryChipVault({
         </span>
       </div>
 
-      <div className="flex items-center gap-1 overflow-x-auto px-3 pb-2.5" role="group" aria-label={t.title}>
+      <div className="flex flex-wrap items-center gap-1 px-3 pb-2.5" role="group" aria-label={t.title}>
         {[null, ...categories].map((item) => {
           const active = category === item;
           const count = item === null ? memories.length : memories.filter((memory) => memory.category === item).length;

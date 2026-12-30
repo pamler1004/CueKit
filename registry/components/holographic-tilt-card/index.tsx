@@ -1,14 +1,25 @@
 "use client";
 
-import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useSyncExternalStore, type PointerEvent, type ReactNode } from "react";
 import {
   motion,
   useMotionTemplate,
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
 } from "motion/react";
+
+const reduceMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function observeReducedMotion(notify: () => void) {
+  const preference = window.matchMedia(reduceMotionQuery);
+  preference.addEventListener("change", notify);
+  return () => preference.removeEventListener("change", notify);
+}
+
+function readReducedMotion() {
+  return window.matchMedia(reduceMotionQuery).matches;
+}
 
 export type HolographicFoilVariant = "pearl" | "titanium" | "prism";
 
@@ -23,7 +34,7 @@ export interface HolographicTiltCardProps {
   children?: ReactNode;
   /** Foil optical finish. */
   foilVariant?: HolographicFoilVariant;
-  /** Maximum 3D tilt angle in degrees (clamped to 0–5°). */
+  /** Maximum 3D tilt angle in degrees (clamped to 0–3.5°). */
   maxTilt?: number;
   /** Glare sheen opacity multiplier (0–1). */
   glareIntensity?: number;
@@ -31,7 +42,7 @@ export interface HolographicTiltCardProps {
 }
 
 const TILT_SPRING = { stiffness: 360, damping: 32, mass: 0.7 };
-const MAX_TILT_CEILING = 5;
+const MAX_TILT_CEILING = 3.5;
 const RIM_MASK = "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)";
 
 export function HolographicTiltCard({
@@ -48,7 +59,7 @@ export function HolographicTiltCard({
   glareIntensity = 0.85,
   className = "",
 }: HolographicTiltCardProps) {
-  const reduced = Boolean(useReducedMotion());
+  const reduced = useSyncExternalStore(observeReducedMotion, readReducedMotion, () => true);
   const rectRef = useRef<DOMRect | null>(null);
   const finePointerRef = useRef(true);
 

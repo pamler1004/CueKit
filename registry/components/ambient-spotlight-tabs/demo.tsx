@@ -173,7 +173,7 @@ export default function AmbientSpotlightTabsDemo({
   const step = (delta: number) => setValue(ORDER[(idx + delta + ORDER.length) % ORDER.length]);
 
   return (
-    <div className="flex w-full max-w-[440px] flex-col items-center gap-4 px-4">
+    <div className="flex w-full max-w-[440px] flex-col items-center gap-4">
       <AmbientSpotlightTabs
         tabs={tabs}
         value={value}
@@ -202,7 +202,7 @@ export default function AmbientSpotlightTabsDemo({
         </button>
 
         <span className="inline-flex h-8 items-center rounded-full bg-muted px-3.5 font-mono text-[12px] tabular-nums text-muted-foreground">
-          {value}
+          {t.tabs[value]}
         </span>
       </div>
 

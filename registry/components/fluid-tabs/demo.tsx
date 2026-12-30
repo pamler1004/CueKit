@@ -39,7 +39,7 @@ const COPY = {
       off: "关",
     },
     controls: { previous: "上一个", next: "下一个" },
-    readout: "onValueChange →",
+    readout: "当前",
     hint: "方向键切换，鼠标划过看指示器延展",
   },
   en: {
@@ -78,7 +78,7 @@ const COPY = {
       off: "Off",
     },
     controls: { previous: "Previous", next: "Next" },
-    readout: "onValueChange →",
+    readout: "Active",
     hint: "Use arrow keys to switch; hover to see the indicator stretch",
   },
 } as const;
@@ -217,9 +217,9 @@ export default function FluidTabsDemo({
     "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-[13px] text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96]";
 
   return (
-    <div className="flex w-full max-w-[440px] flex-col items-center gap-4">
-      <FluidTabs tabs={tabs} value={value} onValueChange={(next) => setValue(next as TabKey)} ariaLabel={t.a11y} />
-      <div className="flex items-center gap-2">
+    <div className="flex w-full min-w-0 max-w-[440px] flex-col items-center gap-4">
+      <FluidTabs tabs={tabs} value={value} onValueChange={(next) => setValue(next as TabKey)} ariaLabel={t.a11y} className="w-full" />
+      <div className="flex flex-wrap items-center justify-center gap-2">
         <button type="button" onClick={() => step(-1)} className={buttonClass}>
           <ArrowLeft className="size-3.5" />
           {t.controls.previous}
@@ -230,7 +230,7 @@ export default function FluidTabsDemo({
         </button>
         <span className="inline-flex h-8 items-center rounded-full bg-muted px-3.5 font-mono text-xs text-muted-foreground">
           {t.readout}
-          <span className="ml-1.5 text-foreground">{value}</span>
+          <span className="ml-1.5 text-foreground">{t.tabs[value]}</span>
         </span>
       </div>
       <p className="text-xs text-muted-foreground/80">{t.hint}</p>

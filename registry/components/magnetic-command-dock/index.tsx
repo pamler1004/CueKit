@@ -5,12 +5,23 @@ import {
   AnimatePresence,
   motion,
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
   type MotionValue,
 } from "motion/react";
 import { Code2, Globe, Mic, Share, Sparkles, Wand2 } from "lucide-react";
+
+const reduceMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function observeReducedMotion(notify: () => void) {
+  const preference = window.matchMedia(reduceMotionQuery);
+  preference.addEventListener("change", notify);
+  return () => preference.removeEventListener("change", notify);
+}
+
+function readReducedMotion() {
+  return window.matchMedia(reduceMotionQuery).matches;
+}
 
 export interface DockCommandItem {
   id: string;
@@ -101,7 +112,7 @@ function DockIconButton({
         type="button"
         aria-label={item.label}
         aria-pressed={active}
-        style={{ width: size, height: size }}
+        style={{ width: reduced ? BASE_SIZE : size, height: reduced ? BASE_SIZE : size }}
         whileTap={reduced ? undefined : { scale: 0.9 }}
         onPointerEnter={() => setHovered(true)}
         onPointerLeave={() => setHovered(false)}
@@ -109,7 +120,7 @@ function DockIconButton({
         onBlur={() => setHovered(false)}
         onClick={() => onSelect?.(item)}
         className={[
-          "relative flex cursor-pointer items-center justify-center rounded-2xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "relative flex cursor-pointer items-center justify-center rounded-2xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @max-[330px]:size-[34px]! @max-[330px]:rounded-xl",
           active
             ? "border-foreground bg-foreground text-background shadow-sm"
             : "border-border/80 bg-background text-foreground/80 hover:border-foreground/30 hover:text-foreground",
@@ -135,33 +146,39 @@ export function MagneticCommandDock({
   className = "",
 }: MagneticCommandDockProps) {
   const mouseX = useMotionValue(Infinity);
-  const reduced = Boolean(useReducedMotion());
+  const reduced = React.useSyncExternalStore(observeReducedMotion, readReducedMotion, () => true);
+
+  React.useEffect(() => {
+    if (reduced) mouseX.jump(Infinity);
+  }, [reduced, mouseX]);
 
   return (
-    <div
-      role="toolbar"
-      aria-label={ariaLabel}
-      onPointerMove={(event) => {
-        if (event.pointerType === "mouse") mouseX.set(event.clientX);
-      }}
-      onPointerLeave={() => mouseX.set(Infinity)}
-      className={[
-        "inline-flex h-[62px] items-end gap-2 rounded-3xl border border-border/85 bg-card/90 px-3 pb-2.5 shadow-[0_8px_30px_rgba(0,0,0,0.06)] backdrop-blur-md dark:shadow-[0_8px_30px_rgba(0,0,0,0.35)]",
-        className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    >
-      {items.map((item) => (
-        <DockIconButton
-          key={item.id}
-          item={item}
-          mouseX={mouseX}
-          active={activeId === item.id}
-          reduced={reduced}
-          onSelect={onSelect}
-        />
-      ))}
+    <div className="@container flex w-full min-w-0 justify-center">
+      <div
+        role="toolbar"
+        aria-label={ariaLabel}
+        onPointerMove={(event) => {
+          if (event.pointerType === "mouse" && !reduced) mouseX.set(event.clientX);
+        }}
+        onPointerLeave={() => mouseX.set(Infinity)}
+        className={[
+          "inline-flex min-h-[62px] max-w-full flex-wrap items-end justify-center gap-2 rounded-3xl border border-border/85 bg-card/90 px-3 py-2.5 @max-[330px]:min-h-0 @max-[330px]:gap-1 @max-[330px]:px-2 @max-[250px]:gap-0.5 @max-[250px]:px-1.5 @max-[228px]:grid @max-[228px]:grid-cols-3 shadow-[0_8px_30px_rgba(0,0,0,0.06)] backdrop-blur-md dark:shadow-[0_8px_30px_rgba(0,0,0,0.35)]",
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        {items.map((item) => (
+          <DockIconButton
+            key={item.id}
+            item={item}
+            mouseX={mouseX}
+            active={activeId === item.id}
+            reduced={reduced}
+            onSelect={onSelect}
+          />
+        ))}
+      </div>
     </div>
   );
 }

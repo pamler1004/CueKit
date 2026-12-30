@@ -17,9 +17,9 @@ const COPY = {
     ],
     tiltLabel: "倾角上限",
     tilts: [
-      { value: 2.5, label: "微倾 2.5°" },
-      { value: 3.5, label: "均衡 3.5°" },
-      { value: 5, label: "饱满 5°" },
+      { value: 2, label: "微倾 2°" },
+      { value: 2.75, label: "均衡 2.75°" },
+      { value: 3.5, label: "饱满 3.5°" },
     ],
     chipStatus: "已验证签名",
     tier: "TIER-01",
@@ -39,9 +39,9 @@ const COPY = {
     ],
     tiltLabel: "Tilt cap",
     tilts: [
-      { value: 2.5, label: "Subtle 2.5°" },
-      { value: 3.5, label: "Balanced 3.5°" },
-      { value: 5, label: "Expressive 5°" },
+      { value: 2, label: "Subtle 2°" },
+      { value: 2.75, label: "Balanced 2.75°" },
+      { value: 3.5, label: "Expressive 3.5°" },
     ],
     chipStatus: "Verified signature",
     tier: "TIER-01",
@@ -67,7 +67,7 @@ function FoilEmblem() {
 export default function Demo({ compact = false, locale = "zh" }: { compact?: boolean; locale?: "zh" | "en" }) {
   const t = COPY[locale];
   const [foilVariant, setFoilVariant] = useState<HolographicFoilVariant>("pearl");
-  const [maxTilt, setMaxTilt] = useState<number>(3.5);
+  const [maxTilt, setMaxTilt] = useState<number>(2.75);
 
   const card = (
     <HolographicTiltCard

@@ -8,8 +8,8 @@ const COPY = {
     playLabel: "喝彩发布",
     hint: "点击或连点按钮，体验带空气阻力、重力与 3D 翻滚的克制微粒礼花",
     palettes: {
-      monochrome: "单色 Monochrome",
-      subtle: "香槟翡翠 Subtle",
+      monochrome: "单色",
+      subtle: "香槟翡翠",
     },
     densities: [
       { label: "轻盈 20", count: 20 },

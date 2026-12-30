@@ -37,7 +37,7 @@ Build a standalone React + Motion 3D tilt collector card with perspective: 900px
     { name: "footer", type: "ReactNode", description: { zh: "底部左侧说明信息。", en: "Footer metadata displayed beside the serial." } },
     { name: "children", type: "ReactNode", description: { zh: "卡片主体自定义内容插槽。", en: "Custom middle body content." } },
     { name: "foilVariant", type: "\"pearl\" | \"titanium\" | \"prism\"", defaultValue: "\"pearl\"", description: { zh: "镀层光效风格：珠光银、拉丝钛或微棱镜。", en: "Optical foil finish: pearl, titanium, or prism." } },
-    { name: "maxTilt", type: "number", defaultValue: "3.5", description: { zh: "最大 3D 倾角（度），钳制于 0°–5°。", en: "Maximum 3D tilt angle in degrees, clamped to 0–5°." } },
+    { name: "maxTilt", type: "number", defaultValue: "3.5", description: { zh: "最大 3D 倾角（度），范围限制为 0°–3.5°。", en: "Maximum 3D tilt angle in degrees, clamped to 0–3.5°." } },
     { name: "glareIntensity", type: "number", defaultValue: "0.85", description: { zh: "反光与高光不透明度系数（0–1）。", en: "Opacity multiplier for foil glare layers (0–1)." } },
     { name: "className", type: "string", description: { zh: "外层卡片的布局与宽度类。", en: "Layout and sizing classes for the outer card." } },
   ],

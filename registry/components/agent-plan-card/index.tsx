@@ -374,12 +374,12 @@ export function AgentPlanCard({
                       aria-label={`${t.checklist}: ${step.title}`}
                       onClick={() => toggleStep(step.id)}
                       className={[
-                        CHECKBOX_BASE,
-                        "cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
-                        enabled ? CHECKBOX_ON : "border-border bg-card hover:border-muted-foreground/60",
+                        "group/check -m-1.5 grid size-7 shrink-0 cursor-pointer place-items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
                       ].join(" ")}
                     >
-                      {enabled && <Check className="size-3 stroke-[3]" />}
+                      <span aria-hidden="true" className={[CHECKBOX_BASE, enabled ? CHECKBOX_ON : "border-border bg-card group-hover/check:border-muted-foreground/60"].join(" ")}>
+                        {enabled && <Check className="size-3 stroke-[3]" />}
+                      </span>
                     </button>
                   ) : (
                     <span aria-hidden="true" className={[CHECKBOX_BASE, enabled ? CHECKBOX_ON : "border-border bg-transparent"].join(" ")}>

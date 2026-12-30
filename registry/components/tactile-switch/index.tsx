@@ -1,7 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+
+const reduceMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function observeReducedMotion(notify: () => void) {
+  const preference = window.matchMedia(reduceMotionQuery);
+  preference.addEventListener("change", notify);
+  return () => preference.removeEventListener("change", notify);
+}
+
+function readReducedMotion() {
+  return window.matchMedia(reduceMotionQuery).matches;
+}
 
 export type TactileSwitchSize = "sm" | "md" | "lg";
 
@@ -45,7 +57,7 @@ export function TactileSwitch({
   const controlId = React.useId();
   const labelId = React.useId();
   const descId = React.useId();
-  const reduced = Boolean(useReducedMotion());
+  const reduced = React.useSyncExternalStore(observeReducedMotion, readReducedMotion, () => true);
 
   const isControlled = checked !== undefined;
   const isOn = isControlled ? checked : uncontrolled;
@@ -83,6 +95,7 @@ export function TactileSwitch({
         isOn
           ? "border-foreground bg-foreground"
           : "border-border/80 bg-muted shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] hover:border-border dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)]",
+        size === "sm" ? "after:absolute after:-inset-y-1 after:inset-x-0 after:content-['']" : "",
         disabled ? "cursor-not-allowed opacity-50" : "",
       ].join(" ")}
     >

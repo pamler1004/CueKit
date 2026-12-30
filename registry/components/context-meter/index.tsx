@@ -261,7 +261,7 @@ export function ContextMeter({
             role="group"
             aria-label={title}
             onKeyDown={handleTrackKeyDown}
-            onPointerLeave={() => setActive(null)}
+            onPointerLeave={(event) => { if (event.pointerType === "mouse") setActive(null); }}
             className="relative h-2.5 w-full rounded-full bg-muted"
           >
             {segments.map((segment, index) => {
@@ -280,7 +280,8 @@ export function ContextMeter({
                     segmentRefs.current[index] = element;
                   }}
                   aria-label={`${segment.label}: ${formatCount(segment.tokens)} ${unit}, ${share.toFixed(1)}%`}
-                  onPointerEnter={() => setActive(segment.key)}
+                  onPointerEnter={(event) => { if (event.pointerType === "mouse") setActive(segment.key); }}
+                  onClick={() => setActive(segment.key)}
                   onFocus={() => setActive(segment.key)}
                   onBlur={handleBlur}
                   initial={false}
@@ -348,11 +349,12 @@ export function ContextMeter({
                 <button
                   type="button"
                   aria-label={`${segment.label}: ${formatCount(segment.tokens)} ${unit}, ${shares[index].toFixed(1)}%`}
-                  onPointerEnter={() => setActive(segment.key)}
+                  onPointerEnter={(event) => { if (event.pointerType === "mouse") setActive(segment.key); }}
+                  onClick={() => setActive(segment.key)}
                   onFocus={() => setActive(segment.key)}
                   onBlur={handleBlur}
                   className={[
-                    "inline-flex h-6 cursor-default items-center gap-1.5 rounded-md px-1.5 text-[12px] outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
+                    "inline-flex min-h-7 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-[12px] outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
                     isActive ? "bg-muted" : "",
                   ]
                     .filter(Boolean)

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   AlertTriangle,
   Check,
@@ -11,6 +11,18 @@ import {
   RotateCw,
   Terminal,
 } from "lucide-react";
+
+const reduceMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function observeReducedMotion(notify: () => void) {
+  const preference = window.matchMedia(reduceMotionQuery);
+  preference.addEventListener("change", notify);
+  return () => preference.removeEventListener("change", notify);
+}
+
+function readReducedMotion() {
+  return window.matchMedia(reduceMotionQuery).matches;
+}
 
 export type ToolCallStatus = "running" | "success" | "error";
 
@@ -77,7 +89,7 @@ export function ToolCallCard({
   const [copied, setCopied] = React.useState(false);
   const copyTimer = React.useRef<number | null>(null);
   const tabId = React.useId();
-  const reduced = Boolean(useReducedMotion());
+  const reduced = React.useSyncExternalStore(observeReducedMotion, readReducedMotion, () => true);
 
   const payloadText = formatJson(tab === "input" ? input ?? {} : output ?? (status === "running" ? "Waiting for response..." : {}));
 
@@ -126,7 +138,7 @@ export function ToolCallCard({
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((prev) => !prev)}
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left focus-visible:outline-none"
+          className="flex min-h-8 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="flex size-6 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-muted/60">
             {status === "running" ? (
@@ -179,7 +191,7 @@ export function ToolCallCard({
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-border bg-background px-2 text-[11px] font-medium text-foreground transition-colors hover:bg-muted active:scale-95"
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-border bg-background px-2 text-[11px] font-medium text-foreground transition-colors hover:bg-muted active:scale-95"
           >
             <RotateCw className="size-2.5" />
             {t.retry}
@@ -205,9 +217,10 @@ export function ToolCallCard({
                     <button
                       key={item}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setTab(item)}
                       className={[
-                        "relative rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors",
+                        "relative min-h-8 rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                         active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                       ].join(" ")}
                     >
@@ -232,7 +245,7 @@ export function ToolCallCard({
                 type="button"
                 onClick={handleCopy}
                 aria-label={copied ? t.copied : t.copy}
-                className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {copied ? <Check className="size-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="size-3" />}
                 {copied ? t.copied : t.copy}

@@ -175,17 +175,17 @@ export default function Demo({
       emptyTitle={t.emptyTitle}
       resetLabel={t.resetLabel}
       ariaLabel={t.ariaLabel}
-      className={compact ? "h-[234px] w-[268px]" : "h-[264px] w-[296px]"}
+      className={compact ? "h-[234px] w-full max-w-[268px]" : "h-[264px] w-full max-w-[296px]"}
     />
   );
 
   if (compact) {
-    return <div className="pb-5">{deck}</div>;
+    return <div className="flex w-full min-w-0 justify-center pb-5">{deck}</div>;
   }
 
   return (
     <div className="flex w-full max-w-[420px] flex-col items-center gap-7">
-      <div className="pb-5">{deck}</div>
+      <div className="flex w-full min-w-0 justify-center pb-5">{deck}</div>
 
       <div className="flex flex-col items-center gap-3">
         <div className="flex items-center gap-4 text-xs text-muted-foreground">

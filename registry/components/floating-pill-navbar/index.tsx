@@ -1,7 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
+import { animate, motion, useMotionValue } from "motion/react";
+
+const reduceMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function observeReducedMotion(notify: () => void) {
+  const preference = window.matchMedia(reduceMotionQuery);
+  preference.addEventListener("change", notify);
+  return () => preference.removeEventListener("change", notify);
+}
+
+function readReducedMotion() {
+  return window.matchMedia(reduceMotionQuery).matches;
+}
 
 export interface PillNavItem {
   value: string;
@@ -76,7 +88,7 @@ export function FloatingPillNavbar({
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue ?? first);
   const isControlled = value !== undefined;
   const current = isControlled ? (items.some((item) => item.value === value) ? value : first) : uncontrolled;
-  const reduced = Boolean(useReducedMotion());
+  const reduced = React.useSyncExternalStore(observeReducedMotion, readReducedMotion, () => true);
 
   const [autoCondensed, setAutoCondensed] = React.useState(false);
   const condensed = condensedProp ?? (condenseOnScroll && autoCondensed);
@@ -102,7 +114,7 @@ export function FloatingPillNavbar({
     if (!list || !node) return null;
     const listRect = list.getBoundingClientRect();
     const rect = node.getBoundingClientRect();
-    return { x: rect.left - listRect.left, w: rect.width };
+    return { x: rect.left - listRect.left + list.scrollLeft, w: rect.width };
   }, []);
 
   // Active pill: a fast-damped spring for selection changes, and the same tween the
@@ -186,6 +198,16 @@ export function FloatingPillNavbar({
     onValueChange?.(item.value);
   };
 
+  React.useLayoutEffect(() => {
+    const list = listRef.current;
+    const box = boxOf(current);
+    if (!list || !box || condensed) return;
+    if (box.x < list.scrollLeft) list.scrollLeft = box.x;
+    else if (box.x + box.w > list.scrollLeft + list.clientWidth) {
+      list.scrollLeft = box.x + box.w - list.clientWidth;
+    }
+  }, [boxOf, condensed, current]);
+
   const handleKeyDown = (event: React.KeyboardEvent, index: number) => {
     let nextIndex: number | null = null;
     if (event.key === "ArrowRight") nextIndex = (index + 1) % items.length;
@@ -232,7 +254,7 @@ export function FloatingPillNavbar({
         {brand?.icon ?? <span className="size-2 rounded-full bg-background" />}
       </span>
       {brand?.label !== undefined && brand.label !== null && (
-        <Collapse show={!condensed} transition={collapseTransition}>
+        <Collapse show={!condensed} transition={collapseTransition} className={brand.icon && typeof brand.label === "string" ? "max-[420px]:hidden @max-[390px]:hidden" : ""}>
           <span className="pl-2 pr-1.5">{brand.label}</span>
         </Collapse>
       )}
@@ -254,11 +276,11 @@ export function FloatingPillNavbar({
     >
       {brand &&
         (brand.href ? (
-          <a href={brand.href} onClick={brand.onClick} className={brandClass}>
+          <a href={brand.href} onClick={brand.onClick} aria-label={typeof brand.label === "string" ? brand.label : undefined} className={brandClass}>
             {brandInner}
           </a>
         ) : (
-          <button type="button" onClick={brand.onClick} className={brandClass}>
+          <button type="button" onClick={brand.onClick} aria-label={typeof brand.label === "string" ? brand.label : undefined} className={brandClass}>
             {brandInner}
           </button>
         ))}
@@ -270,7 +292,7 @@ export function FloatingPillNavbar({
           hoveredRef.current = null;
           hoverOpacity.set(0);
         }}
-        className="relative flex items-center"
+        className="relative flex min-w-0 items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <motion.span
           aria-hidden="true"
@@ -289,7 +311,7 @@ export function FloatingPillNavbar({
               key={item.value}
               show={active || !condensed}
               transition={collapseTransition}
-              className="relative rounded-full"
+              className="relative shrink-0 rounded-full"
             >
               <button
                 ref={(node) => {
@@ -302,7 +324,7 @@ export function FloatingPillNavbar({
                 onClick={() => select(item)}
                 onKeyDown={(event) => handleKeyDown(event, index)}
                 className={[
-                  "inline-flex h-9 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13px] transition-colors duration-200",
+                  "inline-flex h-9 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-2.5 text-[13px] transition-colors duration-200 sm:px-3.5",
                   focusRing,
                   active ? "text-background" : "text-muted-foreground hover:text-foreground",
                 ].join(" ")}
@@ -319,11 +341,11 @@ export function FloatingPillNavbar({
         <button
           type="button"
           onClick={action.onClick}
-          aria-label={action["aria-label"]}
+          aria-label={action["aria-label"] ?? (typeof action.label === "string" ? action.label : undefined)}
           className={`mx-0.5 inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full border border-border bg-background text-[13px] font-medium text-foreground transition-colors hover:bg-muted active:scale-[0.96] ${action.icon ? "px-2" : "px-3.5"} ${focusRing}`}
         >
           {action.icon && <span className="flex size-5 shrink-0 items-center justify-center [&>svg]:size-4">{action.icon}</span>}
-          <Collapse show={!condensed || !action.icon} transition={collapseTransition}>
+          <Collapse show={!condensed || !action.icon} transition={collapseTransition} className={action.icon && (action["aria-label"] || typeof action.label === "string") ? "max-[420px]:hidden @max-[390px]:hidden" : ""}>
             <span className={action.icon ? "pl-1.5 pr-1.5" : ""}>{action.label}</span>
           </Collapse>
         </button>

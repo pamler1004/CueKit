@@ -283,23 +283,23 @@ export default function SailingTocDemo({
   }
 
   const buttonClass =
-    "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-[13px] text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96]";
+    "inline-flex min-h-8 shrink-0 cursor-pointer whitespace-nowrap items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-[13px] text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96]";
 
   return (
-    <div className="flex w-full max-w-[600px] flex-col gap-4">
-      <div className="flex items-stretch gap-6 rounded-2xl border border-border/80 bg-background p-5">
+    <div className="@container flex w-full min-w-0 max-w-[600px] flex-col gap-4">
+      <div className="flex min-w-0 flex-col items-stretch gap-3 rounded-2xl border border-border/75 bg-background p-3 @min-[450px]:flex-row @min-[450px]:gap-6 @min-[450px]:p-5">
         <SailingToc
           items={items}
           scrollRef={articleRef}
           offset={SCROLL_OFFSET}
           onActiveChange={setActiveId}
           ariaLabel={t.toc}
-          className="w-[196px] shrink-0 py-1"
+          className="w-full min-w-0 py-1 @min-[450px]:w-[176px] @min-[450px]:shrink-0"
         />
-        {renderArticle("h-[300px] flex-1")}
+        {renderArticle("h-[240px] @min-[450px]:h-[300px] @min-[450px]:flex-1")}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={activeIndex === 0}

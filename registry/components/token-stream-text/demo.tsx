@@ -143,6 +143,7 @@ export default function TokenStreamTextDemo({
             <button
               key={opt.id}
               type="button"
+              aria-pressed={active}
               onClick={() => setSpeed(opt.id)}
               className={[
                 "h-8 cursor-pointer rounded-full border px-3.5 font-mono text-[13px] tabular-nums transition-colors active:scale-[0.96]",

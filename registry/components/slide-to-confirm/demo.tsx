@@ -18,8 +18,8 @@ const COPY = {
       },
     },
     variants: {
-      neutral: "中性 Neutral",
-      danger: "危险 Danger",
+      neutral: "中性",
+      danger: "危险",
     },
     reset: "重置轨道",
     statusIdle: "待滑动",

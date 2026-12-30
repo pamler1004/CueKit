@@ -58,8 +58,8 @@ export default function SpringSegmentedDemo({
 
   if (compact) {
     return (
-      <div className="flex flex-col items-center gap-3.5">
-        <SpringSegmented options={efforts} value={effort} onValueChange={setEffort} ariaLabel={t.effortLabel} />
+      <div className="@container flex w-full min-w-0 flex-col items-center gap-3.5">
+        <SpringSegmented options={efforts} value={effort} onValueChange={setEffort} ariaLabel={t.effortLabel} className="@max-[300px]:w-full" />
         <SpringSegmented options={views} value={view} onValueChange={setView} size="sm" ariaLabel={t.viewLabel} />
       </div>
     );
@@ -69,8 +69,8 @@ export default function SpringSegmentedDemo({
   const viewName = views.find((o) => o.value === view)?.label;
 
   return (
-    <div className="flex w-full max-w-md flex-col items-center gap-5 px-4">
-      <SpringSegmented options={efforts} value={effort} onValueChange={setEffort} ariaLabel={t.effortLabel} />
+    <div className="@container flex w-full max-w-md flex-col items-center gap-5">
+      <SpringSegmented options={efforts} value={effort} onValueChange={setEffort} ariaLabel={t.effortLabel} className="@max-[300px]:w-full" />
       <SpringSegmented
         options={views}
         value={view}

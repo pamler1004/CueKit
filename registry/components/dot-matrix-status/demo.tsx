@@ -128,6 +128,7 @@ export default function DotMatrixStatusDemo({
             <button
               key={item.status}
               type="button"
+              aria-pressed={active}
               onClick={() => {
                 setAutoPlay(false);
                 setManualStatus(item.status);

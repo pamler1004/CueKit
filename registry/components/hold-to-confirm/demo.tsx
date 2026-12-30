@@ -20,8 +20,8 @@ const COPY = {
       },
     },
     variants: {
-      neutral: "中性 Neutral",
-      danger: "危险 Danger",
+      neutral: "中性",
+      danger: "危险",
     },
     hint: "按住按钮或聚焦后长按 Space / Enter，提前松手将平滑回弹",
     reset: "重置状态",

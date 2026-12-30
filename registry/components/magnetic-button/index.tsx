@@ -5,10 +5,21 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
 } from "motion/react";
+
+const reduceMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function observeReducedMotion(notify: () => void) {
+  const preference = window.matchMedia(reduceMotionQuery);
+  preference.addEventListener("change", notify);
+  return () => preference.removeEventListener("change", notify);
+}
+
+function readReducedMotion() {
+  return window.matchMedia(reduceMotionQuery).matches;
+}
 
 export type MagneticButtonVariant = "solid" | "outline" | "ghost";
 export type MagneticButtonSize = "sm" | "md" | "lg";
@@ -66,7 +77,7 @@ export function MagneticButton({
   ...rest
 }: MagneticButtonProps) {
   const buttonRef = React.useRef<HTMLButtonElement>(null);
-  const reduced = Boolean(useReducedMotion());
+  const reduced = React.useSyncExternalStore(observeReducedMotion, readReducedMotion, () => true);
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);

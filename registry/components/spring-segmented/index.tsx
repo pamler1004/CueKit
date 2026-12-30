@@ -1,7 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+
+const reduceMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function observeReducedMotion(notify: () => void) {
+  const preference = window.matchMedia(reduceMotionQuery);
+  preference.addEventListener("change", notify);
+  return () => preference.removeEventListener("change", notify);
+}
+
+function readReducedMotion() {
+  return window.matchMedia(reduceMotionQuery).matches;
+}
 
 export interface SegmentedOption {
   value: string;
@@ -38,7 +50,7 @@ export function SpringSegmented({
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue ?? firstEnabled);
   const groupId = React.useId();
   const buttonRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
-  const reduced = Boolean(useReducedMotion());
+  const reduced = React.useSyncExternalStore(observeReducedMotion, readReducedMotion, () => true);
 
   const isControlled = value !== undefined;
   const current = isControlled ? value : uncontrolled;
@@ -79,7 +91,7 @@ export function SpringSegmented({
       role="radiogroup"
       aria-label={ariaLabel}
       className={[
-        "inline-flex items-center rounded-full border border-border/80 bg-muted/70 p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)]",
+        "inline-flex min-w-0 max-w-full items-center overflow-x-auto rounded-full border border-border/80 bg-muted/70 p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)]",
         fullWidth ? "flex w-full" : "",
         className,
       ]
@@ -104,7 +116,8 @@ export function SpringSegmented({
             className={[
               "relative inline-flex cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               size === "sm" ? "h-8 px-3 text-xs" : "h-9 px-3.5 text-[13px]",
-              fullWidth ? "flex-1" : "",
+              options.length <= 4 ? "@max-[300px]:min-w-0 @max-[300px]:flex-1 @max-[300px]:px-1.5" : "",
+              fullWidth ? "flex-1" : "shrink-0",
               active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
               option.disabled ? "cursor-not-allowed opacity-40" : "",
             ]
@@ -118,11 +131,12 @@ export function SpringSegmented({
                 className="absolute inset-0 rounded-full border border-border/80 bg-background shadow-[0_1px_2px_rgba(0,0,0,0.06),0_1px_1px_rgba(0,0,0,0.03)] dark:bg-foreground/[0.09] dark:shadow-[0_1px_2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.06)]"
               />
             )}
-            {option.icon && <span className="relative z-10 inline-flex shrink-0">{option.icon}</span>}
-            <span className="relative z-10">{option.label}</span>
+            {option.icon && <span className={`relative z-10 inline-flex shrink-0 ${options.length <= 4 ? "@max-[300px]:hidden" : ""}`}>{option.icon}</span>}
+            <span className="relative z-10 min-w-0 truncate" title={typeof option.label === "string" ? option.label : undefined}>{option.label}</span>
             {option.badge !== undefined && (
               <span
                 className={[
+                  options.length <= 4 ? "@max-[300px]:hidden" : "",
                   "relative z-10 rounded-full px-1.5 py-0.5 font-mono text-[10.5px] leading-none tabular-nums",
                   active
                     ? "bg-muted text-foreground dark:bg-foreground/[0.1]"

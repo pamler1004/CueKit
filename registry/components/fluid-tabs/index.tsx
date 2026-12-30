@@ -1,7 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
+import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
+
+const reduceMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function observeReducedMotion(notify: () => void) {
+  const preference = window.matchMedia(reduceMotionQuery);
+  preference.addEventListener("change", notify);
+  return () => preference.removeEventListener("change", notify);
+}
+
+function readReducedMotion() {
+  return window.matchMedia(reduceMotionQuery).matches;
+}
 
 export interface FluidTab {
   value: string;
@@ -71,7 +83,7 @@ export function FluidTabs({
   const hasPanels = tabs.some((tab) => tab.content !== undefined);
 
   const baseId = React.useId();
-  const reduced = Boolean(useReducedMotion());
+  const reduced = React.useSyncExternalStore(observeReducedMotion, readReducedMotion, () => true);
   const listRef = React.useRef<HTMLDivElement | null>(null);
   const tabRefs = React.useRef(new Map<string, HTMLButtonElement>());
   const indicatorX = useMotionValue(0);
@@ -159,7 +171,7 @@ export function FluidTabs({
   const tabStop = tabs[activeIndex]?.disabled ? firstEnabled : current;
 
   return (
-    <div className={["flex min-w-0 flex-col", className].filter(Boolean).join(" ")}>
+    <div className={["@container flex min-w-0 flex-col", className].filter(Boolean).join(" ")}>
       <div
         ref={listRef}
         role="tablist"
@@ -195,6 +207,7 @@ export function FluidTabs({
                 setHovered(stretchOnHover ? tab.value : null);
               }}
               className={[
+                tabs.length <= 4 ? "@max-[370px]:min-w-0 @max-[370px]:flex-1 @max-[370px]:justify-center @max-[370px]:gap-0 @max-[370px]:px-1.5" : "",
                 "relative inline-flex h-8 shrink-0 cursor-pointer select-none items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 active
                   ? "font-medium text-foreground"
@@ -204,11 +217,12 @@ export function FluidTabs({
                 .filter(Boolean)
                 .join(" ")}
             >
-              {tab.icon && <span className="inline-flex shrink-0 items-center [&>svg]:size-3.5">{tab.icon}</span>}
-              <span>{tab.label}</span>
+              {tab.icon && <span className={tabs.length <= 4 ? "inline-flex shrink-0 items-center [&>svg]:size-3.5 @max-[370px]:hidden" : "inline-flex shrink-0 items-center [&>svg]:size-3.5"}>{tab.icon}</span>}
+              <span className="min-w-0 truncate" title={typeof tab.label === "string" ? tab.label : undefined}>{tab.label}</span>
               {tab.badge !== undefined && (
                 <span
                   className={[
+                    tabs.length <= 4 ? "@max-[370px]:hidden" : "",
                     "rounded-full px-1.5 py-0.5 font-mono text-[10.5px] leading-none tabular-nums",
                     active
                       ? "bg-muted text-foreground dark:bg-foreground/[0.1]"

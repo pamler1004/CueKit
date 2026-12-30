@@ -62,6 +62,7 @@ export default function FloatingPillNavbarDemo({
 }) {
   const t = COPY[locale];
   const [route, setRoute] = React.useState<Route>("overview");
+  const [drafts, setDrafts] = React.useState(0);
   const [forced, setForced] = React.useState<boolean | null>(null);
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -98,7 +99,7 @@ export default function FloatingPillNavbarDemo({
       icon: <Plus />,
       label: compact && narrow ? "" : t.action,
       "aria-label": t.action,
-      onClick: () => undefined,
+      onClick: () => setDrafts(count => count + 1),
     },
     ariaLabel: t.a11y,
   } as const;
@@ -145,12 +146,12 @@ export default function FloatingPillNavbarDemo({
   }
 
   const buttonClass =
-    "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-[13px] text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96]";
+    "inline-flex min-h-8 shrink-0 cursor-pointer whitespace-nowrap items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-[13px] text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96]";
   const condensedLabel =
     forced === null ? t.controls.condensed.auto : forced ? t.controls.condensed.on : t.controls.condensed.off;
 
   return (
-    <div className="flex w-full max-w-[640px] flex-col gap-4">
+    <div className="@container flex w-full max-w-[640px] flex-col gap-4">
       <div
         ref={scrollRef}
         tabIndex={0}
@@ -177,7 +178,7 @@ export default function FloatingPillNavbarDemo({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => {
@@ -210,7 +211,9 @@ export default function FloatingPillNavbarDemo({
             {condensedLabel}
           </button>
         </div>
-        <p className="text-xs text-muted-foreground/80">{t.hint}</p>
+        <p role="status" className="text-xs text-muted-foreground">{drafts
+          ? (locale === "zh" ? `新增草稿 · ${drafts} 份` : `Drafts created · ${drafts}`)
+          : t.hint}</p>
       </div>
     </div>
   );
