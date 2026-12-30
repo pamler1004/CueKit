@@ -20,7 +20,7 @@ export default function ThinkingOrbDemo({ compact = false, locale = "zh" }: CueD
   const labels = copy[locale];
   const status = `${labels.orb} · ${labels[state]}`;
 
-  if (compact) return <ThinkingOrb state={state} size={184} interactive={false} ariaLabel={status} />;
+  if (compact) return <ThinkingOrb state={state} size={184} interactive ariaLabel={status} />;
 
   return (
     <div className="flex w-full flex-col items-center gap-4">

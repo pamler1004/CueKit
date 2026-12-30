@@ -28,7 +28,7 @@ export default function PromptComposerDemo({ compact = false, locale = "zh" }: C
   }, [status]);
 
   return (
-    <div inert={compact} className={`flex w-full min-w-0 flex-col items-center gap-4 ${compact ? "max-w-[420px]" : "max-w-lg"}`}>
+    <div className={`flex w-full min-w-0 flex-col items-center gap-4 ${compact ? "max-w-[420px]" : "max-w-lg"}`}>
       <PromptComposer locale={locale} isGenerating={status === "sending"}
         attachments={files.map(file => file.id === "sample" ? { ...file, name: labels.sample } : file)}
         onAttachmentsChange={setFiles}

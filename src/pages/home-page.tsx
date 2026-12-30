@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   ArrowRight,
+  ArrowUpRight,
   Check,
   Code2,
   Copy,
@@ -232,24 +233,31 @@ export function HomePage() {
             return (
               <article
                 key={slug}
-                className="cuekit-exhibit-frame group relative grid min-w-0 items-stretch gap-4 rounded-[28px] p-2.5 transition-colors hover:border-foreground/25 motion-reduce:transition-none sm:grid-cols-[minmax(0,0.84fr)_minmax(0,1.16fr)]"
+                className="cuekit-exhibit-frame relative grid min-w-0 items-stretch gap-4 rounded-[28px] p-2.5 sm:grid-cols-[minmax(0,0.84fr)_minmax(0,1.16fr)]"
               >
-                <div className="min-w-0 self-start p-2.5 sm:p-3">
-                  <div className="cuekit-telemetry text-[11.5px] font-semibold tracking-[0.14em] text-muted-foreground">
-                    {t(`展品 ${frameNumber}/${totalCount}`, `FRAME ${frameNumber}/${totalCount}`)}
-                  </div>
-                  <h3 className="mt-2.5 text-[18px] font-semibold tracking-[-0.02em] text-foreground">
-                    <SiteLink
-                      href={`/components/${slug}`}
-                      className="outline-none before:absolute before:inset-0 before:z-[1] before:rounded-[28px] focus-visible:before:outline-2 focus-visible:before:outline-offset-4 focus-visible:before:outline-ring"
-                    >
+                <div className="flex min-w-0 flex-col justify-between gap-4 p-2.5 sm:p-3">
+                  <div>
+                    <div className="cuekit-telemetry text-[11.5px] font-semibold tracking-[0.14em] text-muted-foreground">
+                      {t(`展品 ${frameNumber}/${totalCount}`, `FRAME ${frameNumber}/${totalCount}`)}
+                    </div>
+                    <h3 className="mt-2.5 text-[18px] font-semibold tracking-[-0.02em] text-foreground">
                       {label[locale]}
-                    </SiteLink>
-                  </h3>
-                  <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{summary[locale]}</p>
+                    </h3>
+                    <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{summary[locale]}</p>
+                  </div>
+
+                  <SiteLink
+                    href={`/components/${slug}`}
+                    className="cuekit-exhibit-control inline-flex h-8 w-fit items-center gap-1.5 rounded-full px-3 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:active:scale-[0.97] motion-reduce:transition-none"
+                  >
+                    <span className="cuekit-optical-label inline-block">
+                      {t("查看组件", "View component")}
+                    </span>
+                    <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
+                  </SiteLink>
                 </div>
 
-                <div inert aria-hidden="true" className="cuekit-exhibit-stage cuekit-stage-grid flex min-h-[244px] min-w-0 items-center justify-center rounded-[18px] p-4 sm:p-5 text-foreground">
+                <div className="cuekit-exhibit-stage cuekit-stage-grid flex min-h-[244px] min-w-0 items-center justify-center rounded-[18px] p-4 sm:p-5 text-foreground">
                   <LazyDemoStage entry={entry} compact locale={locale} />
                 </div>
               </article>
