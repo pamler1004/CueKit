@@ -56,6 +56,19 @@ export default function Demo({ compact = false, locale = "zh" }: { compact?: boo
     return base;
   }, [extraCount, t]);
 
+  if (compact) {
+    return (
+      <FolderPeekCard
+        title={t.folderTitle}
+        items={items.slice(0, 2)}
+        count={items.length}
+        icon={<FolderOpen size={15} strokeWidth={1.7} />}
+        defaultOpen
+        className="max-w-full pt-10!"
+      />
+    );
+  }
+
   const folder = (
     <FolderPeekCard
       title={t.folderTitle}
@@ -68,10 +81,6 @@ export default function Demo({ compact = false, locale = "zh" }: { compact?: boo
       onItemSelect={(item) => setSelectedTitle(item.title)}
     />
   );
-
-  if (compact) {
-    return <div className="pt-2">{folder}</div>;
-  }
 
   return (
     <div className="flex w-full max-w-[440px] flex-col items-center gap-6">

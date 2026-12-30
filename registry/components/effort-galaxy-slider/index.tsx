@@ -456,13 +456,19 @@ export function EffortGalaxySlider({
     const themeObserver = new MutationObserver(() => {
       ink = sampleCssRgb(container);
       if (reducedQuery.matches) {
-        drawGalaxy(springRef.current.target, springRef.current.target >= 2.5 ? 1 : 0, 0, true);
+        const { position, corona } = springRef.current;
+        drawGalaxy(position, corona, 0, true);
       }
     });
-    themeObserver.observe(document.documentElement, {
+    const themeAttributes = {
       attributes: true,
       attributeFilter: ["class", "style", "data-theme"],
-    });
+    };
+    const localTheme = container.closest("[data-theme]");
+    themeObserver.observe(document.documentElement, themeAttributes);
+    if (localTheme && localTheme !== document.documentElement) {
+      themeObserver.observe(localTheme, themeAttributes);
+    }
 
     const onVisibilityChange = () => {
       if (!document.hidden) {

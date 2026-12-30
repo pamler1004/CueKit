@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ArrowDown, ArrowUp, Compass, Plus } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus } from "lucide-react";
 import { FloatingPillNavbar } from "./index";
 
 const COPY = {
@@ -90,7 +90,10 @@ export default function FloatingPillNavbarDemo({
       setRoute(next as Route);
       if (!compact) scrollToRoute(next);
     },
-    brand: { icon: <Compass />, label: compact && narrow ? undefined : t.brand },
+    brand: {
+      icon: <img src="/brand/cuekit-mark.webp" alt="" draggable={false} className="size-7 rounded-full bg-card object-contain" />,
+      label: compact && narrow ? undefined : t.brand,
+    },
     action: {
       icon: <Plus />,
       label: compact && narrow ? "" : t.action,

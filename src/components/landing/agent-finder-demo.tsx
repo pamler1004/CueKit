@@ -80,7 +80,7 @@ export function AgentFinderDemo() {
     <section className="mt-24">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 cuekit-telemetry text-[11px] tracking-wider text-muted-foreground">
             <Sparkles className="size-3" />
             <span>AI-NATIVE DISCOVERY</span>
           </span>
@@ -99,7 +99,7 @@ export function AgentFinderDemo() {
           onClick={() => navigate("/docs/ai")}
           className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-muted/65 px-4 text-xs font-medium text-foreground transition-colors hover:bg-muted"
         >
-          <span className="inline-block">{t("查看 AI 接入文档", "Read AI Integration")}</span>
+          <span className="cuekit-optical-label inline-block">{t("查看 AI 接入文档", "Read AI Integration")}</span>
           <ArrowRight className="size-3.5 shrink-0" />
         </button>
       </div>
@@ -115,7 +115,7 @@ export function AgentFinderDemo() {
               placeholder={t("输入你想做的交互场景...", "Describe the interaction you need...")}
               className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground/75 focus:outline-none"
             />
-            <span className="hidden shrink-0 rounded-md bg-muted/70 px-2 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground sm:inline">
+            <span className="hidden shrink-0 rounded-md bg-muted/70 px-2 py-0.5 cuekit-telemetry text-[11px] text-muted-foreground sm:inline">
               {matches.length} / {REGISTERED_COMPONENTS.length}
             </span>
           </div>
@@ -148,7 +148,7 @@ export function AgentFinderDemo() {
 
         {/* Simulated CLI Output + Live Matched Cards */}
         <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="rounded-2xl bg-background/85 p-4 font-mono text-xs leading-relaxed lg:col-span-5">
+          <div className="rounded-2xl cuekit-code-font bg-background/85 p-4 font-mono text-xs leading-relaxed lg:col-span-5">
             <div className="flex items-center gap-2 text-muted-foreground">
               <Terminal className="size-3.5" />
               <span>cuekit.mjs recommend</span>

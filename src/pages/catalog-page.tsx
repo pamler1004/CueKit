@@ -59,14 +59,14 @@ export function CatalogPage({ state }: { state: CatalogState }) {
         </div>
         {!category && (
           <SiteLink href="/workflows" className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-muted/55 px-3.5 text-[13px] font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
-            {t("试玩工作流", "Try a workflow")}
+            <span className="cuekit-optical-label">{t("试玩工作流", "Try a workflow")}</span>
             <ArrowUpRight aria-hidden="true" className="size-3.5 text-muted-foreground" />
           </SiteLink>
         )}
       </header>
 
       <div className="mt-6 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        <div role="group" aria-label={t("浏览方式", "View mode")} className="inline-flex self-start rounded-full bg-muted/60 p-0.5">
+        <div role="group" aria-label={t("浏览方式", "View mode")} className="cuekit-exhibit-slot inline-flex self-start rounded-full p-0.5">
           {views.map(({ id, icon: Icon, label }) => (
             <button
               key={id}
@@ -74,12 +74,12 @@ export function CatalogPage({ state }: { state: CatalogState }) {
               aria-pressed={view === id}
               onClick={() => navigate(catalogHref({ ...state, view: id }), { scroll: false })}
               className={cn(
-                "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none",
-                view === id ? "bg-background font-medium text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
+                "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[13px] transition-colors motion-safe:active:scale-[0.96] sm:px-3.5 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none",
+                view === id ? "cuekit-exhibit-control font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-              {label[locale]}
+              <span className="cuekit-optical-label">{label[locale]}</span>
             </button>
           ))}
         </div>
@@ -93,7 +93,7 @@ export function CatalogPage({ state }: { state: CatalogState }) {
                 const next = CUE_CATEGORIES.find(({ id }) => id === event.target.value);
                 navigate(catalogHref({ ...state, category: next?.id ?? null }));
               }}
-              className="h-9 max-w-full appearance-none rounded-full bg-muted/60 pl-3 pr-8 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="cuekit-exhibit-slot h-9 max-w-full appearance-none rounded-full pl-3 pr-8 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
               <option value="">{t("全部分类", "All categories")}</option>
               {CUE_CATEGORIES.map(({ id, label }) => <option value={id} key={id}>{label[locale]}</option>)}
@@ -108,7 +108,7 @@ export function CatalogPage({ state }: { state: CatalogState }) {
               onChange={(event) => updateFilter(event.target.value)}
               aria-label={t("筛选组件", "Filter components")}
               placeholder={t("按名称或用途筛选", "Filter components")}
-              className="h-9 w-full rounded-full bg-muted/60 pl-9 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="cuekit-exhibit-slot h-9 w-full rounded-full pl-9 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
             />
             {query && (
               <button
@@ -129,7 +129,7 @@ export function CatalogPage({ state }: { state: CatalogState }) {
       </p>
 
       {count === 0 ? (
-        <div className="mt-5 rounded-2xl bg-muted/35 px-4 py-12 text-center text-sm">
+        <div className="mt-5 cuekit-exhibit-slot rounded-2xl px-4 py-12 text-center text-sm">
           <p>{t("没有符合条件的组件", "No matching components")}</p>
           {query && <button type="button" onClick={() => { updateFilter(""); filterRef.current?.focus(); }} className="mt-3 min-h-8 rounded-full bg-background px-4 text-xs font-medium">
             {t("清除筛选", "Clear filter")}
@@ -227,7 +227,7 @@ function QuickCopy({ slug, name }: { slug: string; name: string }) {
         )}
       >
         <Icon aria-hidden="true" className="size-3.5" />
-        {status !== "idle" && label}
+        {status !== "idle" && <span className="cuekit-optical-label">{label}</span>}
       </button>
       <span role="status" className="sr-only">{status !== "idle" && label}</span>
     </>

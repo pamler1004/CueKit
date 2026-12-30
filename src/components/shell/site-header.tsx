@@ -43,7 +43,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
   return (
     <ScrollHideHeader
       route={route}
-      className="sticky top-0 z-30 bg-background/85 backdrop-blur-md"
+      className="cuekit-site-header sticky top-0 z-30"
     >
       <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr]">
         <div className="flex items-center gap-3 md:justify-self-start">
@@ -93,10 +93,10 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label={t("搜索组件", "Search components")}
-            className="inline-flex h-8 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-border/80 bg-card/70 px-3 text-xs text-muted-foreground transition-colors hover:border-foreground/25 hover:bg-card hover:text-foreground"
+            className="cuekit-exhibit-slot inline-flex h-8 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
           >
             <Search className="size-3.5 shrink-0 opacity-75" />
-            <span className="hidden xl:inline-block">{t("搜索组件...", "Search components...")}</span>
+            <span className="cuekit-optical-label hidden xl:inline-block">{t("搜索组件...", "Search components...")}</span>
             <kbd className="hidden shrink-0 rounded bg-muted/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground xl:inline">
               ⌘K
             </kbd>
@@ -115,7 +115,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
               EN
             </span>
             <span aria-hidden="true" className="text-muted-foreground/40">/</span>
-            <span className={cn("transition-colors", locale === "zh" ? "font-semibold text-foreground" : "text-muted-foreground/60")}>
+            <span className={cn("cuekit-optical-label transition-colors", locale === "zh" ? "font-semibold text-foreground" : "text-muted-foreground/60")}>
               中
             </span>
           </button>
@@ -164,7 +164,7 @@ export function SiteHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => void }
       </div>
 
       {mobileMenu && (
-        <div className="bg-background/95 px-4 pb-3 pt-1 backdrop-blur-md md:hidden">
+        <div className="px-4 pb-3 pt-1 md:hidden">
           <div className="flex flex-wrap gap-1.5">
             {navItems.map((item) => (
               <SiteLink

@@ -36,28 +36,28 @@ export function CodeBlock({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-2xl bg-muted/45",
+        "cuekit-exhibit-slot overflow-hidden rounded-2xl",
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-2 px-4 pb-1 pt-2.5">
+      <div className="flex items-center justify-between gap-2 border-b border-border/70 px-4 py-1.5">
         <span className="font-mono text-xs text-muted-foreground">{label ?? "tsx"}</span>
         <div className="flex items-center gap-1.5">
           {extraAction}
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs text-muted-foreground transition-colors hover:bg-background/80 hover:text-foreground active:scale-95"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[12px] px-3.5 text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
           >
             {copied ? (
               <>
                 <Check className="size-3.5 text-emerald-500" />
-                <span>{t("已复制", "Copied")}</span>
+                <span className="cuekit-optical-label">{t("已复制", "Copied")}</span>
               </>
             ) : (
               <>
                 <Copy className="size-3.5" />
-                <span>{t("复制", "Copy")}</span>
+                <span className="cuekit-optical-label">{t("复制", "Copy")}</span>
               </>
             )}
           </button>

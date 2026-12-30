@@ -7,6 +7,7 @@ const COPY = {
     title: "创作者密钥 · 01",
     badge: "首批版",
     subtitle: "多层拉丝珠光与 3D 浮层视差，随指针平滑倾转并自动归位。",
+    compactSubtitle: "拉丝珠光随光线变化。",
     footer: "本地离线签发",
     finishLabel: "材质镀层",
     finishes: [
@@ -28,6 +29,7 @@ const COPY = {
     title: "Founders Key · 01",
     badge: "Edition I",
     subtitle: "Brushed metallic foil and floating inner parallax layers that track your pointer.",
+    compactSubtitle: "Brushed foil catches the light.",
     footer: "Offline signed pass",
     finishLabel: "Foil finish",
     finishes: [
@@ -69,16 +71,16 @@ export default function Demo({ compact = false, locale = "zh" }: { compact?: boo
 
   const card = (
     <HolographicTiltCard
-      eyebrow={t.eyebrow}
+      eyebrow={compact ? undefined : t.eyebrow}
       title={t.title}
       badge={t.badge}
-      subtitle={t.subtitle}
+      subtitle={compact ? t.compactSubtitle : t.subtitle}
       emblem={<FoilEmblem />}
       serial="CK-2026-0418"
       footer={t.footer}
       foilVariant={foilVariant}
       maxTilt={maxTilt}
-      className={compact ? "max-w-[316px]" : "max-w-[356px]"}
+      className={compact ? "max-w-[316px]! [&>div]:p-3.5! sm:[&>div]:p-4!" : "max-w-[356px]"}
     >
       <div className="mt-3 flex items-center justify-between rounded-xl border border-border/70 bg-muted/45 px-3 py-2">
         <div className="flex items-center gap-2">

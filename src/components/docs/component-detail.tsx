@@ -136,36 +136,45 @@ export function ComponentDetail({ slug }: { slug: string }) {
           <div
             data-stage-light={stageInverted && theme === "dark" ? "" : undefined}
             className={cn(
-              "relative flex flex-col overflow-hidden rounded-2xl bg-stage text-foreground",
+              "cuekit-exhibit-frame relative flex flex-col gap-1 rounded-[27px] p-2 text-foreground",
               stageInverted && theme === "light" && "dark",
             )}
           >
+            <header className="flex items-center justify-between gap-2 px-2 pb-1 sm:px-3">
+              <h2 className="py-1.5 text-[13px] font-medium">{t("交互预览", "Interactive preview")}</h2>
+              <span className="cuekit-telemetry text-[11px] text-muted-foreground">
+                {stageInverted
+                  ? theme === "dark" ? t("日光", "Light") : t("暗房", "Dark")
+                  : t("跟随站点主题", "Follows site theme")}
+              </span>
+            </header>
             <div
               style={{ minHeight: meta.stageHeight ?? 340 }}
-              className="cuekit-stage-grid flex w-full flex-1 items-center justify-center overflow-x-clip p-6 sm:p-10"
+              className="cuekit-exhibit-stage cuekit-stage-grid flex w-full flex-1 items-center justify-center overflow-x-clip rounded-2xl p-4 sm:p-8"
             >
               <React.Fragment key={demoSeed}>
                 <LazyDemoStage entry={entry} locale={locale} eager />
               </React.Fragment>
             </div>
 
-            <div className="flex items-center justify-between bg-background/55 px-4 py-2 backdrop-blur-xs">
-              <span className="font-mono text-[11px] text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-2 pt-1 sm:px-3">
+              <span className="cuekit-telemetry text-[11px] text-muted-foreground">
                 React 19 · Tailwind v4 · MIT
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setDemoSeed((s) => s + 1)}
-                  className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
                 >
                   <RotateCcw className="size-3" />
-                  <span>{t("重置演示", "Reset")}</span>
+                  <span className="cuekit-optical-label">{t("重置演示", "Reset")}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setStageInverted((v) => !v)}
-                  className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
+                  aria-pressed={stageInverted}
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
                 >
                   {stageInverted ? (
                     theme === "dark" ? <Moon className="size-3" /> : <Sun className="size-3" />
@@ -174,7 +183,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
                   ) : (
                     <Moon className="size-3" />
                   )}
-                  <span>
+                  <span className="cuekit-optical-label">
                     {stageInverted
                       ? t("恢复跟随", "Follow Theme")
                       : theme === "dark"
@@ -196,16 +205,17 @@ export function ComponentDetail({ slug }: { slug: string }) {
               "Install via shadcn CLI, or install peer dependencies and copy the standalone source below.",
             )}
           </p>
-          <div className="mt-3 flex w-fit flex-wrap gap-1 rounded-xl bg-muted/55 p-1">
+          <div role="group" aria-label={t("安装工具", "Installation tool")} className="cuekit-exhibit-slot mt-3 flex w-fit flex-wrap gap-1 rounded-xl p-1">
             {(["shadcn", "npm", "pnpm", "yarn", "bun"] as const).map((item) => (
               <button
                 key={item}
                 type="button"
                 onClick={() => setPm(item)}
+                aria-pressed={pm === item}
                 className={cn(
-                  "cursor-pointer rounded-lg px-2.5 py-1 font-mono text-xs transition-colors",
+                  "h-8 cursor-pointer rounded-lg px-3.5 font-mono text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none",
                   pm === item
-                    ? "bg-background font-medium text-foreground shadow-xs"
+                    ? "cuekit-exhibit-control font-medium text-foreground"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -222,19 +232,20 @@ export function ComponentDetail({ slug }: { slug: string }) {
 
         {/* Source Code Section */}
         <section id="code" className="mt-10 scroll-mt-24">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold tracking-tight">{t("源码", "Code")}</h2>
             {files.length > 1 && (
-              <div className="flex gap-1">
+              <div role="group" aria-label={t("源码文件", "Source files")} className="cuekit-exhibit-slot flex flex-wrap gap-1 rounded-xl p-1">
                 {files.map((file, idx) => (
                   <button
                     key={file.fileName}
                     type="button"
                     onClick={() => setFileIndex(idx)}
+                    aria-pressed={idx === fileIndex}
                     className={cn(
-                      "rounded-lg px-2.5 py-1 font-mono text-xs",
+                      "h-8 rounded-lg px-3.5 font-mono text-[13px] focus-visible:outline-2 focus-visible:outline-ring",
                       idx === fileIndex
-                        ? "bg-muted font-medium text-foreground"
+                        ? "cuekit-exhibit-control font-medium text-foreground"
                         : "text-muted-foreground hover:text-foreground",
                     )}
                   >
@@ -350,7 +361,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
             <button
               type="button"
               onClick={() => navigate(catalogDetailHref(prevEntry.meta.slug, catalogState))}
-              className="flex cursor-pointer flex-col items-start rounded-2xl bg-muted/40 p-4 text-left transition-colors hover:bg-muted/75"
+              className="flex cursor-pointer flex-col items-start cuekit-exhibit-frame rounded-2xl p-4 text-left transition-colors hover:border-foreground/25 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
             >
               <span className="text-[11px] text-muted-foreground">{t("上一个", "Previous")}</span>
               <span className="mt-1 text-sm font-medium text-foreground">
@@ -364,7 +375,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
             <button
               type="button"
               onClick={() => navigate(catalogDetailHref(nextEntry.meta.slug, catalogState))}
-              className="flex cursor-pointer flex-col items-end rounded-2xl bg-muted/40 p-4 text-right transition-colors hover:bg-muted/75"
+              className="flex cursor-pointer flex-col items-end cuekit-exhibit-frame rounded-2xl p-4 text-right transition-colors hover:border-foreground/25 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
             >
               <span className="text-[11px] text-muted-foreground">{t("下一个", "Next")}</span>
               <span className="mt-1 text-sm font-medium text-foreground">

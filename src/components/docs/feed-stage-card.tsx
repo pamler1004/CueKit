@@ -112,7 +112,7 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
           href={href}
           className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
         >
-          {t("文档与 API", "Docs & API")}
+          <span className="cuekit-optical-label">{t("文档与 API", "Docs & API")}</span>
           <ArrowUpRight aria-hidden="true" className="size-3.5" />
         </SiteLink>
       </div>
@@ -122,40 +122,40 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
         data-component-demo-panel
         data-stage-light={tab === "preview" && stageInverted && theme === "dark" ? "" : undefined}
         className={cn(
-          "relative flex flex-col overflow-hidden rounded-2xl bg-stage text-foreground",
+          "cuekit-exhibit-frame relative flex flex-col gap-1 rounded-[27px] p-2 text-foreground",
           tab === "preview" && stageInverted && theme === "light" && "dark",
         )}
       >
-        {/* Minimal Borderless Top Control Bar */}
-        <div className="relative z-10 flex items-center justify-between gap-2 px-3.5 py-2.5">
-          <div className="inline-flex rounded-full bg-background/75 p-0.5 backdrop-blur-xs">
+        {/* Stage controls */}
+        <div className="relative z-10 flex items-center justify-between gap-1 px-1 pb-1 sm:gap-2 sm:px-2">
+          <div className="cuekit-exhibit-slot inline-flex rounded-full p-0.5">
             <button
               type="button"
               onClick={() => handleTabChange("preview")}
               aria-pressed={tab === "preview"}
               className={cn(
-                "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs transition-colors",
+                "inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-2 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none sm:gap-1.5 sm:px-3.5",
                 tab === "preview"
-                  ? "bg-foreground font-medium text-background"
+                  ? "cuekit-exhibit-control font-medium text-foreground"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Eye className="size-3.5" />
-              <span>{t("预览", "Preview")}</span>
+              <span className="cuekit-optical-label">{t("预览", "Preview")}</span>
             </button>
             <button
               type="button"
               onClick={() => handleTabChange("code")}
               aria-pressed={tab === "code"}
               className={cn(
-                "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs transition-colors",
+                "inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-2 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none sm:gap-1.5 sm:px-3.5",
                 tab === "code"
-                  ? "bg-foreground font-medium text-background"
+                  ? "cuekit-exhibit-control font-medium text-foreground"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Code2 className="size-3.5" />
-              <span>{t("源码", "Code")}</span>
+              <span className="cuekit-optical-label">{t("源码", "Code")}</span>
             </button>
           </div>
 
@@ -167,16 +167,17 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
                   onClick={() => setSeed((s) => s + 1)}
                   title={t("重置演示", "Reset demo")}
                   aria-label={t("重置演示", "Reset demo")}
-                  className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-background/80 hover:text-foreground active:scale-95"
+                  className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
                 >
                   <RotateCcw className="size-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setStageInverted((v) => !v)}
+                  aria-pressed={stageInverted}
                   title={t("反转舞台明暗", "Invert stage theme")}
                   aria-label={t("反转舞台明暗", "Invert stage theme")}
-                  className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-background/80 hover:text-foreground active:scale-95"
+                  className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
                 >
                   {stageInverted ? (
                     theme === "dark" ? (
@@ -198,7 +199,7 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
               onClick={() => void handleCopy()}
               title={t("复制组件源码", "Copy component source")}
               aria-label={t("复制组件源码", "Copy component source")}
-              className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-background/80 hover:text-foreground active:scale-95"
+              className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
             >
               {copied ? (
                 <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -212,7 +213,7 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
               onClick={() => void handleDownloadZip()}
               title={t("下载 ZIP 代码包", "Download ZIP")}
               aria-label={t("下载 ZIP 代码包", "Download ZIP")}
-              className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-background/80 hover:text-foreground active:scale-95"
+              className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
             >
               <Download className="size-3.5" />
             </button>
@@ -223,16 +224,16 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
         {tab === "preview" ? (
           <div
             style={{ minHeight: Math.max(320, meta.stageHeight ?? 340) }}
-            className="cuekit-stage-grid flex w-full items-center justify-center overflow-x-clip px-6 pb-8 pt-4 sm:px-10"
+            className="cuekit-exhibit-stage cuekit-stage-grid flex w-full items-center justify-center overflow-x-clip rounded-2xl p-4 sm:p-8"
           >
             <React.Fragment key={seed}>
               <LazyDemoStage entry={entry} locale={locale} eager={false} />
             </React.Fragment>
           </div>
         ) : (
-          <div className="px-4 pb-4 pt-1">
-            <div className="overflow-hidden rounded-xl bg-background/80">
-              <div className="flex items-center justify-between px-3.5 py-2 font-mono text-[11px] text-muted-foreground">
+          <div>
+            <div className="cuekit-exhibit-slot overflow-hidden rounded-2xl">
+              <div className="flex items-center justify-between border-b border-border/65 px-3.5 py-2 font-mono text-[11px] text-muted-foreground">
                 <span>{activeFile?.fileName ?? entry.fileNames[0] ?? `${meta.slug}.tsx`}</span>
               </div>
               {codeFailed ? (
@@ -252,11 +253,11 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
                 </div>
               ) : activeFile.highlightedHtml ? (
                 <div
-                  className="cuekit-shiki max-h-[380px] overflow-auto px-4 pb-4"
+                  className="cuekit-shiki max-h-[380px] overflow-auto p-4"
                   dangerouslySetInnerHTML={{ __html: activeFile.highlightedHtml }}
                 />
               ) : (
-                <pre className="max-h-[380px] overflow-auto px-4 pb-4 font-mono text-[12.5px] leading-6 text-foreground/85">
+                <pre className="max-h-[380px] overflow-auto p-4 font-mono text-[12.5px] leading-6 text-foreground/85">
                   <code>{activeFile.content}</code>
                 </pre>
               )}

@@ -16,17 +16,19 @@ export function AiDocsPage() {
 
   return (
     <article className="mx-auto max-w-3xl pb-24">
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-        {t("AI Skill 与静态检索接入", "AI Skill & Static Discovery")}
-      </h1>
-      <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-        {t(
-          "借鉴 LeiBox 的零后端静态目录设计：不需要部署数据库、不需要 MCP Server、不需要 API Key。部署静态站后，所有安装了 CueKit Skill 的 AI 编程工具都会实时读取最新组件目录。",
-          "Zero-backend static discovery: no database, no MCP server, no API keys. Any agent with the CueKit Skill reads the live static index and pulls verified source files directly into your project.",
-        )}
-      </p>
+      <header className="cuekit-exhibit-frame rounded-2xl p-4 sm:p-5">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          {t("AI Skill 与静态检索接入", "AI Skill & Static Discovery")}
+        </h1>
+        <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+          {t(
+            "借鉴 LeiBox 的零后端静态目录设计：不需要部署数据库、不需要 MCP Server、不需要 API Key。部署静态站后，所有安装了 CueKit Skill 的 AI 编程工具都会实时读取最新组件目录。",
+            "Zero-backend static discovery: no database, no MCP server, no API keys. Any agent with the CueKit Skill reads the live static index and pulls verified source files directly into your project.",
+          )}
+        </p>
+      </header>
 
-      <section className="mt-8">
+      <section className="mt-8 border-t border-border/70 pt-5">
         <h2 className="text-lg font-semibold tracking-tight">{t("1. 安装 Skill", "1. Install Skill")}</h2>
         <CodeBlock
           className="mt-3"
@@ -35,7 +37,7 @@ export function AiDocsPage() {
         />
       </section>
 
-      <section className="mt-8">
+      <section className="mt-8 border-t border-border/70 pt-5">
         <h2 className="text-lg font-semibold tracking-tight">{t("2. CLI 检索与安全拉取", "2. CLI Commands")}</h2>
         <p className="mt-1.5 text-sm text-muted-foreground">
           {t(
@@ -57,14 +59,14 @@ node integrations/skills/cuekit/scripts/cuekit.mjs pull thinking-pill --out src/
         />
       </section>
 
-      <section className="mt-8">
+      <section className="mt-8 border-t border-border/70 pt-5">
         <h2 className="text-lg font-semibold tracking-tight">
           {t("3. 实时静态端点", "3. Static Endpoints")}
         </h2>
-        <p className="mt-1.5 text-xs font-mono text-muted-foreground">
-          Total: {REGISTERED_COMPONENTS.length} · Revision: {REGISTRY_REVISION.slice(0, 16)}
+        <p className="cuekit-telemetry mt-1.5 text-xs text-muted-foreground">
+          Total: {REGISTERED_COMPONENTS.length} · Revision: <code>{REGISTRY_REVISION.slice(0, 16)}</code>
         </p>
-        <div className="mt-4 overflow-x-auto">
+        <div className="cuekit-exhibit-slot mt-4 overflow-x-auto rounded-xl px-3 sm:px-4">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-border/50 text-muted-foreground">
               <tr>

@@ -24,7 +24,7 @@ export default function Demo({ compact = false, locale = "zh" }: { compact?: boo
     { id: "gpt", name: "GPT-5", tier: tiers[2], context: "400K", speed: 3, intelligence: 4, capabilities: [tools, reasoning] },
     { id: "flash", name: "Gemini Flash", tier: tiers[3], context: "1M", speed: 4, intelligence: 2, capabilities: [vision, tools] },
   ];
-  const card = <ModelSelectorCard locale={locale} models={models} mode={compact ? "panel" : mode} value={value} onValueChange={setValue} />;
+  const card = <ModelSelectorCard locale={locale} models={compact ? models.slice(0, 3) : models} mode={compact ? "panel" : mode} value={value} onValueChange={setValue} />;
   if (compact) return <div inert className="flex w-full min-w-0 justify-center">{card}</div>;
   return <div className="flex w-full min-w-0 max-w-lg flex-col items-center gap-4">
     <div className="flex flex-wrap justify-center gap-2">

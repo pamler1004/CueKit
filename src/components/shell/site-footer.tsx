@@ -1,5 +1,4 @@
 import { BookOpen, Github, Moon, Sparkles, Sun } from "lucide-react";
-import { REGISTERED_COMPONENTS } from "@/generated/registry";
 import { useApp } from "@/context/app-context";
 import { CueKitMark } from "@/components/shell/site-header";
 import { warmCueIrisTheme } from "@/lib/motion/theme-transitions";
@@ -21,13 +20,6 @@ export function SiteFooter() {
             <CueKitMark className="size-7" />
             <span>CueKit</span>
           </button>
-
-          <p className="font-mono text-[11.5px] text-muted-foreground tabular-nums">
-            {t(
-              `${REGISTERED_COMPONENTS.length} 个组件  ·  React + Tailwind  ·  MIT 开源`,
-              `${REGISTERED_COMPONENTS.length} Components  ·  React + Tailwind  ·  Open Source`,
-            )}
-          </p>
 
           <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
             <a
@@ -66,7 +58,7 @@ export function SiteFooter() {
                 EN
               </span>
               <span aria-hidden="true" className="opacity-35">/</span>
-              <span className={cn(locale === "zh" ? "font-semibold text-foreground" : "opacity-60")}>
+              <span className={cn("cuekit-optical-label", locale === "zh" ? "font-semibold text-foreground" : "opacity-60")}>
                 中
               </span>
             </button>

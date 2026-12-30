@@ -83,14 +83,15 @@ export function DocsSidebar({
                 <li key={item.href}>
                   <button
                     type="button"
+                    aria-current={active ? "page" : undefined}
                     onClick={() => {
                       navigate(item.href);
                       onCloseMobile?.();
                     }}
                     className={cn(
-                      "flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[14px] transition-colors",
+                      "flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[14px] transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none",
                       active
-                        ? "bg-muted font-medium text-foreground"
+                        ? "cuekit-exhibit-control cuekit-sidebar-selection font-medium text-foreground"
                         : "text-foreground/80 hover:bg-muted/60 hover:text-foreground",
                     )}
                   >
@@ -114,9 +115,9 @@ export function DocsSidebar({
                 onClick={onCloseMobile}
                 aria-current={route === "/components" && !activeCategory ? "page" : undefined}
                 className={cn(
-                  "flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-[14px] transition-colors",
+                  "flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-[14px] transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none",
                   route === "/components" && !activeCategory
-                    ? "bg-muted font-medium text-foreground"
+                    ? "cuekit-exhibit-control cuekit-sidebar-selection font-medium text-foreground"
                     : "text-foreground/80 hover:bg-muted/60 hover:text-foreground",
                 )}
               >
@@ -126,7 +127,7 @@ export function DocsSidebar({
                 </span>
                 <span
                   className={cn(
-                    "ml-2 shrink-0 font-mono text-[12.5px] tabular-nums",
+                    "ml-2 shrink-0 cuekit-telemetry text-[12.5px]",
                     route === "/components" && !activeCategory
                       ? "text-foreground/70"
                       : "text-muted-foreground/75",
@@ -149,9 +150,9 @@ export function DocsSidebar({
                     onClick={onCloseMobile}
                     aria-current={isSelected ? "true" : undefined}
                     className={cn(
-                      "flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-[14px] transition-colors",
+                      "flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-[14px] transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none",
                       isSelected
-                        ? "bg-muted font-medium text-foreground"
+                        ? "cuekit-exhibit-control cuekit-sidebar-selection font-medium text-foreground"
                         : "text-foreground/80 hover:bg-muted/60 hover:text-foreground",
                     )}
                   >
@@ -161,7 +162,7 @@ export function DocsSidebar({
                     </span>
                     <span
                       className={cn(
-                        "ml-2 shrink-0 font-mono text-[12.5px] tabular-nums",
+                        "ml-2 shrink-0 cuekit-telemetry text-[12.5px]",
                         isSelected ? "text-foreground/70" : "text-muted-foreground/75",
                       )}
                     >

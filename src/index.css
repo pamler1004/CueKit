@@ -32,8 +32,9 @@
 }
 
 :root, [data-stage-light] {
-  --font-site-sans: "Inter", "MiSans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-site-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  --font-site-sans: "Geist", "MiSans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-site-telemetry: "Barlow", "Geist", "PingFang SC", -apple-system, sans-serif;
+  --font-site-mono: "IBM Plex Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
 
   /* Refined warm alabaster gallery tokens (optical studio paper) */
   --background: oklch(0.975 0.004 88);
@@ -98,6 +99,21 @@
     background-color: var(--background);
     color: var(--foreground);
   }
+}
+
+.cuekit-telemetry,
+.tabular-nums:not(:where(pre, code, kbd, samp, .cuekit-shiki, .cuekit-code-font,
+  :is(pre, code, kbd, samp, .cuekit-shiki, .cuekit-code-font) *)) {
+  font-family: var(--font-site-telemetry);
+}
+
+.cuekit-telemetry {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+:where(pre, code, kbd, samp, .cuekit-code-font) {
+  font-family: var(--font-site-mono);
 }
 
 /* Shimmer utility for AI streaming / thinking surfaces */
@@ -174,22 +190,39 @@
 /* Freeze unrelated color transitions during synchronous theme snapshot capture */
 html[data-cuekit-theme-freeze="1"] *,
 html[data-cuekit-theme-freeze="1"] *::before,
-html[data-cuekit-theme-freeze="1"] *::after {
+html[data-cuekit-theme-freeze="1"] *::after,
+[data-cuekit-vf-freeze="1"],
+[data-cuekit-vf-freeze="1"] *,
+[data-cuekit-vf-freeze="1"]::before,
+[data-cuekit-vf-freeze="1"]::after,
+[data-cuekit-vf-freeze="1"] *::before,
+[data-cuekit-vf-freeze="1"] *::after {
   transition-duration: 0s !important;
 }
 
 /* Cue Prism Iris — feathered radial optical dissolve + live WebGL2 wavefront layer */
-html[data-cuekit-theme-iris="active"]::view-transition {
+/* Keep the snapshot tree alive while requestAnimationFrame drives the mask. */
+@keyframes cue-iris-hold {
+  from, to { opacity: 1; }
+}
+
+html[data-cuekit-theme-iris="active"]::view-transition,
+html[data-cuekit-vf-iris="active"]::view-transition {
+  animation: cue-iris-hold 1300ms linear;
   pointer-events: none;
 }
-html[data-cuekit-theme-iris="active"]::view-transition-group(*) {
+html[data-cuekit-theme-iris="active"]::view-transition-group(*),
+html[data-cuekit-vf-iris="active"]::view-transition-group(*) {
   animation: none;
 }
-html[data-cuekit-theme-iris="active"]::view-transition-image-pair(*) {
+html[data-cuekit-theme-iris="active"]::view-transition-image-pair(*),
+html[data-cuekit-vf-iris="active"]::view-transition-image-pair(*) {
   isolation: auto;
 }
 html[data-cuekit-theme-iris="active"]::view-transition-old(*),
-html[data-cuekit-theme-iris="active"]::view-transition-new(*) {
+html[data-cuekit-theme-iris="active"]::view-transition-new(*),
+html[data-cuekit-vf-iris="active"]::view-transition-old(*),
+html[data-cuekit-vf-iris="active"]::view-transition-new(*) {
   animation: none;
   mix-blend-mode: normal;
 }
@@ -220,6 +253,58 @@ html[data-cuekit-theme-iris="active"]::view-transition-group(cue-iris-trigger) {
 }
 html[data-cuekit-theme-iris="active"]::view-transition-old(cue-iris-trigger) {
   display: none;
+}
+
+.cue-iris-wave,
+.cue-vf-wave {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cue-iris-wave {
+  position: fixed;
+  width: 100vw;
+  height: 100vh;
+  z-index: 2147483646;
+}
+
+/* Only the cavity and live wave participate in the local snapshot. */
+html[data-cuekit-vf-iris="active"] {
+  view-transition-name: none;
+}
+
+html[data-cuekit-vf-iris="active"]::view-transition-group(root),
+html[data-cuekit-vf-iris="active"]::view-transition-old(root),
+html[data-cuekit-vf-iris="active"]::view-transition-new(root) {
+  animation: none;
+  display: none;
+}
+
+html[data-cuekit-vf-iris="active"]::view-transition-group(cue-vf-cavity),
+html[data-cuekit-vf-iris="active"]::view-transition-group(cue-vf-wave) {
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+html[data-cuekit-vf-iris="active"]::view-transition-new(cue-vf-cavity) {
+  z-index: 1;
+  mask-image: radial-gradient(
+    circle at var(--cue-vf-iris-x) var(--cue-vf-iris-y),
+    #000 var(--cue-vf-iris-inner),
+    transparent var(--cue-vf-iris-outer)
+  );
+}
+
+html[data-cuekit-vf-iris="active"]::view-transition-group(cue-vf-wave) {
+  z-index: 2;
+}
+
+.cue-vf-wave {
+  position: absolute;
+  z-index: 2;
+  border-radius: 14px;
 }
 
 /* The cover photograph stays still. Light tracks the pointer on fine-input devices. */
@@ -365,6 +450,140 @@ html[data-cuekit-theme-iris="active"]::view-transition-old(cue-iris-trigger) {
 
 .cuekit-vf-galaxy {
   color: oklch(0.53 0.19 254);
+}
+
+/* Gallery shell surfaces. The viewfinder keeps its own material treatment. */
+@layer components {
+  :root,
+  [data-stage-light] {
+    --exhibit-face: oklch(0.988 0.002 88);
+    --exhibit-face-top: oklch(0.998 0.001 88);
+    --exhibit-glow: oklch(0.976 0.002 88);
+    --exhibit-well: oklch(0.948 0.003 88);
+    --exhibit-slot: oklch(0.956 0.003 88);
+    --exhibit-edge: oklch(0.22 0 0 / 8.5%);
+    --exhibit-rim: oklch(1 0 0 / 90%);
+    --exhibit-contact: oklch(0.18 0 0 / 7%);
+    --exhibit-recess: oklch(0.18 0 0 / 5.5%);
+  }
+
+  /* Keep inverted previews inside the dark page on their existing palette. */
+  .dark [data-stage-light] {
+    --exhibit-face: oklch(0.973 0.003 88);
+    --exhibit-face-top: oklch(0.992 0.002 88);
+    --exhibit-glow: oklch(0.968 0.002 88);
+    --exhibit-well: oklch(0.922 0.004 88);
+    --exhibit-slot: oklch(0.934 0.003 88);
+    --exhibit-edge: oklch(0.22 0 0 / 11%);
+    --exhibit-rim: oklch(1 0 0 / 80%);
+    --exhibit-contact: oklch(0.19 0 0 / 15%);
+    --exhibit-recess: oklch(0.19 0 0 / 10%);
+  }
+
+  .dark:not([data-stage-light]) {
+    --exhibit-face: oklch(0.189 0 0);
+    --exhibit-face-top: oklch(0.218 0 0);
+    --exhibit-glow: oklch(0.183 0 0);
+    --exhibit-well: oklch(0.145 0 0);
+    --exhibit-slot: oklch(0.154 0 0);
+    --exhibit-edge: oklch(1 0 0 / 8%);
+    --exhibit-rim: oklch(1 0 0 / 9%);
+    --exhibit-contact: oklch(0 0 0 / 42%);
+    --exhibit-recess: oklch(0 0 0 / 45%);
+  }
+
+  .cuekit-exhibit-frame {
+    border: 1px solid var(--exhibit-edge);
+    background-color: var(--exhibit-face);
+    background-image: linear-gradient(var(--exhibit-face-top), transparent 8rem);
+    box-shadow: inset 0 1px var(--exhibit-rim), 0 1px 2px var(--exhibit-contact),
+      0 10px 22px -16px var(--exhibit-contact);
+  }
+
+  .cuekit-exhibit-stage {
+    background: radial-gradient(ellipse at 50% 44%, var(--exhibit-glow), var(--exhibit-well));
+    box-shadow: inset 0 1px 5px var(--exhibit-recess), inset 0 -1px var(--exhibit-rim),
+      inset 0 0 0 1px var(--exhibit-edge);
+  }
+
+  .cuekit-exhibit-slot {
+    background-color: var(--exhibit-slot);
+    box-shadow: inset 0 1px 3px var(--exhibit-recess), inset 0 0 0 1px var(--exhibit-edge),
+      0 1px var(--exhibit-rim);
+  }
+
+  .cuekit-exhibit-control {
+    background: linear-gradient(var(--exhibit-face-top), var(--exhibit-face));
+    box-shadow: inset 0 1px var(--exhibit-rim), inset 0 0 0 1px var(--exhibit-edge),
+      0 1px 2px var(--exhibit-contact);
+  }
+
+  .cuekit-exhibit-rail {
+    background:
+      repeating-linear-gradient(90deg, var(--exhibit-edge) 0 1px, transparent 1px 8px) center,
+      linear-gradient(var(--exhibit-slot), var(--exhibit-face-top));
+    box-shadow: inset 0 1px 2px var(--exhibit-recess), 0 1px var(--exhibit-rim);
+  }
+
+  /* Opt-in labels keep their icons and the capsule itself geometrically centered. */
+  html[lang^="zh"] .cuekit-optical-label:not(:where(.dark, .dark *)) {
+    line-height: 1;
+    translate: 0 1px;
+  }
+
+  .cuekit-exhibit-control:not(:where(.dark, .dark *)) {
+    box-shadow: inset 0 1px var(--exhibit-rim), inset 0 0 0 1px var(--exhibit-edge),
+      0 1px 1px -0.5px var(--exhibit-contact);
+  }
+
+  @media (hover: hover) {
+    :is(button:enabled, a[href]).cuekit-exhibit-control:hover:not(:where(.cuekit-sidebar-selection, .dark, .dark *)) {
+      background-image: linear-gradient(var(--exhibit-face-top), var(--exhibit-glow));
+    }
+  }
+
+  .cuekit-exhibit-rail:not(:where(.dark, .dark *)) {
+    background:
+      repeating-linear-gradient(90deg, oklch(0.22 0 0 / 16%) 0 1px, transparent 1px 24px) center / 100% 5px no-repeat,
+      repeating-linear-gradient(90deg, var(--exhibit-edge) 0 1px, transparent 1px 6px) center / 100% 3px no-repeat;
+    box-shadow: none;
+  }
+
+  .cuekit-sidebar-selection:not(:where(.dark, .dark *)) {
+    background: var(--exhibit-face);
+    box-shadow: inset 0 0 0 1px var(--exhibit-edge);
+  }
+
+  .cuekit-site-header {
+    background-color: var(--background);
+  }
+
+  .cuekit-site-header[data-scrolled] {
+    background-color: color-mix(in oklch, var(--background) 97%, transparent);
+    box-shadow: inset 0 -1px var(--exhibit-edge), 0 2px 5px -2px var(--exhibit-contact);
+    backdrop-filter: blur(14px);
+  }
+
+  .cuekit-site-header[data-scroll-nav="hidden"] {
+    box-shadow: none;
+  }
+}
+
+.cuekit-site-header [data-language-toggle]:not(:where(.dark, .dark *)) {
+  border-color: var(--exhibit-edge);
+  background-color: var(--exhibit-face);
+  box-shadow: inset 0 1px var(--exhibit-rim);
+}
+
+@media (hover: hover) {
+  .cuekit-site-header [data-language-toggle]:hover:not(:where(.dark, .dark *)) {
+    border-color: oklch(0.22 0 0 / 14%);
+    background-color: var(--exhibit-face-top);
+  }
+
+  .cuekit-site-header .cuekit-exhibit-slot:hover:not(:where(.dark, .dark *)) {
+    background-color: var(--exhibit-well);
+  }
 }
 
 .dark .cuekit-vf-galaxy:not(:where([data-stage-light] *)) {

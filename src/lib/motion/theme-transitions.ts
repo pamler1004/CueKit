@@ -1,7 +1,7 @@
 export type CueTheme = "light" | "dark";
 
 interface ActiveTransitionState {
-  cancel: () => void;
+  interrupt: () => void;
 }
 
 let activeTransition: ActiveTransitionState | null = null;
@@ -38,6 +38,7 @@ uniform float uProgress;
 uniform float uFade;
 uniform float uTime;
 uniform float uToDark;
+uniform float uAchromatic;
 
 float hash21(vec2 p) {
   p = fract(p * vec2(127.31, 311.73));
@@ -78,19 +79,28 @@ void main() {
   vec3 cB = mix(vec3(0.54, 0.78, 0.98), vec3(0.62, 0.44, 0.96), uToDark);
   vec3 cHair = mix(vec3(1.00, 0.99, 0.96), vec3(0.96, 0.98, 1.00), uToDark);
 
+  // Pure neutral optical silver-glass palette when scoped inside the metal viewfinder
+  vec3 monoTone = mix(vec3(0.98, 0.98, 0.96), vec3(0.84, 0.84, 0.82), uToDark);
+  cR = mix(cR, monoTone, uAchromatic);
+  cG = mix(cG, monoTone * 0.95, uAchromatic);
+  cB = mix(cB, monoTone * 0.90, uAchromatic);
+  cHair = mix(cHair, mix(vec3(1.0, 0.995, 0.98), vec3(0.93, 0.93, 0.92), uToDark), uAchromatic);
+
   float nocturneBoost = mix(1.0, 1.14, uToDark);
+  float crestScale = mix(1.0, 0.24, uAchromatic);
+  float hairScale = mix(1.0, 0.34, uAchromatic);
   vec3 crestColor = (
-    cR * (gR * 0.44) +
-    cG * (gG * 0.38) +
-    cB * (gB * 0.32) +
-    mix(cR, cG, 0.5) * (halo * 0.15) +
-    cHair * (hair * 0.58)
+    cR * (gR * 0.44 * crestScale) +
+    cG * (gG * 0.38 * crestScale) +
+    cB * (gB * 0.32 * crestScale) +
+    mix(cR, cG, 0.5) * (halo * 0.15 * crestScale) +
+    cHair * (hair * 0.58 * hairScale)
   ) * nocturneBoost;
 
   float crestAlpha = clamp(
-    (gR * 0.32 + gG * 0.28 + gB * 0.24 + halo * 0.13 + hair * 0.50) * nocturneBoost,
+    ((gR * 0.32 + gG * 0.28 + gB * 0.24 + halo * 0.13) * crestScale + hair * 0.50 * hairScale) * nocturneBoost,
     0.0,
-    0.90
+    mix(0.90, 0.32, uAchromatic)
   );
 
   // Fade the traveling crest gracefully as it exits the viewport
@@ -99,10 +109,10 @@ void main() {
 
   // 3. Subtle atmospheric dusk veil ahead of the wavefront (only during Light -> Dark)
   float aheadMask = smoothstep(-0.08, 0.75, d) * (1.0 - smoothstep(0.55, 0.98, uProgress));
-  float duskAlpha = uToDark * 0.085 * aheadMask * smoothstep(0.0, 0.12, uProgress);
-  vec3 duskColor = vec3(0.04, 0.05, 0.09);
+  float duskAlpha = uToDark * mix(0.085, 0.045, uAchromatic) * aheadMask * smoothstep(0.0, 0.12, uProgress);
+  vec3 duskColor = mix(vec3(0.04, 0.05, 0.09), vec3(0.05, 0.05, 0.05), uAchromatic);
 
-  // 4. Micro-caustic starlight specks inside the trailing dissolve wake
+  // 4. Micro-caustic starlight specks inside the trailing dissolve wake (full-site prism only)
   float wakeBand = smoothstep(-0.78, -0.18, d) * (1.0 - smoothstep(-0.08, 0.12, d));
   vec2 cell = floor(p * 0.065);
   vec2 local = fract(p * 0.065) - 0.5;
@@ -111,14 +121,18 @@ void main() {
   float speckDist = length(local - jitter * 0.55);
   float speck = smoothstep(0.11, 0.01, speckDist) * step(0.84, rnd);
   float twinkle = 0.55 + 0.45 * sin(uTime * 7.0 + rnd * 40.0);
-  float speckAlpha = speck * twinkle * wakeBand * (1.0 - smoothstep(0.72, 0.98, uProgress)) * 0.52;
+  float speckAlpha = speck * twinkle * wakeBand * (1.0 - smoothstep(0.72, 0.98, uProgress)) * 0.52 * (1.0 - uAchromatic);
 
   // 5. Delicate viewport perimeter rim kiss as the iris arrives at the edges
   float edgePx = min(min(p.x, uRes.x - p.x), min(p.y, uRes.y - p.y));
   float edgeBand = exp(-pow(edgePx / 28.0, 2.0));
   float rimEnv = smoothstep(0.38, 0.78, uProgress) * (1.0 - smoothstep(0.82, 1.0, uProgress));
-  float rimAlpha = edgeBand * rimEnv * 0.22;
-  vec3 rimColor = mix(vec3(0.95, 0.96, 1.0), vec3(0.52, 0.64, 0.96), uToDark);
+  float rimAlpha = edgeBand * rimEnv * mix(0.22, 0.08, uAchromatic);
+  vec3 rimColor = mix(
+    mix(vec3(0.95, 0.96, 1.0), vec3(0.52, 0.64, 0.96), uToDark),
+    mix(vec3(0.96, 0.96, 0.95), vec3(0.80, 0.80, 0.78), uToDark),
+    uAchromatic
+  );
 
   // Composite layers with premultiplied alpha (zero fringing on white or dark pages)
   vec3 rgb =
@@ -149,6 +163,7 @@ interface WebGLIrisRenderer {
   uFade: WebGLUniformLocation | null;
   uTime: WebGLUniformLocation | null;
   uToDark: WebGLUniformLocation | null;
+  uAchromatic: WebGLUniformLocation | null;
 }
 
 interface Canvas2DIrisRenderer {
@@ -189,16 +204,7 @@ function getOrCreateRenderer(): IrisRenderer | null {
   }
 
   const canvas = document.createElement("canvas");
-  canvas.dataset.cueIrisWave = "";
   canvas.setAttribute("aria-hidden", "true");
-  Object.assign(canvas.style, {
-    position: "fixed",
-    inset: "0",
-    width: "100vw",
-    height: "100vh",
-    pointerEvents: "none",
-    zIndex: "2147483646",
-  });
 
   const gl = canvas.getContext("webgl2", {
     alpha: true,
@@ -253,6 +259,7 @@ function getOrCreateRenderer(): IrisRenderer | null {
               uFade: gl.getUniformLocation(program, "uFade"),
               uTime: gl.getUniformLocation(program, "uTime"),
               uToDark: gl.getUniformLocation(program, "uToDark"),
+              uAchromatic: gl.getUniformLocation(program, "uAchromatic"),
             };
             return cachedRenderer;
           }
@@ -262,9 +269,12 @@ function getOrCreateRenderer(): IrisRenderer | null {
     }
   }
 
-  const ctx = canvas.getContext("2d");
+  // A canvas that acquired WebGL cannot acquire a 2D context if setup fails.
+  const fallbackCanvas = gl ? document.createElement("canvas") : canvas;
+  fallbackCanvas.setAttribute("aria-hidden", "true");
+  const ctx = fallbackCanvas.getContext("2d");
   if (ctx) {
-    cachedRenderer = { kind: "2d", canvas, ctx };
+    cachedRenderer = { kind: "2d", canvas: fallbackCanvas, ctx };
     return cachedRenderer;
   }
 
@@ -292,7 +302,11 @@ function clearRenderer(renderer: IrisRenderer) {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
   } else {
-    renderer.ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    const { canvas, ctx } = renderer;
+    ctx.save();
+    ctx.resetTransform();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
   }
 }
 
@@ -310,6 +324,7 @@ function drawIrisFrame(
     fade: number;
     time: number;
     toDark: boolean;
+    achromatic?: boolean;
   },
 ) {
   if (renderer.kind === "webgl2") {
@@ -327,6 +342,7 @@ function drawIrisFrame(
     gl.uniform1f(renderer.uFade, params.fade);
     gl.uniform1f(renderer.uTime, params.time);
     gl.uniform1f(renderer.uToDark, params.toDark ? 1.0 : 0.0);
+    gl.uniform1f(renderer.uAchromatic, params.achromatic ? 1.0 : 0.0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return;
   }
@@ -344,8 +360,14 @@ function drawIrisFrame(
     params.oy,
     outer,
   );
-  const alpha = 0.42 * params.fade * (1 - Math.min(1, Math.max(0, (params.progress - 0.85) / 0.15)));
-  if (params.toDark) {
+  const alpha = (params.achromatic ? 0.16 : 0.42) * params.fade * (1 - Math.min(1, Math.max(0, (params.progress - 0.85) / 0.15)));
+  if (params.achromatic) {
+    const tone = params.toDark ? "220, 220, 218" : "250, 249, 245";
+    grad.addColorStop(0, `rgba(${tone}, 0)`);
+    grad.addColorStop(0.55, `rgba(${tone}, ${alpha * 0.55})`);
+    grad.addColorStop(0.78, `rgba(${tone}, ${alpha})`);
+    grad.addColorStop(1, `rgba(${tone}, 0)`);
+  } else if (params.toDark) {
     grad.addColorStop(0, "rgba(120, 140, 235, 0)");
     grad.addColorStop(0.5, `rgba(115, 148, 245, ${alpha * 0.7})`);
     grad.addColorStop(0.78, `rgba(240, 245, 255, ${alpha})`);
@@ -392,214 +414,227 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 export function warmCueIrisTheme() {
   if (typeof window === "undefined") return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (typeof document.startViewTransition !== "function") return;
   getOrCreateRenderer();
 }
 
-/**
- * Cue Prism Iris — CueKit's signature optical theme transition.
- * Combines a feathered radial View Transition mask with a frame-locked live
- * WebGL2 chromatic optical wavefront radiating from the theme toggle button.
- */
 export function runCueIrisThemeTransition(
   next: CueTheme,
   control: HTMLElement | undefined,
   change: () => void,
 ) {
-  activeTransition?.cancel();
+  runCueIrisTransition(next, control, change);
+}
 
-  if (
-    document.hidden ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    typeof document.startViewTransition !== "function"
-  ) {
+export function runScopedCueIrisTransition(
+  next: CueTheme,
+  cavity: HTMLElement,
+  control: HTMLElement,
+  change: () => void,
+) {
+  return runCueIrisTransition(next, control, change, cavity);
+}
+
+// Drive the snapshot reveal and the live optical wavefront with the same clock.
+function runCueIrisTransition(
+  next: CueTheme,
+  control: HTMLElement | undefined,
+  change: () => void,
+  cavity?: HTMLElement,
+) {
+  activeTransition?.interrupt();
+
+  const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (document.hidden || preference.matches || typeof document.startViewTransition !== "function") {
     change();
     return;
   }
 
   const root = document.documentElement;
-  const width = window.innerWidth;
-  const height = window.innerHeight;
+  const bounds = cavity?.getBoundingClientRect();
+  const width = bounds?.width ?? window.innerWidth;
+  const height = bounds?.height ?? window.innerHeight;
+  if (!width || !height) {
+    change();
+    return;
+  }
+
   const rect = control?.getBoundingClientRect();
-  const ox = rect ? rect.left + rect.width / 2 : width - 48;
-  const oy = rect ? rect.top + rect.height / 2 : 28;
+  const ox = rect ? rect.left + rect.width / 2 - (bounds?.left ?? 0) : width - 48;
+  const oy = rect ? rect.top + rect.height / 2 - (bounds?.top ?? 0) : 28;
   const maxRadius = Math.ceil(
     Math.hypot(Math.max(ox, width - ox), Math.max(oy, height - oy)),
   );
 
   const renderer = getOrCreateRenderer();
-  if (renderer) {
+  const canvas = renderer?.canvas;
+  if (renderer && canvas) {
+    canvas.className = cavity ? "cue-vf-wave" : "cue-iris-wave";
     sizeRenderer(renderer, width, height);
     clearRenderer(renderer);
   }
 
-  const SWEEP_MS = 900;
-  const TAIL_MS = 220;
-  const TOTAL_MS = SWEEP_MS + TAIL_MS;
-  const toDark = next === "dark";
-
-  const setMaskVars = (inner: number, outer: number) => {
-    root.style.setProperty("--cue-iris-x", `${ox.toFixed(1)}px`);
-    root.style.setProperty("--cue-iris-y", `${oy.toFixed(1)}px`);
-    root.style.setProperty("--cue-iris-inner", `${inner.toFixed(1)}px`);
-    root.style.setProperty("--cue-iris-outer", `${outer.toFixed(1)}px`);
+  const sweepMs = cavity ? 760 : 900;
+  const totalMs = sweepMs + (cavity ? 180 : 220);
+  const maskPrefix = cavity ? "--cue-vf-iris-" : "--cue-iris-";
+  const irisAttribute = cavity ? "data-cuekit-vf-iris" : "data-cuekit-theme-iris";
+  const freezeTarget = cavity ?? root;
+  const freezeAttribute = cavity ? "data-cuekit-vf-freeze" : "data-cuekit-theme-freeze";
+  const waveName = cavity ? "cue-vf-wave" : "cue-iris-wave";
+  const previousCavityName = cavity?.style.viewTransitionName ?? "";
+  const setMaskEdges = (inner: number, outer: number) => {
+    root.style.setProperty(maskPrefix + "inner", `${inner}px`);
+    root.style.setProperty(maskPrefix + "outer", `${outer}px`);
   };
 
-  setMaskVars(0, 1);
-  root.dataset.cuekitThemeIris = "active";
-  root.dataset.cuekitThemeFreeze = "1";
+  root.style.setProperty(maskPrefix + "x", `${ox}px`);
+  root.style.setProperty(maskPrefix + "y", `${oy}px`);
+  setMaskEdges(0, 1);
+  root.setAttribute(irisAttribute, "active");
+  freezeTarget.setAttribute(freezeAttribute, "1");
+  if (cavity) cavity.style.viewTransitionName = "cue-vf-cavity";
 
+  let transition: ViewTransition | undefined;
   let rafId = 0;
-  let holdAnim: Animation | null = null;
-  let vtEnded = false;
+  let snapshotsReleased = false;
   let finished = false;
-  let triggerTagged = false;
+  let committed = false;
+  let previousTriggerName: string | undefined;
 
-  const releaseViewTransition = (vt: ViewTransition) => {
-    if (vtEnded) return;
-    vtEnded = true;
-    holdAnim?.cancel();
-    holdAnim = null;
-    if (renderer) {
-      renderer.canvas.style.viewTransitionName = "";
-    }
-    if (triggerTagged && control) {
-      control.style.viewTransitionName = "";
-      triggerTagged = false;
-    }
-    delete root.dataset.cuekitThemeIris;
-    root.style.removeProperty("--cue-iris-x");
-    root.style.removeProperty("--cue-iris-y");
-    root.style.removeProperty("--cue-iris-inner");
-    root.style.removeProperty("--cue-iris-outer");
-    try {
-      vt.skipTransition();
-    } catch {
-      // Already completed
-    }
+  const commit = () => {
+    if (committed) return;
+    committed = true;
+    change();
   };
 
-  let transition: ViewTransition | null = null;
+  const releaseSnapshots = () => {
+    if (snapshotsReleased) return;
+    snapshotsReleased = true;
+    transition?.skipTransition();
+    if (canvas) canvas.style.viewTransitionName = "";
+    if (cavity) cavity.style.viewTransitionName = previousCavityName;
+    if (control && previousTriggerName !== undefined) {
+      control.style.viewTransitionName = previousTriggerName;
+    }
+    root.removeAttribute(irisAttribute);
+    freezeTarget.removeAttribute(freezeAttribute);
+    for (const suffix of ["x", "y", "inner", "outer"]) {
+      root.style.removeProperty(maskPrefix + suffix);
+    }
+  };
 
   const cleanup = () => {
     if (finished) return;
     finished = true;
     cancelAnimationFrame(rafId);
-    delete root.dataset.cuekitThemeFreeze;
-    if (transition) {
-      releaseViewTransition(transition);
-    } else {
-      delete root.dataset.cuekitThemeIris;
-    }
+    preference.removeEventListener("change", onMotionChange);
+    resizeObserver?.disconnect();
+    releaseSnapshots();
     if (renderer) {
       clearRenderer(renderer);
       renderer.canvas.remove();
     }
-    if (activeTransition === handle) {
-      activeTransition = null;
-    }
+    if (activeTransition === handle) activeTransition = null;
   };
 
-  const handle: ActiveTransitionState = { cancel: cleanup };
-  activeTransition = handle;
+  const handle: ActiveTransitionState = {
+    interrupt() {
+      cleanup();
+      commit();
+    },
+  };
+  const onMotionChange = () => {
+    if (preference.matches) handle.interrupt();
+  };
+  const resizeObserver = cavity && typeof ResizeObserver !== "undefined"
+    ? new ResizeObserver(() => {
+        const current = cavity.getBoundingClientRect();
+        if (current.width !== width || current.height !== height) handle.interrupt();
+      })
+    : undefined;
 
-  transition = document.startViewTransition(() => {
-    change();
-    if (renderer) {
-      renderer.canvas.style.viewTransitionName = "cue-iris-wave";
-      if (!renderer.canvas.isConnected) {
-        document.body.append(renderer.canvas);
+  activeTransition = handle;
+  preference.addEventListener("change", onMotionChange);
+  if (cavity) resizeObserver?.observe(cavity, { box: "border-box" });
+
+  try {
+    transition = document.startViewTransition(() => {
+      // Skipped transitions can still invoke their update callback later.
+      if (finished) return;
+      commit();
+      if (finished) return;
+      if (canvas) {
+        canvas.style.viewTransitionName = waveName;
+        (cavity ?? document.body).append(canvas);
       }
-    }
-    if (control && control.isConnected) {
-      control.style.viewTransitionName = "cue-iris-trigger";
-      triggerTagged = true;
-    }
-  });
+      if (!cavity && control?.isConnected) {
+        previousTriggerName = control.style.viewTransitionName;
+        control.style.viewTransitionName = "cue-iris-trigger";
+      }
+    });
+  } catch {
+    handle.interrupt();
+    return;
+  }
 
   void transition.finished.then(
     () => {
-      if (!vtEnded) {
-        vtEnded = true;
-        delete root.dataset.cuekitThemeIris;
-      }
+      if (!snapshotsReleased) cleanup();
     },
-    () => {
-      // Transition skipped intentionally
-    },
+    cleanup,
   );
 
-  void transition.ready
-    .then(() => {
-      if (finished || !transition) return;
+  void transition.ready.then(() => {
+    if (finished) return;
+    freezeTarget.removeAttribute(freezeAttribute);
+    const start = performance.now();
 
-      // Release CSS transition freeze now that the new snapshot is captured
-      delete root.dataset.cuekitThemeFreeze;
+    const tick = (now: number) => {
+      const elapsed = now - start;
+      const sweepU = Math.min(1, elapsed / sweepMs);
+      const p = sampleOpticalEase(sweepU);
+      const feather = (cavity ? 28 : 36)
+        + (cavity ? 104 : 132) * Math.sin(Math.min(1, p * 1.12) * Math.PI * 0.5) * (1 - 0.18 * p);
+      const radius = p * (maxRadius + feather * 0.72);
+      const inner = Math.max(0, radius - feather * 0.68);
+      const outer = Math.max(inner + 2, radius + feather * 0.54);
 
-      // Keep the View Transition alive cleanly while our rAF loop drives both mask & shader
-      try {
-        holdAnim = root.animate(
-          { opacity: [1, 1] },
-          {
-            duration: SWEEP_MS + 400,
-            fill: "both",
-            pseudoElement: "::view-transition-new(root)",
-          },
-        );
-      } catch {
-        // Fallback if pseudo-element animation isn't supported
+      if (!snapshotsReleased) {
+        setMaskEdges(inner, outer);
+        if (inner >= maxRadius + 6 || sweepU >= 1) releaseSnapshots();
       }
 
-      const start = performance.now();
+      if (renderer) {
+        const totalU = Math.min(1, elapsed / totalMs);
+        const fadeIn = smoothstep(0, 0.05, sweepU);
+        const fadeOut = 1 - smoothstep(0.76, 1, totalU);
+        drawIrisFrame(renderer, {
+          width,
+          height,
+          ox,
+          oy,
+          radius,
+          maxRadius,
+          feather,
+          progress: p,
+          fade: fadeIn * fadeOut,
+          time: elapsed * 0.001,
+          toDark: next === "dark",
+          achromatic: Boolean(cavity),
+        });
+      }
 
-      const tick = (now: number) => {
-        if (finished || !transition) return;
+      if (elapsed < totalMs) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        cleanup();
+      }
+    };
 
-        const elapsed = now - start;
-        const sweepU = Math.min(1, elapsed / SWEEP_MS);
-        const p = sampleOpticalEase(sweepU);
+    rafId = requestAnimationFrame(tick);
+  }, () => {
+    if (!finished) handle.interrupt();
+  });
 
-        // Feather breathes organically from 36px at the button to ~164px across the canvas
-        const feather = 36 + 132 * Math.sin(Math.min(1, p * 1.12) * Math.PI * 0.5) * (1 - 0.18 * p);
-        const radius = p * (maxRadius + feather * 0.72);
-        const inner = Math.max(0, radius - feather * 0.68);
-        const outer = Math.max(inner + 2, radius + feather * 0.54);
-
-        if (!vtEnded) {
-          setMaskVars(inner, outer);
-          if (inner >= maxRadius + 6 || sweepU >= 1) {
-            releaseViewTransition(transition);
-          }
-        }
-
-        if (renderer) {
-          const totalU = Math.min(1, elapsed / TOTAL_MS);
-          const fadeIn = smoothstep(0, 0.05, sweepU);
-          const fadeOut = 1 - smoothstep(0.76, 1.0, totalU);
-          drawIrisFrame(renderer, {
-            width,
-            height,
-            ox,
-            oy,
-            radius,
-            maxRadius,
-            feather,
-            progress: p,
-            fade: fadeIn * fadeOut,
-            time: elapsed * 0.001,
-            toDark,
-          });
-        }
-
-        if (elapsed < TOTAL_MS) {
-          rafId = requestAnimationFrame(tick);
-        } else {
-          cleanup();
-        }
-      };
-
-      rafId = requestAnimationFrame(tick);
-    })
-    .catch(() => {
-      cleanup();
-    });
+  return cleanup;
 }

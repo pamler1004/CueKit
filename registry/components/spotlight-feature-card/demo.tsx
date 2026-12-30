@@ -55,7 +55,7 @@ export default function Demo({ compact = false, locale = "zh" }: { compact?: boo
 
   const skill = (
     <SpotlightFeatureCard
-      className={compact ? "w-full max-w-[316px]" : ""}
+      className={compact ? "w-full max-w-[360px]" : ""}
       title={t.skill.title}
       badge={t.skill.badge}
       icon={<Layers3 size={20} strokeWidth={1.6} />}

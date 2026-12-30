@@ -12,7 +12,13 @@ import { EXHIBITION_STEPS } from "@/lib/exhibition-workflow";
 import { cn } from "@/lib/utils";
 
 const REVERT_WINDOW = 15_000;
-const buttonClass = "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-medium focus-visible:ring-2 focus-visible:ring-ring";
+const PHOTO_CAPTIONS = {
+  inbox: { zh: "展馆柱廊", en: "Gallery colonnade" },
+  clarify: { zh: "混凝土展厅", en: "Concrete gallery" },
+  review: { zh: "展馆 · 日景", en: "Gallery in daylight" },
+  deliver: { zh: "展馆 · 夜景", en: "Gallery after dark" },
+} satisfies Record<(typeof EXHIBITION_STEPS)[number]["id"], Record<"zh" | "en", string>>;
+const buttonClass = "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-medium focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:enabled:active:scale-[0.97]";
 
 export default function WorkflowPage() {
   const { locale, t, routeSearch } = useApp();
@@ -120,11 +126,12 @@ export default function WorkflowPage() {
   }
 
   return (
-    <main className="mx-auto max-w-[1180px] px-4 pt-7 pb-20 sm:px-8 sm:pt-12">
+    <main className="mx-auto max-w-[1120px] px-4 pt-7 pb-20 sm:px-8 sm:pt-12">
       <header className="grid items-end gap-4 md:grid-cols-[1fr_auto]">
         <div>
           <SiteLink href="/components" className="inline-flex min-h-8 items-center gap-1.5 rounded-full text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-            <ArrowLeft aria-hidden="true" className="size-3.5" /> {t("组件库", "Components")}
+            <ArrowLeft aria-hidden="true" className="size-3.5" />
+            <span className="cuekit-optical-label">{t("组件库", "Components")}</span>
           </SiteLink>
           <h1 className="mt-2 text-balance text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">
             {t("从待处理到交付", "From attention to delivery")}
@@ -139,49 +146,62 @@ export default function WorkflowPage() {
           )}
         </div>
         {position > 0 && (
-          <button type="button" onClick={reset} className={`${buttonClass} justify-self-start bg-muted/55 hover:bg-muted`}>
+          <button type="button" onClick={reset} className={`${buttonClass} cuekit-exhibit-control justify-self-start text-muted-foreground hover:text-foreground`}>
             <RotateCcw aria-hidden="true" className="size-3.5" />
-            {t("重新试玩", "Start over")}
+            <span className="cuekit-optical-label">{t("重新试玩", "Start over")}</span>
           </button>
         )}
       </header>
 
-      <div className="mt-6 grid min-w-0 gap-4 lg:mt-8 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="mt-6 grid min-w-0 items-start gap-4 lg:mt-8 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-5">
         <div className="min-w-0">
-          <ol aria-label={t("任务步骤", "Workflow steps")} className="grid grid-cols-4 gap-1 rounded-2xl bg-muted/45 p-1 lg:grid-cols-1 lg:gap-1.5 lg:p-2">
+          <ol aria-label={t("任务步骤", "Workflow steps")} className="cuekit-exhibit-frame grid grid-cols-4 gap-1 rounded-[19px] p-1 lg:grid-cols-1 lg:gap-1.5 lg:rounded-[23px] lg:p-2">
             {EXHIBITION_STEPS.map(({ id, label, icon: Icon }, index) => (
               <li key={id} className="min-w-0">
                 <div
                   aria-current={position === index ? "step" : undefined}
                   className={cn(
-                    "flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center text-[11px] leading-tight lg:flex-row lg:justify-start lg:gap-2.5 lg:px-3 lg:text-sm",
-                    position === index ? "bg-background font-semibold text-foreground shadow-xs" : "text-muted-foreground",
+                    "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl p-1.5 text-center text-[11px] leading-tight lg:min-h-11 lg:flex-row lg:justify-start lg:gap-2.5 lg:text-[13px]",
+                    position === index ? "cuekit-exhibit-slot font-semibold text-foreground" : "text-muted-foreground",
                   )}
                 >
-                  {index < position ? <Check aria-hidden="true" className="size-4 shrink-0" /> : <Icon aria-hidden="true" className="size-4 shrink-0" />}
+                  <span aria-hidden="true" className="cuekit-exhibit-control grid size-6 shrink-0 place-items-center rounded-md cuekit-telemetry text-[10px]">
+                    {index < position ? <Check className="size-3" /> : String(index + 1).padStart(2, "0")}
+                  </span>
+                  <Icon aria-hidden="true" className="ml-auto hidden size-3.5 shrink-0 text-muted-foreground lg:order-last lg:block" />
                   <span>{label[locale]}</span>
                 </div>
               </li>
             ))}
           </ol>
 
-          <div className="mt-5 hidden aspect-[6/4] overflow-hidden rounded-2xl bg-stage lg:block">
-            <img key={step.image} src={step.image} alt="" className="cuekit-hero-photo size-full object-cover" />
-          </div>
+          <figure className="cuekit-exhibit-frame mt-4 hidden rounded-[23px] p-2 lg:block">
+            <div className="cuekit-exhibit-stage aspect-[5/4] overflow-hidden rounded-xl">
+              <img key={step.image} src={step.image} alt="" className="cuekit-hero-photo size-full object-cover" />
+            </div>
+            <figcaption className="px-2 pb-1 pt-2 cuekit-telemetry text-[11px] text-muted-foreground">
+              {PHOTO_CAPTIONS[step.id][locale]}
+            </figcaption>
+          </figure>
         </div>
 
-        <section aria-labelledby="active-workflow-step" className="min-w-0 overflow-hidden rounded-2xl bg-stage">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-4 sm:px-6 sm:pt-5">
+        <section aria-labelledby="active-workflow-step" className="cuekit-exhibit-frame min-w-0 rounded-[25px] p-2.5 sm:rounded-[27px] sm:p-3">
+          <div className="flex items-start justify-between gap-3 px-2 pb-3 pt-1 sm:px-3 sm:pb-4">
             <div>
               <h2 id="active-workflow-step" ref={heading} tabIndex={-1} className="scroll-mt-20 text-xl font-semibold tracking-tight focus:outline-none">
                 {step.label[locale]}
               </h2>
               <p className="mt-1 max-w-lg text-xs leading-relaxed text-muted-foreground">{step.summary[locale]}</p>
             </div>
-            <span aria-hidden="true" className="font-mono text-xs tabular-nums text-muted-foreground">{position + 1}/{EXHIBITION_STEPS.length}</span>
+            <span aria-hidden="true" className="cuekit-exhibit-slot shrink-0 rounded-lg px-2 py-1 cuekit-telemetry text-[11px] text-muted-foreground">
+              {String(position + 1).padStart(2, "0")} / {String(EXHIBITION_STEPS.length).padStart(2, "0")}
+            </span>
           </div>
 
-          <div className="cuekit-stage-grid flex min-h-[290px] min-w-0 flex-col items-center justify-center gap-3 px-3 py-5 sm:min-h-[360px] sm:px-6">
+          <div className={cn(
+            "cuekit-exhibit-stage cuekit-stage-grid flex min-h-[230px] min-w-0 flex-col items-center justify-center gap-3 rounded-xl px-3 py-5 sm:min-h-[280px] sm:px-5 sm:py-7",
+            step.id !== "deliver" && "[&>form]:max-w-[520px] [&>section]:max-w-[520px]",
+          )}>
             {step.id === "inbox" && (
               <PendingTaskInbox
                 title={t("待你处理", "Needs your attention")}
@@ -228,7 +248,8 @@ export default function WorkflowPage() {
                   }}
                 />
                 <button type="button" disabled={!finishedReview} onClick={() => goTo(3)} className={`${buttonClass} bg-foreground text-background disabled:opacity-40`}>
-                  {t("查看版本", "Compare versions")} <ArrowRight aria-hidden="true" className="size-3.5" />
+                  <span className="cuekit-optical-label">{t("查看版本", "Compare versions")}</span>
+                  <ArrowRight aria-hidden="true" className="size-3.5" />
                 </button>
               </>
             )}
@@ -257,17 +278,18 @@ export default function WorkflowPage() {
                   {restored && <p role="status" className="text-xs text-muted-foreground">{t("已恢复上一个版本", "Previous version restored")}</p>}
                   <button ref={downloadButton} type="button" onClick={download} className={`${buttonClass} bg-foreground text-background`}>
                     <Download aria-hidden="true" className="size-3.5" />
-                    {t("下载 Markdown", "Download Markdown")}
+                    <span className="cuekit-optical-label">{t("下载 Markdown", "Download Markdown")}</span>
                   </button>
                 </div>
               </>
             )}
           </div>
 
-          <footer className="flex min-w-0 flex-wrap items-center justify-between gap-2 px-4 pb-4 sm:px-6">
+          <footer className="flex min-w-0 flex-wrap items-center justify-between gap-2 px-1 pt-2 sm:px-2">
             {position > 0 ? (
-              <button type="button" onClick={() => goTo(position - 1)} className={`${buttonClass} bg-background/75 hover:bg-background`}>
-                <ArrowLeft aria-hidden="true" className="size-3.5" /> {t("上一步", "Previous step")}
+              <button type="button" onClick={() => goTo(position - 1)} className={`${buttonClass} cuekit-exhibit-control text-muted-foreground hover:text-foreground`}>
+                <ArrowLeft aria-hidden="true" className="size-3.5" />
+                <span className="cuekit-optical-label">{t("上一步", "Previous step")}</span>
               </button>
             ) : <span />}
             <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -283,7 +305,8 @@ export default function WorkflowPage() {
                     aria-label={t(`在新标签页打开${component.meta.name.zh}文档`, `Open ${component.meta.name.en} docs in a new tab`)}
                     className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    {component.meta.name[locale]} <ArrowUpRight aria-hidden="true" className="size-3 shrink-0" />
+                    <span className="cuekit-optical-label">{component.meta.name[locale]}</span>
+                    <ArrowUpRight aria-hidden="true" className="size-3 shrink-0" />
                   </a>
                 );
               })}

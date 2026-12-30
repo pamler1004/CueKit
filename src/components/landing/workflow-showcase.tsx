@@ -44,7 +44,7 @@ export function WorkflowShowcase() {
             <span aria-hidden="true" className="size-1.5 rounded-full bg-white/85 shadow-[0_0_12px_var(--color-white)]" />
             {t("摄影展简报", "Exhibition brief")}
           </span>
-          <span className="font-mono text-xs tabular-nums text-white/80">
+          <span className="cuekit-telemetry text-xs text-white/80">
             {String(active + 1).padStart(2, "0")} / {String(EXHIBITION_STEPS.length).padStart(2, "0")}
           </span>
         </div>

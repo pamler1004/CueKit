@@ -106,7 +106,7 @@ export function DiffViewerCard({
       {/* Unified Diff Body */}
       <div
         className={[
-          "overflow-x-auto font-mono text-[12px] leading-6 transition-opacity duration-200",
+          "cuekit-code-font overflow-x-auto font-mono text-[12px] leading-6 transition-opacity duration-200",
           state === "rejected" ? "opacity-45" : "opacity-100",
         ].join(" ")}
       >

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { flushSync } from "react-dom";
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -17,6 +18,7 @@ import { REGISTERED_COMPONENTS } from "@/generated/registry";
 import { useApp } from "@/context/app-context";
 import { SiteLink } from "@/components/shell/site-link";
 import { cn } from "@/lib/utils";
+import { runScopedCueIrisTransition, warmCueIrisTheme } from "@/lib/motion/theme-transitions";
 
 type ViewfinderTone = "darkroom" | "daylight";
 const TOOL_ROWS = [
@@ -138,7 +140,7 @@ function MillimeterRuler({ side }: { side: "left" | "right" }) {
               textAnchor={isLeft ? "start" : "end"}
               fill="currentColor"
               fontSize="7.5"
-              fontFamily="var(--font-site-mono)"
+              className="cuekit-telemetry"
               opacity={mm === 0 ? 0.9 : 0.65}
             >
               {label}
@@ -152,7 +154,7 @@ function MillimeterRuler({ side }: { side: "left" | "right" }) {
           textAnchor="middle"
           fill="currentColor"
           fontSize="7.5"
-          fontFamily="var(--font-site-mono)"
+          className="cuekit-telemetry"
           opacity="0.6"
         >
           mm
@@ -191,7 +193,7 @@ function Exhibit({
   );
 }
 
-function EffortGalaxyExhibit({ tone }: { tone: ViewfinderTone }) {
+function EffortGalaxyExhibit() {
   const { t } = useApp();
   const [effort, setEffort] = React.useState<EffortLevel>("high");
   return (
@@ -201,7 +203,6 @@ function EffortGalaxyExhibit({ tone }: { tone: ViewfinderTone }) {
       description={t("拨动滑块，改变推理深度。", "Dial in how deeply the agent reasons.")}
     >
       <EffortGalaxySlider
-        key={tone}
         value={effort}
         onValueChange={setEffort}
         label={t("推理深度", "Reasoning effort")}
@@ -339,6 +340,27 @@ export default function OpticalViewfinderHero() {
   const { t } = useApp();
   const [tone, setTone] = React.useState<ViewfinderTone>("darkroom");
   const isDarkroom = tone === "darkroom";
+  const cavityRef = React.useRef<HTMLDivElement>(null);
+  const requestedTone = React.useRef(tone);
+  const cancelIris = React.useRef<(() => void) | undefined>(undefined);
+
+  React.useLayoutEffect(() => () => cancelIris.current?.(), []);
+
+  function toggleTone(event: React.MouseEvent<HTMLButtonElement>) {
+    const next = requestedTone.current === "darkroom" ? "daylight" : "darkroom";
+    requestedTone.current = next;
+    const cavity = cavityRef.current;
+    if (!cavity) {
+      setTone(next);
+      return;
+    }
+    cancelIris.current = runScopedCueIrisTransition(
+      next === "darkroom" ? "dark" : "light",
+      cavity,
+      event.currentTarget,
+      () => flushSync(() => setTone(next)),
+    );
+  }
 
   return (
     <section
@@ -358,7 +380,9 @@ export default function OpticalViewfinderHero() {
           role="switch"
           aria-checked={isDarkroom}
           aria-label={t("取景器暗房模式", "Viewfinder darkroom mode")}
-          onClick={() => setTone((previous) => previous === "darkroom" ? "daylight" : "darkroom")}
+          onClick={toggleTone}
+          onPointerEnter={warmCueIrisTheme}
+          onFocus={warmCueIrisTheme}
           className="mx-auto mb-2 flex h-9 cursor-pointer items-center justify-center gap-3 rounded-lg px-2 text-[11.5px] font-medium tracking-tight focus-visible:outline-2 focus-visible:outline-ring"
         >
           <span className={!isDarkroom ? "text-foreground" : "text-muted-foreground"}>{t("日光", "Daylight")}</span>
@@ -380,8 +404,9 @@ export default function OpticalViewfinderHero() {
 
           <div className="cuekit-vf-bezel-lip min-w-0 flex-1 rounded-[18px] p-[4px] sm:p-[5px]">
             <div
+              ref={cavityRef}
               className={cn(
-                "relative overflow-hidden rounded-[14px] p-3.5 transition-colors duration-300 sm:p-4",
+                "relative overflow-hidden rounded-[14px] p-3.5 transition-colors duration-300 motion-reduce:transition-none sm:p-4",
                 isDarkroom ? "cuekit-vf-cavity-darkroom" : "cuekit-vf-cavity-daylight",
               )}
             >
@@ -394,9 +419,10 @@ export default function OpticalViewfinderHero() {
               {/* 3 Live Interactive 1:1 Exhibits */}
               <div
                 className={cn("relative z-[1] grid grid-cols-1 gap-3.5 lg:grid-cols-3 lg:gap-4", isDarkroom && "dark")}
+                data-theme={isDarkroom ? "dark" : "light"}
                 data-stage-light={isDarkroom ? undefined : ""}
               >
-                <EffortGalaxyExhibit tone={tone} />
+                <EffortGalaxyExhibit />
                 <PhotoDiffusionExhibit />
                 <ToolApprovalExhibit />
               </div>
@@ -408,7 +434,7 @@ export default function OpticalViewfinderHero() {
 
         {/* Bottom Bezel Engraved Telemetry */}
         <div className="mt-3 flex items-center justify-center">
-          <p className="font-mono text-[10.5px] tracking-[0.18em] text-foreground/55 tabular-nums sm:text-[11px]">
+          <p className="cuekit-telemetry text-[11px] font-semibold tracking-[0.18em] text-foreground/60 sm:text-[11.5px]">
             {t(`3 个可玩展品 · ${REGISTERED_COMPONENTS.length} 个组件`, `3 LIVE EXHIBITS · ${REGISTERED_COMPONENTS.length} COMPONENTS`)}
           </p>
         </div>

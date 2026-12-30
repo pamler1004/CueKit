@@ -137,7 +137,7 @@ export function HomePage() {
     <main className="mx-auto max-w-[1360px] px-4 pb-24 pt-7 sm:px-8 sm:pt-8">
       {/* 1. Centered Monumental Optical Hero */}
       <section className="mx-auto flex max-w-3xl flex-col items-center text-center">
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+        <p className="cuekit-telemetry text-[11.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
           {t("开源组件库  /  REACT & TAILWIND", "OPEN SOURCE  /  REACT & TAILWIND")}
         </p>
 
@@ -164,7 +164,7 @@ export function HomePage() {
             href="/components"
             className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-[13.5px] font-medium text-background transition-transform active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
           >
-            <span className="inline-block">
+            <span className="cuekit-optical-label inline-block">
               {t(`浏览 ${totalCount} 个组件`, `Browse ${totalCount} Components`)}
             </span>
             <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
@@ -208,13 +208,10 @@ export function HomePage() {
             <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-foreground sm:text-[28px]">
               {t("组件画廊", "Component Gallery")}
             </h2>
-            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-              {t(`${totalCount} 个开源组件`, `${totalCount} OPEN-SOURCE COMPONENTS`)}
-            </span>
           </div>
 
           <div className="flex items-center gap-4">
-            <span className="hidden font-mono text-[11px] tracking-[0.12em] text-muted-foreground tabular-nums sm:inline">
+            <span className="hidden cuekit-telemetry text-[11.5px] font-semibold tracking-[0.13em] text-muted-foreground sm:inline">
               FRAME 01/{totalCount} &nbsp;→&nbsp; 04/{totalCount}
             </span>
             <SiteLink
@@ -235,16 +232,16 @@ export function HomePage() {
             return (
               <article
                 key={slug}
-                className="group relative grid min-w-0 items-center gap-4 rounded-2xl border border-border/75 bg-card/45 p-4 transition-colors hover:border-border hover:bg-card/85 sm:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] sm:p-5"
+                className="cuekit-exhibit-frame group relative grid min-w-0 items-stretch gap-4 rounded-[28px] p-2.5 transition-colors hover:border-foreground/25 motion-reduce:transition-none sm:grid-cols-[minmax(0,0.84fr)_minmax(0,1.16fr)]"
               >
-                <div className="min-w-0 self-start">
-                  <div className="font-mono text-[10.5px] tracking-[0.14em] text-muted-foreground tabular-nums">
+                <div className="min-w-0 self-start p-2.5 sm:p-3">
+                  <div className="cuekit-telemetry text-[11.5px] font-semibold tracking-[0.14em] text-muted-foreground">
                     {t(`展品 ${frameNumber}/${totalCount}`, `FRAME ${frameNumber}/${totalCount}`)}
                   </div>
                   <h3 className="mt-2.5 text-[18px] font-semibold tracking-[-0.02em] text-foreground">
                     <SiteLink
                       href={`/components/${slug}`}
-                      className="outline-none before:absolute before:inset-0 before:z-[1] before:rounded-2xl focus-visible:before:outline-2 focus-visible:before:outline-offset-4 focus-visible:before:outline-ring"
+                      className="outline-none before:absolute before:inset-0 before:z-[1] before:rounded-[28px] focus-visible:before:outline-2 focus-visible:before:outline-offset-4 focus-visible:before:outline-ring"
                     >
                       {label[locale]}
                     </SiteLink>
@@ -252,10 +249,7 @@ export function HomePage() {
                   <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{summary[locale]}</p>
                 </div>
 
-                <div inert aria-hidden="true" className={cn(
-                  "cuekit-stage-grid flex min-h-44 min-w-0 items-center justify-center rounded-xl bg-stage p-2 text-foreground",
-                  index === 0 && "dark",
-                )}>
+                <div inert aria-hidden="true" className="cuekit-exhibit-stage cuekit-stage-grid flex min-h-[244px] min-w-0 items-center justify-center rounded-[18px] p-4 sm:p-5 text-foreground">
                   <LazyDemoStage entry={entry} compact locale={locale} />
                 </div>
               </article>
@@ -273,8 +267,8 @@ export function HomePage() {
                 href={catalogHref({ category: cat.id })}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border/65 bg-card/50 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-foreground/25 hover:bg-card hover:text-foreground"
               >
-                <span>{cat.label[locale]}</span>
-                <span className="font-mono text-[10.5px] tabular-nums opacity-65">{count}</span>
+                <span className="cuekit-optical-label">{cat.label[locale]}</span>
+                <span className="cuekit-telemetry text-[10.5px] opacity-65">{count}</span>
               </SiteLink>
             );
           })}
@@ -288,17 +282,14 @@ export function HomePage() {
             <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-foreground sm:text-[28px]">
               {t("摄影展简报 AI 工作流", "Exhibition Brief AI Workflow")}
             </h2>
-            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-              {t("四阶段交互轨道", "4-STAGE INTERACTIVE RAIL")}
-            </span>
           </div>
 
-          <span className="hidden font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground lg:inline">
+          <span className="hidden cuekit-telemetry text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground lg:inline">
             {t("待处理 → 补齐信息 → 校对引用 → 交付", "INBOX  →  CLARIFY  →  VERIFY  →  DELIVER")}
           </span>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+        <div className="cuekit-exhibit-frame mt-6 grid grid-cols-1 gap-6 rounded-[33px] p-4 sm:grid-cols-2 sm:rounded-[37px] sm:p-5 lg:grid-cols-4">
           {EXHIBITION_STEPS.map((step, index) => {
             const Icon = step.icon;
             return (
@@ -308,20 +299,15 @@ export function HomePage() {
               >
                 <div>
                   {/* Number badge + Icon badge + Horizontal Rail Connector */}
-                  <div className="flex items-center gap-2.5">
+                  <div className="cuekit-exhibit-slot flex items-center gap-2 rounded-[16px] p-1.5">
                     <span aria-hidden="true" className={cn(
-                      "inline-flex size-10 shrink-0 items-center justify-center rounded-full font-mono text-[13px] font-semibold tabular-nums",
-                      index === 0 ? "bg-foreground text-background" : "bg-muted text-muted-foreground",
-                    )}>{index + 1}</span>
-                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border/80 bg-card/70 text-foreground/80">
+                      "inline-flex size-8 shrink-0 items-center justify-center rounded-lg cuekit-telemetry text-[12px] font-semibold",
+                      index === 0 ? "bg-foreground text-background" : "cuekit-exhibit-control text-muted-foreground",
+                    )}>{String(index + 1).padStart(2, "0")}</span>
+                    <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-foreground/80">
                       <Icon aria-hidden="true" className="size-4" />
                     </span>
-                    {index < EXHIBITION_STEPS.length - 1 && (
-                      <span
-                        aria-hidden="true"
-                        className="ml-2 hidden h-px flex-1 bg-border/80 lg:block"
-                      />
-                    )}
+                    <span aria-hidden="true" className="cuekit-exhibit-rail mr-1 h-1.5 flex-1 rounded-full" />
                   </div>
 
                   <h3 className="mt-5 text-[17px] font-semibold tracking-[-0.02em] text-foreground">
@@ -336,13 +322,13 @@ export function HomePage() {
                   <SiteLink
                     href={`/workflows?step=${step.id}`}
                     className={cn(
-                      "mt-3 inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-medium transition-all active:scale-[0.97] motion-reduce:transition-none",
+                      "inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:active:scale-[0.97] motion-reduce:transition-none",
                       index === 0
                         ? "bg-foreground text-background"
-                        : "border border-border/85 bg-card/60 text-foreground hover:border-foreground/30 hover:bg-card",
+                        : "cuekit-exhibit-control text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    <span className="inline-block">{workflowActions[index]}</span>
+                    <span className="cuekit-optical-label inline-block">{workflowActions[index]}</span>
                     <ArrowRight aria-hidden="true" className="size-3.5 shrink-0" />
                   </SiteLink>
                 </div>
@@ -359,9 +345,6 @@ export function HomePage() {
             <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-foreground sm:text-[28px]">
               {t("开源三路分发", "Open Source Distribution")}
             </h2>
-            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-              {t("三种接入方式", "THREE WAYS TO GET STARTED")}
-            </span>
           </div>
 
 
@@ -383,7 +366,7 @@ export function HomePage() {
               >
                 <div>
                   <div className="flex items-start gap-3.5">
-                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border/75 bg-card/80 text-foreground/85">
+                    <span className="cuekit-exhibit-control inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-foreground/85">
                       <Icon aria-hidden="true" className="size-4" />
                     </span>
                     <div className="min-w-0">
@@ -418,7 +401,7 @@ export function HomePage() {
                       ? t(`已复制 ${item.title} 命令`, `Copied ${item.title} command`)
                       : t(`复制 ${item.title} 命令`, `Copy ${item.title} command`)
                   }
-                  className="mt-6 flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-border/80 bg-card/75 px-3.5 py-2.5 text-left font-mono text-[11.5px] text-foreground/85 transition-colors hover:border-foreground/30 hover:bg-card"
+                  className="cuekit-exhibit-slot mt-6 flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left font-mono text-[11.5px] text-foreground/85 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:active:scale-[0.97] motion-reduce:transition-none"
                 >
                   <span className="truncate">{item.displayCmd}</span>
                   {copied ? (

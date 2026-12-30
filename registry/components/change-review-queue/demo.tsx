@@ -12,7 +12,9 @@ export default function Demo({ compact = false, locale = "zh" }: CueDemoProps) {
   const zh = locale === "zh";
   const [applied, setApplied] = React.useState(0);
   return (
-    <div className="flex w-full flex-col items-center gap-3">
+    <div className={`flex w-full flex-col items-center gap-3 ${compact
+      ? "[&:not(:where(.dark,.dark_*))]:pb-2 [&:not(:where(.dark,.dark_*))>section>div]:mt-2"
+      : ""}`}>
       <ChangeReviewQueue
         title={zh ? "审阅建议" : "Review suggestions"}
         changes={examples.map(({ id, path, title, summary }) => ({

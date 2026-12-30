@@ -55,7 +55,13 @@ export default function AgentTimelineDemo({
   }, [compact, done, phase, playing]);
 
   const props = { label: copy.label, statusLabels: copy.statuses, formatBranchCount: copy.branches };
-  if (compact) return <div key="compact" inert className="w-full max-w-[360px] px-2"><AgentTimeline {...props} steps={makeSteps(copy, 2)} defaultValue={["fetch"]} /></div>;
+  if (compact) {
+    return (
+      <div key="compact" inert className="w-full max-w-[360px]">
+        <AgentTimeline {...props} steps={makeSteps(copy, 2).slice(0, 3)} defaultValue={["fetch"]} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex w-full max-w-[400px] flex-col gap-3 px-3">

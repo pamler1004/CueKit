@@ -27,7 +27,12 @@ export function ScrollHideHeader({
     const getScrollY = () =>
       Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
 
+    const updateScrolled = (scrollY: number) => {
+      header.toggleAttribute("data-scrolled", scrollY > 0);
+    };
+
     let previousY = getScrollY();
+    updateScrolled(previousY);
     let direction = 0;
     let distance = 0;
     let visible = true;
@@ -84,6 +89,7 @@ export function ScrollHideHeader({
       const currentY = getScrollY();
       const delta = currentY - previousY;
       previousY = currentY;
+      updateScrolled(currentY);
       if (currentY <= 48 || isLocked()) {
         distance = 0;
         setVisible(true);
@@ -102,6 +108,7 @@ export function ScrollHideHeader({
 
     const reveal = () => {
       previousY = getScrollY();
+      updateScrolled(previousY);
       distance = 0;
       setVisible(true, true);
     };
@@ -138,6 +145,7 @@ export function ScrollHideHeader({
       header.style.removeProperty("pointer-events");
       header.removeAttribute("aria-hidden");
       header.dataset.scrollNav = "visible";
+      header.removeAttribute("data-scrolled");
     };
   }, [route]);
 

@@ -198,7 +198,7 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
         className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-muted/65 px-3 text-[13px] font-medium text-foreground/85 transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground active:scale-95"
       >
         <Sparkles className="size-3.5" />
-        <span>{t("复制给 AI", "Copy for AI")}</span>
+        <span className="cuekit-optical-label">{t("复制给 AI", "Copy for AI")}</span>
         <ChevronDown
           className={cn("size-3.5 transition-transform duration-150", open && "rotate-180")}
         />

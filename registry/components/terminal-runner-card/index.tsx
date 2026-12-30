@@ -264,7 +264,7 @@ export function TerminalRunnerCard({
               role="log"
               aria-live={finished ? "polite" : "off"}
               aria-label={text.output}
-              className="max-h-[184px] overscroll-contain overflow-y-auto bg-muted/40 px-2 py-2 font-mono text-[12px] leading-5"
+              className="cuekit-code-font max-h-[184px] overscroll-contain overflow-y-auto bg-muted/40 px-2 py-2 font-mono text-[12px] leading-5"
             >
               {lines.length === 0 ? (
                 <span className="block px-2 text-muted-foreground">{finished ? text.empty : text.waiting}</span>
