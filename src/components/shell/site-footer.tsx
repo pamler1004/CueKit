@@ -1,135 +1,116 @@
-import { ArrowUpRight } from "lucide-react";
+import { BookOpen, Github, Moon, Sparkles, Sun } from "lucide-react";
 import { REGISTERED_COMPONENTS } from "@/generated/registry";
-import { CUE_CATEGORIES } from "@registry/schema";
 import { useApp } from "@/context/app-context";
 import { CueKitMark } from "@/components/shell/site-header";
+import { warmCueIrisTheme } from "@/lib/motion/theme-transitions";
+import { SiteLink } from "@/components/shell/site-link";
+import { cn } from "@/lib/utils";
 
 export function SiteFooter() {
-  const { t, navigate } = useApp();
+  const { t, locale, toggleLocale, theme, toggleTheme, navigate } = useApp();
 
   return (
-    <footer className="border-t border-border/45 bg-background">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-4 pb-10 pt-14 sm:px-6 md:flex-row md:items-start md:justify-between">
-        <div className="max-w-sm">
+    <footer className="border-t border-border/55 bg-background">
+      <div className="mx-auto max-w-[1360px] px-4 py-10 sm:px-8">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <button
             type="button"
             onClick={() => navigate("/")}
-            className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold tracking-tight text-foreground"
+            className="inline-flex w-fit cursor-pointer items-center gap-2.5 text-[15px] font-semibold tracking-tight text-foreground"
           >
             <CueKitMark className="size-6" />
             <span>CueKit</span>
-            <span className="rounded-full bg-muted/70 px-2 py-0.5 font-mono text-[10px] font-normal text-muted-foreground">
-              MIT
-            </span>
           </button>
-          <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
+
+          <p className="font-mono text-[11.5px] text-muted-foreground tabular-nums">
             {t(
-              `开源的 React 19 + Tailwind v4 微交互组件画廊，共收录 ${REGISTERED_COMPONENTS.length} 个原创组件、覆盖 ${CUE_CATEGORIES.length} 大场景，一套源码同步服务人工复制、shadcn CLI 与 AI Skill。`,
-              `Open-source React 19 + Tailwind v4 micro-interaction gallery featuring ${REGISTERED_COMPONENTS.length} original components across ${CUE_CATEGORIES.length} categories. Copy source, install via shadcn CLI, or pull with an AI skill.`,
+              `${REGISTERED_COMPONENTS.length} 个组件  ·  React + Tailwind  ·  MIT 开源`,
+              `${REGISTERED_COMPONENTS.length} Components  ·  React + Tailwind  ·  Open Source`,
             )}
           </p>
-        </div>
 
-        <div className="grid grid-cols-2 gap-10 text-[13px] sm:grid-cols-3">
-          <div>
-            <div className="font-medium text-foreground">{t("探索", "Explore")}</div>
-            <ul className="mt-3 space-y-2 text-muted-foreground">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigate("/components")}
-                  className="cursor-pointer transition-colors hover:text-foreground"
-                >
-                  {t("全部组件", "All Components")}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigate("/docs/install")}
-                  className="cursor-pointer transition-colors hover:text-foreground"
-                >
-                  {t("安装指南", "Installation")}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigate("/docs/ai")}
-                  className="cursor-pointer transition-colors hover:text-foreground"
-                >
-                  {t("AI Skill 接入", "AI Skill Setup")}
-                </button>
-              </li>
-            </ul>
-          </div>
+          <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+            <a
+              href="https://github.com/pamler1004/CueKit"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+            >
+              <Github aria-hidden="true" className="size-3.5" />
+              <span>GitHub</span>
+            </a>
 
-          <div>
-            <div className="font-medium text-foreground">{t("机器接口", "Machine Endpoints")}</div>
-            <ul className="mt-3 space-y-2 font-mono text-xs text-muted-foreground">
-              <li>
-                <a
-                  href="/ai/search-index.json"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
-                >
-                  /ai/search-index.json
-                  <ArrowUpRight className="size-3 opacity-60" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/r/registry.json"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
-                >
-                  /r/registry.json
-                  <ArrowUpRight className="size-3 opacity-60" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/llms.txt"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
-                >
-                  /llms.txt
-                  <ArrowUpRight className="size-3 opacity-60" />
-                </a>
-              </li>
-            </ul>
-          </div>
+            <SiteLink
+              href="/docs/install"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+            >
+              <BookOpen aria-hidden="true" className="size-3.5" />
+              <span className="inline-block">{t("安装指南", "Docs")}</span>
+            </SiteLink>
 
-          <div className="col-span-2 sm:col-span-1">
-            <div className="font-medium text-foreground">{t("快捷键", "Shortcuts")}</div>
-            <ul className="mt-3 space-y-2 text-muted-foreground">
-              <li className="flex items-center justify-between gap-4">
-                <span>{t("全局搜索", "Quick Search")}</span>
-                <kbd className="rounded-md bg-muted/75 px-1.5 py-0.5 font-mono text-[11px] text-foreground">
-                  ⌘K
-                </kbd>
-              </li>
-              <li className="flex items-center justify-between gap-4">
-                <span>{t("光圈昼夜切换", "Cue Iris Theme")}</span>
-                <kbd className="rounded-md bg-muted/75 px-1.5 py-0.5 font-mono text-[11px] text-foreground">
-                  D
-                </kbd>
-              </li>
-            </ul>
+            <SiteLink
+              href="/docs/ai"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+            >
+              <Sparkles aria-hidden="true" className="size-3.5" />
+              <span className="inline-block">{t("AI Skill", "AI Skill")}</span>
+            </SiteLink>
+
+            <button
+              type="button"
+              onClick={toggleLocale}
+              aria-label={locale === "zh" ? "Switch to English" : "切换为中文"}
+              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-border/80 bg-card/70 px-2.5 text-[11px] font-medium transition-colors hover:border-foreground/25 hover:text-foreground"
+            >
+              <span className={cn(locale === "en" ? "font-semibold text-foreground" : "opacity-60")}>
+                EN
+              </span>
+              <span aria-hidden="true" className="opacity-35">/</span>
+              <span className={cn(locale === "zh" ? "font-semibold text-foreground" : "opacity-60")}>
+                中
+              </span>
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={theme === "dark"}
+              onPointerEnter={warmCueIrisTheme}
+              onFocus={warmCueIrisTheme}
+              onClick={(event) => toggleTheme(event.currentTarget)}
+              aria-label={t("切换明暗主题", "Toggle theme")}
+              className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full border border-border/80 bg-card/70 text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
+            >
+              {theme === "dark" ? (
+                <Moon aria-hidden="true" className="size-3.5" />
+              ) : (
+                <Sun aria-hidden="true" className="size-3.5" />
+              )}
+            </button>
           </div>
         </div>
-      </div>
 
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 pb-8 pt-2 text-xs text-muted-foreground/80 sm:px-6">
-        <span>
-          © {new Date().getFullYear()} CueKit · {t("纯代码原创 · MIT 开源协议", "100% Original Code · MIT License")}
-        </span>
-        <span className="font-mono tabular-nums">
-          React 19 · Tailwind CSS v4 · Motion
-        </span>
+        <div className="mt-6 flex flex-col gap-2 border-t border-border/40 pt-5 text-[11.5px] text-muted-foreground/80 sm:flex-row sm:items-center sm:justify-between">
+          <span>
+            © {new Date().getFullYear()} CueKit.{" "}
+            {t("100% 原创开源 · MIT 协议。", "Open source, MIT License.")}
+          </span>
+
+          <div className="flex flex-wrap items-center gap-3 font-mono text-[10.5px]">
+            <a href="/ai/search-index.json" target="_blank" rel="noreferrer" className="hover:text-foreground">
+              /ai/search-index.json
+            </a>
+            <span aria-hidden="true" className="opacity-35">·</span>
+            <a href="/r/registry.json" target="_blank" rel="noreferrer" className="hover:text-foreground">
+              /r/registry.json
+            </a>
+            <span aria-hidden="true" className="opacity-35">·</span>
+            <a href="/llms.txt" target="_blank" rel="noreferrer" className="hover:text-foreground">
+              /llms.txt
+            </a>
+          </div>
+
+          <span>{t("更好的界面，更懂人。", "Better interfaces. More human.")}</span>
+        </div>
       </div>
     </footer>
   );

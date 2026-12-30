@@ -15,10 +15,19 @@ const REVERT_WINDOW = 15_000;
 const buttonClass = "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-medium focus-visible:ring-2 focus-visible:ring-ring";
 
 export default function WorkflowPage() {
-  const { locale, t } = useApp();
-  const [position, setPosition] = React.useState(0);
-  const [answers, setAnswers] = React.useState<ClarificationAnswers>({});
-  const [decisions, setDecisions] = React.useState<CitationDecisions>({});
+  const { locale, t, routeSearch } = useApp();
+  const [startAt] = React.useState(() => {
+    const param = new URLSearchParams(routeSearch).get("step");
+    return Math.max(0, EXHIBITION_STEPS.findIndex((item) => item.id === param));
+  });
+  const [position, setPosition] = React.useState(startAt);
+  const [isSampleEntry, setIsSampleEntry] = React.useState(startAt >= 2);
+  const [answers, setAnswers] = React.useState<ClarificationAnswers>((): ClarificationAnswers =>
+    startAt >= 2 ? { audience: "curators" } : {},
+  );
+  const [decisions, setDecisions] = React.useState<CitationDecisions>(() =>
+    startAt >= 3 ? { hours: "supported", groups: "invalid" } : {},
+  );
   const [currentVersion, setCurrentVersion] = React.useState("draft");
   const [undo, setUndo] = React.useState<{ previous: string; deadline: number }>();
   const [restored, setRestored] = React.useState(false);
@@ -42,6 +51,7 @@ export default function WorkflowPage() {
   }
 
   function reset() {
+    setIsSampleEntry(false);
     setAnswers({});
     setDecisions({});
     setCurrentVersion("draft");
@@ -122,6 +132,11 @@ export default function WorkflowPage() {
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
             {t("用示例资料完成一份建筑摄影展简报。选择受众、校对引用，再下载你采用的版本。", "Prepare an architectural photography brief using sample material. Choose an audience, verify the citations, and download the version you adopt.")}
           </p>
+          {isSampleEntry && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              {t("已填入前序步骤的示例答案，可返回修改。", "Earlier steps are prefilled with sample answers. Go back to edit them.")}
+            </p>
+          )}
         </div>
         {position > 0 && (
           <button type="button" onClick={reset} className={`${buttonClass} justify-self-start bg-muted/55 hover:bg-muted`}>

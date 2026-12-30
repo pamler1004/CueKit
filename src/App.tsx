@@ -33,7 +33,7 @@ function AppShell() {
           <HomePage />
         ) : isWorkflow ? (
           <React.Suspense fallback={<p role="status" className="mx-auto max-w-5xl px-4 py-12 text-sm text-muted-foreground">{t("正在打开工作流…", "Opening the workflow…")}</p>}>
-            <WorkflowPage />
+            <WorkflowPage key={routeSearch} />
           </React.Suspense>
         ) : (
           <div className="mx-auto flex max-w-[1440px] items-start gap-8 px-4 pt-6 sm:px-6 lg:gap-10">
