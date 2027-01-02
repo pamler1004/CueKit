@@ -127,7 +127,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
             <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               {meta.name[locale]}
             </h1>
-            <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               {meta.description[locale]}
             </p>
 
@@ -242,7 +242,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
         {/* Install Section */}
         <section id="install" className="mt-10 scroll-mt-24">
           <h2 className="text-lg font-semibold tracking-tight">{t("安装", "Install")}</h2>
-          <p className="mt-1.5 text-[13.5px] text-muted-foreground">
+          <p className="mt-1.5 text-[13px] text-muted-foreground">
             {t(
               "支持通过 shadcn CLI 一键拉取，或直接安装依赖后复制下方完整源码文件。",
               "Install via shadcn CLI, or install peer dependencies and copy the standalone source below.",
@@ -298,7 +298,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
               </div>
             )}
           </div>
-          <p className="mt-1.5 text-[13.5px] text-muted-foreground">
+          <p className="mt-1.5 text-[13px] text-muted-foreground">
             {t(
               `独立单文件组件，无隐藏站点依赖。建议保存至 src/components/cuekit/${activeFileName}`,
               `Standalone component with zero host coupling. Save to src/components/cuekit/${activeFileName}.`,
@@ -342,7 +342,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
             <h2 className="text-lg font-semibold tracking-tight">
               {t("AI 复现与接入提示词", "AI Prompt")}
             </h2>
-            <p className="mt-1.5 text-[13.5px] text-muted-foreground">
+            <p className="mt-1.5 text-[13px] text-muted-foreground">
               {t(
                 "如果你想让 AI 按你的业务定制变体，直接复制下面这段规范说明发给它即可。",
                 "Paste this specification into your coding agent when adapting this component to your own design system.",

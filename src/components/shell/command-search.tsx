@@ -66,7 +66,7 @@ export function CommandSearch() {
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-background/60 backdrop-blur-xs transition-opacity duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none" />
         <Dialog.Popup
           initialFocus={inputRef}
-          className="fixed top-[min(12dvh,7rem)] left-1/2 z-50 flex max-h-[calc(100dvh-min(12dvh,7rem)-1rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 flex-col overflow-hidden rounded-2xl bg-card text-card-foreground shadow-[0_24px_64px_rgba(0,0,0,0.2)] ring-1 ring-foreground/10 transition-[opacity,transform,translate] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] data-starting-style:-translate-y-1 data-starting-style:opacity-0 data-ending-style:-translate-y-1 data-ending-style:opacity-0 motion-reduce:transition-none"
+          className="fixed top-[min(12dvh,7rem)] left-1/2 z-50 flex max-h-[calc(100dvh-min(12dvh,7rem)-1rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 flex-col overflow-hidden rounded-2xl bg-card text-card-foreground shadow-modal ring-1 ring-foreground/10 transition-[opacity,transform,translate] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] data-starting-style:-translate-y-1 data-starting-style:opacity-0 data-ending-style:-translate-y-1 data-ending-style:opacity-0 motion-reduce:transition-none"
         >
           <Dialog.Title className="sr-only">{searchLabel}</Dialog.Title>
           <div className="flex shrink-0 items-center gap-2 border-b border-border/40 px-3 py-2 sm:px-4">

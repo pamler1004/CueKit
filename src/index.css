@@ -29,6 +29,10 @@
   --radius-xl: 0.75rem;
   --radius-2xl: 1rem;
   --radius-frame: 1.25rem;
+  --shadow-card: var(--site-shadow-card);
+  --shadow-floating: var(--site-shadow-floating);
+  --shadow-modal: var(--site-shadow-modal);
+  --shadow-vf-exhibit: var(--site-shadow-vf-exhibit);
   --font-sans: var(--font-site-sans);
   --font-mono: var(--font-site-mono);
 }
@@ -59,6 +63,52 @@
   --ring: oklch(0.68 0 0);
   --stage: oklch(0.954 0.004 88);
   --radius: 0.625rem;
+
+  /* Site elevation tokens (Daylight) */
+  --site-shadow-card: 0 1px 2px oklch(0.18 0 0 / 5%);
+  --site-shadow-floating: 0 12px 32px -8px oklch(0.14 0 0 / 13%);
+  --site-shadow-modal: 0 24px 64px -16px oklch(0.14 0 0 / 22%);
+  --site-shadow-vf-exhibit: 0 12px 26px -17px oklch(0.14 0 0 / 32%);
+  --mark-shadow: 0 1px 1.5px oklch(0.14 0 0 / 18%);
+  --photo-overlay-fg: oklch(0.985 0 0);
+
+  /* Optical viewfinder anodized aluminum tokens (Daylight) */
+  --vf-grain: oklch(1 0 0 / 5%);
+  --vf-chassis-top: oklch(0.934 0.006 88);
+  --vf-chassis-mid: oklch(0.896 0.007 88);
+  --vf-chassis-bot: oklch(0.856 0.008 88);
+  --vf-chassis-rim-top: oklch(1 0 0 / 92%);
+  --vf-chassis-rim-left: oklch(1 0 0 / 55%);
+  --vf-chassis-rim-right: oklch(0 0 0 / 8%);
+  --vf-chassis-rim-bot: oklch(0 0 0 / 14%);
+  --vf-chassis-outline: oklch(0 0 0 / 12%);
+  --vf-chassis-drop-lg: oklch(0.18 0.004 88 / 24%);
+  --vf-chassis-drop-sm: oklch(0.18 0.004 88 / 14%);
+  --vf-bezel-top: oklch(0.675 0.006 88);
+  --vf-bezel-mid: oklch(0.79 0.007 88);
+  --vf-bezel-bot: oklch(0.937 0.005 88);
+  --vf-bezel-inset: oklch(0 0 0 / 26%);
+  --vf-bezel-rim: oklch(1 0 0 / 85%);
+  --vf-cavity-dark-inner: oklch(0.95 0.004 88);
+  --vf-cavity-dark-outer: oklch(0.908 0.005 88);
+  --vf-cavity-dark-inset: oklch(0 0 0 / 16%);
+  --vf-cavity-light-inner: oklch(0.973 0.004 88);
+  --vf-cavity-light-outer: oklch(0.933 0.006 88);
+  --vf-cavity-light-inset: oklch(0 0 0 / 10%);
+  --vf-track-top: oklch(0.695 0.007 88);
+  --vf-track-bot: oklch(0.795 0.006 88);
+  --vf-track-inset: oklch(0 0 0 / 32%);
+  --vf-track-rim: oklch(1 0 0 / 82%);
+  --vf-thumb-top: oklch(0.982 0.003 88);
+  --vf-thumb-bot: oklch(0.878 0.006 88);
+  --vf-thumb-drop: oklch(0 0 0 / 28%);
+  --vf-thumb-rim: oklch(1 0 0 / 95%);
+  --vf-screw-light: oklch(0.976 0.004 88);
+  --vf-screw-mid: oklch(0.775 0.007 88);
+  --vf-screw-dark: oklch(0.525 0.006 88);
+  --vf-screw-well: oklch(0 0 0 / 15%);
+  --vf-screw-stroke: oklch(0 0 0 / 25%);
+  --vf-screw-slot: oklch(0 0 0 / 55%);
 }
 
 .dark {
@@ -81,6 +131,52 @@
   --input: oklch(1 0 0 / 14%);
   --ring: oklch(0.556 0 0);
   --stage: oklch(0.165 0 0);
+
+  /* Site elevation tokens (Darkroom) */
+  --site-shadow-card: 0 1px 2px oklch(0 0 0 / 32%);
+  --site-shadow-floating: 0 14px 36px -8px oklch(0 0 0 / 52%);
+  --site-shadow-modal: 0 24px 64px -16px oklch(0 0 0 / 68%);
+  --site-shadow-vf-exhibit: 0 12px 26px -17px oklch(0 0 0 / 58%);
+  --mark-shadow: 0 1px 2.5px oklch(0 0 0 / 55%);
+  --photo-overlay-fg: oklch(0.985 0 0);
+
+  /* Optical viewfinder black-paint Leica tokens (Darkroom) */
+  --vf-grain: oklch(1 0 0 / 2.5%);
+  --vf-chassis-top: oklch(0.285 0.005 285);
+  --vf-chassis-mid: oklch(0.238 0.005 285);
+  --vf-chassis-bot: oklch(0.20 0.005 285);
+  --vf-chassis-rim-top: oklch(1 0 0 / 14%);
+  --vf-chassis-rim-left: oklch(1 0 0 / 6%);
+  --vf-chassis-rim-right: oklch(0 0 0 / 35%);
+  --vf-chassis-rim-bot: oklch(0 0 0 / 70%);
+  --vf-chassis-outline: oklch(1 0 0 / 9%);
+  --vf-chassis-drop-lg: oklch(0 0 0 / 78%);
+  --vf-chassis-drop-sm: oklch(0 0 0 / 55%);
+  --vf-bezel-top: oklch(0.14 0.004 285);
+  --vf-bezel-mid: oklch(0.195 0.005 285);
+  --vf-bezel-bot: oklch(0.295 0.007 285);
+  --vf-bezel-inset: oklch(0 0 0 / 82%);
+  --vf-bezel-rim: oklch(1 0 0 / 10%);
+  --vf-cavity-dark-inner: oklch(0.205 0.006 270);
+  --vf-cavity-dark-outer: oklch(0.162 0.006 270);
+  --vf-cavity-dark-inset: oklch(0 0 0 / 72%);
+  --vf-cavity-light-inner: oklch(0.946 0.005 88);
+  --vf-cavity-light-outer: oklch(0.90 0.006 88);
+  --vf-cavity-light-inset: oklch(0 0 0 / 45%);
+  --vf-track-top: oklch(0.16 0.004 285);
+  --vf-track-bot: oklch(0.22 0.005 285);
+  --vf-track-inset: oklch(0 0 0 / 85%);
+  --vf-track-rim: oklch(1 0 0 / 10%);
+  --vf-thumb-top: oklch(0.41 0.008 285);
+  --vf-thumb-bot: oklch(0.295 0.007 285);
+  --vf-thumb-drop: oklch(0 0 0 / 65%);
+  --vf-thumb-rim: oklch(1 0 0 / 22%);
+  --vf-screw-light: oklch(0.44 0.008 285);
+  --vf-screw-mid: oklch(0.275 0.006 285);
+  --vf-screw-dark: oklch(0.165 0.004 285);
+  --vf-screw-well: oklch(0 0 0 / 60%);
+  --vf-screw-stroke: oklch(1 0 0 / 15%);
+  --vf-screw-slot: oklch(0 0 0 / 85%);
 }
 
 @layer base {
@@ -177,12 +273,29 @@
   z-index: 1;
 }
 
-/* Monochrome Shiki syntax highlighting (4-step neutral scale, inspired by LeiBox) */
+.cuekit-mark-shadow {
+  filter: drop-shadow(var(--mark-shadow));
+}
+
+.cuekit-photo-overlay {
+  color: var(--photo-overlay-fg);
+}
+
+.cuekit-photo-overlay-muted {
+  color: color-mix(in oklch, var(--photo-overlay-fg) 80%, transparent);
+}
+
+.cuekit-photo-dot {
+  background-color: color-mix(in oklch, var(--photo-overlay-fg) 85%, transparent);
+  box-shadow: 0 0 12px var(--photo-overlay-fg);
+}
+
+/* Monochrome Shiki syntax highlighting (4-step neutral scale) */
 .cuekit-shiki .shiki {
   margin: 0;
   background-color: transparent !important;
   font-family: var(--font-site-mono);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.65;
 }
 .cuekit-shiki .shiki,
@@ -357,102 +470,51 @@ html[data-cuekit-vf-iris="active"]::view-transition-group(cue-vf-wave) {
   background:
     repeating-linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.05) 0px,
-      rgba(255, 255, 255, 0.05) 1px,
+      var(--vf-grain) 0px,
+      var(--vf-grain) 1px,
       transparent 1px,
       transparent 3px
     ),
-    linear-gradient(180deg, #eae9e4 0%, #dedcd5 48%, #d1cfc7 100%);
+    linear-gradient(180deg, var(--vf-chassis-top) 0%, var(--vf-chassis-mid) 50%, var(--vf-chassis-bot) 100%);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
-    inset 0 -2px 2px rgba(0, 0, 0, 0.14),
-    inset 1px 0 0 rgba(255, 255, 255, 0.55),
-    inset -1px 0 0 rgba(0, 0, 0, 0.08),
-    0 28px 60px -24px rgba(18, 18, 16, 0.24),
-    0 10px 22px -12px rgba(18, 18, 16, 0.14),
-    0 0 0 1px rgba(0, 0, 0, 0.12);
-}
-
-.dark .cuekit-vf-chassis {
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.025) 0px,
-      rgba(255, 255, 255, 0.025) 1px,
-      transparent 1px,
-      transparent 3px
-    ),
-    linear-gradient(180deg, #2a2a2e 0%, #1e1e22 50%, #161619 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.7),
-    inset 1px 0 0 rgba(255, 255, 255, 0.06),
-    inset -1px 0 0 rgba(0, 0, 0, 0.35),
-    0 34px 72px -24px rgba(0, 0, 0, 0.78),
-    0 12px 26px -12px rgba(0, 0, 0, 0.55),
-    0 0 0 1px rgba(255, 255, 255, 0.09);
+    inset 0 1.5px 0 var(--vf-chassis-rim-top),
+    inset 0 -2px 2px var(--vf-chassis-rim-bot),
+    inset 1px 0 0 var(--vf-chassis-rim-left),
+    inset -1px 0 0 var(--vf-chassis-rim-right),
+    0 28px 60px -24px var(--vf-chassis-drop-lg),
+    0 10px 22px -12px var(--vf-chassis-drop-sm),
+    0 0 0 1px var(--vf-chassis-outline);
 }
 
 .cuekit-vf-bezel-lip {
-  background: linear-gradient(180deg, #989791 0%, #bdbbb3 45%, #ebeae5 100%);
+  background: linear-gradient(180deg, var(--vf-bezel-top) 0%, var(--vf-bezel-mid) 50%, var(--vf-bezel-bot) 100%);
   box-shadow:
-    inset 0 2px 6px rgba(0, 0, 0, 0.26),
-    0 1px 0 rgba(255, 255, 255, 0.85);
-}
-
-.dark .cuekit-vf-bezel-lip {
-  background: linear-gradient(180deg, #09090b 0%, #141418 55%, #2b2b31 100%);
-  box-shadow:
-    inset 0 2px 8px rgba(0, 0, 0, 0.82),
-    0 1px 0 rgba(255, 255, 255, 0.1);
+    inset 0 2px 6px var(--vf-bezel-inset),
+    0 1px 0 var(--vf-bezel-rim);
 }
 
 .cuekit-vf-cavity-darkroom {
-  background: radial-gradient(ellipse 90% 80% at 50% 45%, #efefeb 0%, #e1e0da 100%);
-  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.16);
-}
-
-.dark .cuekit-vf-cavity-darkroom {
-  background: radial-gradient(ellipse 90% 80% at 50% 45%, #16171c 0%, #0d0e12 100%);
-  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.72);
+  background: radial-gradient(ellipse 90% 80% at 50% 45%, var(--vf-cavity-dark-inner) 0%, var(--vf-cavity-dark-outer) 100%);
+  box-shadow: inset 0 2px 10px var(--vf-cavity-dark-inset);
 }
 
 .cuekit-vf-cavity-daylight {
-  background: radial-gradient(ellipse 90% 80% at 50% 45%, #f7f6f2 0%, #eae8e1 100%);
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.dark .cuekit-vf-cavity-daylight {
-  background: radial-gradient(ellipse 90% 80% at 50% 45%, #eeede8 0%, #dfddd6 100%);
-  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45);
+  background: radial-gradient(ellipse 90% 80% at 50% 45%, var(--vf-cavity-light-inner) 0%, var(--vf-cavity-light-outer) 100%);
+  box-shadow: inset 0 2px 8px var(--vf-cavity-light-inset);
 }
 
 .cuekit-vf-switch-track {
-  background: linear-gradient(180deg, #9f9d96 0%, #bfbdb6 100%);
+  background: linear-gradient(180deg, var(--vf-track-top) 0%, var(--vf-track-bot) 100%);
   box-shadow:
-    inset 0 1.5px 3px rgba(0, 0, 0, 0.32),
-    0 1px 0 rgba(255, 255, 255, 0.82);
-}
-
-.dark .cuekit-vf-switch-track {
-  background: linear-gradient(180deg, #0d0d10 0%, #1a1a1f 100%);
-  box-shadow:
-    inset 0 1.5px 3px rgba(0, 0, 0, 0.85),
-    0 1px 0 rgba(255, 255, 255, 0.1);
+    inset 0 1.5px 3px var(--vf-track-inset),
+    0 1px 0 var(--vf-track-rim);
 }
 
 .cuekit-vf-switch-thumb {
-  background: linear-gradient(180deg, #faf9f6 0%, #d8d6cf 100%);
+  background: linear-gradient(180deg, var(--vf-thumb-top) 0%, var(--vf-thumb-bot) 100%);
   box-shadow:
-    0 1.5px 3px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
-}
-
-.dark .cuekit-vf-switch-thumb {
-  background: linear-gradient(180deg, #4a4a52 0%, #2c2c32 100%);
-  box-shadow:
-    0 1.5px 4px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    0 1.5px 3px var(--vf-thumb-drop),
+    inset 0 1px 0 var(--vf-thumb-rim);
 }
 
 .cuekit-vf-galaxy {

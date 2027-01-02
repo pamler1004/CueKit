@@ -14,7 +14,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <SiteLink
             href="/"
-            className="inline-flex min-h-8 w-fit items-center gap-2.5 rounded-lg text-[15px] font-semibold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            className="inline-flex min-h-8 w-fit items-center gap-2.5 rounded-lg text-base font-semibold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             <CueKitMark className="size-7" />
             <span>CueKit</span>
@@ -80,13 +80,13 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col gap-3 border-t border-border/40 pt-5 text-[11.5px] text-muted-foreground/80 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-3 border-t border-border/40 pt-5 text-xs text-muted-foreground/80 sm:flex-row sm:items-center sm:justify-between">
           <span>
             © {new Date().getFullYear()} CueKit.{" "}
             {t("100% 原创开源 · MIT 协议。", "Open source, MIT License.")}
           </span>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10.5px]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px]">
             <a href="/ai/search-index.json" target="_blank" rel="noreferrer" className="inline-flex min-h-7 items-center rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
               /ai/search-index.json
             </a>

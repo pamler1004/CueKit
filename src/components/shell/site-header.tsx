@@ -15,7 +15,7 @@ export function CueKitMark({ className = "size-[26px]" }: { className?: string }
       draggable={false}
       decoding="async"
       className={cn(
-        "shrink-0 select-none object-contain drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.18)] dark:drop-shadow-[0_1px_2.5px_rgba(0,0,0,0.55)]",
+        "cuekit-mark-shadow shrink-0 select-none object-contain",
         className,
       )}
     />
@@ -85,7 +85,7 @@ export function SiteHeader({ onOpenMobileNav, mobileNavOpen = false }: {
           <SiteLink
             href="/"
             onClick={() => setMobileMenu(false)}
-            className="inline-flex min-w-0 items-center gap-2 rounded-lg text-[15px] font-semibold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            className="inline-flex min-w-0 items-center gap-2 rounded-lg text-base font-semibold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             <CueKitMark className="size-[26px]" />
             <span className={onOpenMobileNav ? "max-[360px]:sr-only" : undefined}>CueKit</span>
@@ -101,7 +101,7 @@ export function SiteHeader({ onOpenMobileNav, mobileNavOpen = false }: {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative cursor-pointer whitespace-nowrap rounded-sm py-1 text-[13.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+                  "relative cursor-pointer whitespace-nowrap rounded-sm py-1 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
                   active
                     ? "font-medium text-foreground after:absolute after:inset-x-0 after:-bottom-1 after:h-[1.5px] after:rounded-full after:bg-foreground"
                     : "text-muted-foreground hover:text-foreground",
@@ -123,7 +123,7 @@ export function SiteHeader({ onOpenMobileNav, mobileNavOpen = false }: {
           >
             <Search className="size-3.5 shrink-0 opacity-75" />
             <span className="cuekit-optical-label hidden xl:inline-block">{t("搜索组件...", "Search components...")}</span>
-            <kbd className="hidden shrink-0 rounded bg-muted/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground xl:inline">
+            <kbd className="hidden shrink-0 rounded bg-muted/80 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground xl:inline">
               ⌘K
             </kbd>
           </button>
@@ -135,7 +135,7 @@ export function SiteHeader({ onOpenMobileNav, mobileNavOpen = false }: {
             lang={locale === "zh" ? "en" : "zh-CN"}
             title={locale === "zh" ? "Switch to English" : "切换为中文"}
             aria-label={locale === "zh" ? "Switch to English" : "切换为中文"}
-            className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-border/80 bg-card/70 px-2.5 text-[11.5px] font-medium text-muted-foreground transition-[color,background-color,border-color,transform] duration-150 ease-out hover:border-foreground/25 hover:bg-card hover:text-foreground active:scale-95 motion-reduce:transition-none"
+            className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-border/80 bg-card/70 px-2.5 text-xs font-medium text-muted-foreground transition-[color,background-color,border-color,transform] duration-150 ease-out hover:border-foreground/25 hover:bg-card hover:text-foreground active:scale-95 motion-reduce:transition-none"
           >
             <span className={cn("transition-colors", locale === "en" ? "font-semibold text-foreground" : "text-muted-foreground/60")}>
               EN

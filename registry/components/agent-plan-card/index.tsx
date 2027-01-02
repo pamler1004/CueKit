@@ -99,7 +99,7 @@ function formatElapsed(ms: number) {
 }
 
 const CHECKBOX_BASE =
-  "flex size-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-150";
+  "flex size-4 shrink-0 items-center justify-center rounded-sm border transition-colors duration-150";
 const CHECKBOX_ON = "border-foreground bg-foreground text-background";
 
 export function AgentPlanCard({

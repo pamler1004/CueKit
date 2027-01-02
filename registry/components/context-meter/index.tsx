@@ -292,7 +292,7 @@ export function ContextMeter({
                   }}
                   transition={spring}
                   className={[
-                    "absolute inset-y-0 cursor-crosshair rounded-[3px] outline-none",
+                    "absolute inset-y-0 cursor-crosshair rounded-xs outline-none",
                     "before:absolute before:-inset-x-1.5 before:-inset-y-2 before:content-['']",
                     "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card",
                     fill,

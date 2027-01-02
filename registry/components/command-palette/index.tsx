@@ -269,7 +269,7 @@ export function CommandPalette({
       onClick={(event) => {
         if (event.target === event.currentTarget) close();
       }}
-      className="fixed inset-0 m-auto w-[min(420px,92vw)] overflow-visible rounded-2xl bg-transparent p-0 backdrop:bg-black/45 backdrop:backdrop-blur-xs"
+      className="fixed inset-0 m-auto w-[min(420px,92vw)] overflow-visible rounded-2xl bg-transparent p-0 backdrop:bg-foreground/35 backdrop:backdrop-blur-xs dark:backdrop:bg-background/70"
     >
       {shown && (
         <motion.div

@@ -231,7 +231,7 @@ export function ScrollEdgeDock({
     if (key === "selection") {
       return (
         <DockLayer key="selection" stateKey="selection" registry={registry} enter={enter} exit={exit} className="gap-1.5 pl-2.5 pr-1.5">
-          <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-[5px] bg-foreground text-background">
+          <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-sm bg-foreground text-background">
             <Check className="size-3" strokeWidth={2.5} />
           </span>
           <span className="whitespace-nowrap text-[13px] font-medium text-foreground">

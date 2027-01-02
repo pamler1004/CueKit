@@ -24,7 +24,7 @@ export function GalleryTile({
       </div>
       <div className="px-3 pt-0.5 pb-2.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[15px] font-medium tracking-tight text-foreground">
+          <h3 className="text-base font-medium tracking-tight text-foreground">
             <SiteLink
               href={href}
               className="outline-none before:absolute before:inset-0 before:z-[2] before:rounded-frame focus-visible:before:outline-2 focus-visible:before:outline-offset-4 focus-visible:before:outline-ring"
@@ -34,7 +34,7 @@ export function GalleryTile({
           </h3>
           <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" />
         </div>
-        <p className="mt-1 line-clamp-2 text-[13.5px] leading-relaxed text-muted-foreground">
+        <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
           {meta.description[locale]}
         </p>
       </div>

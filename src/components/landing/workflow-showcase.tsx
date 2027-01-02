@@ -39,19 +39,19 @@ export function WorkflowShowcase() {
       <div className="cuekit-hero-scrim pointer-events-none absolute inset-0" aria-hidden="true" />
 
       <div className="relative flex flex-1 flex-col justify-between p-4 sm:p-6">
-        <div className="flex items-center justify-between gap-3 text-white">
+        <div className="cuekit-photo-overlay flex items-center justify-between gap-3">
           <span className="flex items-center gap-2 text-xs font-medium">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-white/85 shadow-[0_0_12px_var(--color-white)]" />
+            <span aria-hidden="true" className="cuekit-photo-dot size-1.5 rounded-full" />
             {t("摄影展简报", "Exhibition brief")}
           </span>
-          <span className="cuekit-telemetry text-xs text-white/80">
+          <span className="cuekit-telemetry cuekit-photo-overlay-muted text-xs">
             {String(active + 1).padStart(2, "0")} / {String(EXHIBITION_STEPS.length).padStart(2, "0")}
           </span>
         </div>
 
         <div className="cuekit-hero-screen pointer-events-none absolute inset-x-[13%] inset-y-[24%] rounded-2xl" aria-hidden="true" />
 
-        <div className="relative flex max-w-full flex-col gap-3 self-end rounded-2xl bg-background/95 p-3.5 text-foreground shadow-[0_10px_36px_rgb(0_0_0/0.24)] backdrop-blur-md sm:min-w-[260px] sm:p-4">
+        <div className="relative flex max-w-full flex-col gap-3 self-end rounded-2xl bg-background/95 p-3.5 text-foreground shadow-floating backdrop-blur-md sm:min-w-[260px] sm:p-4">
           <div aria-live="polite" className="min-w-0">
             <div key={step.id} className="cuekit-hero-state flex min-w-0 items-start gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted">

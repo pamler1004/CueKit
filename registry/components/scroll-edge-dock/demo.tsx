@@ -226,7 +226,7 @@ export default function ScrollEdgeDockDemo({
           >
             <span
               className={[
-                "inline-flex size-4 shrink-0 items-center justify-center rounded-[5px] border-[1.5px] transition-colors",
+                "inline-flex size-4 shrink-0 items-center justify-center rounded-sm border-[1.5px] transition-colors",
                 on ? "border-foreground bg-foreground text-background" : "border-border bg-background",
               ].join(" ")}
             >

@@ -107,7 +107,7 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
   return (
     <article className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2 px-0.5">
-        <h3 className="text-[16px] font-medium tracking-tight">{meta.name[locale]}</h3>
+        <h3 className="text-base font-medium tracking-tight">{meta.name[locale]}</h3>
         <SiteLink
           href={href}
           className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
@@ -257,7 +257,7 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
                   dangerouslySetInnerHTML={{ __html: activeFile.highlightedHtml }}
                 />
               ) : (
-                <pre className="max-h-[380px] overflow-auto p-4 font-mono text-[12.5px] leading-6 text-foreground/85">
+                <pre className="max-h-[380px] overflow-auto p-4 font-mono text-xs leading-6 text-foreground/85">
                   <code>{activeFile.content}</code>
                 </pre>
               )}
@@ -274,7 +274,7 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
       <span role="status" className="sr-only">
         {copied ? t("已复制组件源码", "Component source copied") : ""}
       </span>
-      <p className="px-0.5 text-[13.5px] leading-relaxed text-muted-foreground">
+      <p className="px-0.5 text-[13px] leading-relaxed text-muted-foreground">
         {meta.description[locale]}
       </p>
     </article>

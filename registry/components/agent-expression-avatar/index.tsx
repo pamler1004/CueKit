@@ -648,7 +648,7 @@ export function AgentExpressionAvatar({
         style={{ width: size, height: size }}
         className={
           interactive
-            ? "cursor-pointer select-none rounded-3xl focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-[0.96]"
+            ? "cursor-pointer select-none rounded-2xl focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-[0.96]"
             : "select-none"
         }
       />

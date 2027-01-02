@@ -337,7 +337,7 @@ function Selection({ tone, index, reduced }: { tone: LiveCursorTone; index: numb
         ["top", "bottom"].map((vertical) => (
           <span
             key={`${horizontal}-${vertical}`}
-            className={`absolute size-1.5 rounded-[3px] border border-background ${TONE[tone].handle} ${
+            className={`absolute size-1.5 rounded-xs border border-background ${TONE[tone].handle} ${
               horizontal === "left" ? "-left-[3px]" : "-right-[3px]"
             } ${vertical === "top" ? "-top-[3px]" : "-bottom-[3px]"}`}
           />

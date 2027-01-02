@@ -162,7 +162,7 @@ export function MagneticCommandDock({
         }}
         onPointerLeave={() => mouseX.set(Infinity)}
         className={[
-          "inline-flex min-h-[62px] max-w-full flex-wrap items-end justify-center gap-2 rounded-3xl border border-border/85 bg-card/90 px-3 py-2.5 @max-[330px]:min-h-0 @max-[330px]:gap-1 @max-[330px]:px-2 @max-[250px]:gap-0.5 @max-[250px]:px-1.5 @max-[228px]:grid @max-[228px]:grid-cols-3 shadow-[0_8px_30px_rgba(0,0,0,0.06)] backdrop-blur-md dark:shadow-[0_8px_30px_rgba(0,0,0,0.35)]",
+          "inline-flex min-h-[62px] max-w-full flex-wrap items-end justify-center gap-2 rounded-2xl border border-border/85 bg-card/90 px-3 py-2.5 @max-[330px]:min-h-0 @max-[330px]:gap-1 @max-[330px]:px-2 @max-[250px]:gap-0.5 @max-[250px]:px-1.5 @max-[228px]:grid @max-[228px]:grid-cols-3 shadow-[0_8px_30px_rgba(0,0,0,0.06)] backdrop-blur-md dark:shadow-[0_8px_30px_rgba(0,0,0,0.35)]",
           className,
         ]
           .filter(Boolean)

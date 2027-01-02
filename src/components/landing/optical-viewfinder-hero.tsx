@@ -30,8 +30,7 @@ const TOOL_ROWS = [
 
 function MachinedScrew({ rotation = 14, className }: { rotation?: number; className?: string }) {
   const uid = React.useId();
-  const lightGradId = `${uid}-light`;
-  const darkGradId = `${uid}-dark`;
+  const gradId = `${uid}-screw`;
 
   return (
     <svg
@@ -40,37 +39,24 @@ function MachinedScrew({ rotation = 14, className }: { rotation?: number; classN
       className={cn("size-4 shrink-0 select-none sm:size-[18px]", className)}
     >
       <defs>
-        <radialGradient id={lightGradId} cx="35%" cy="30%" r="70%">
-          <stop offset="0%" stopColor="#f8f7f3" />
-          <stop offset="55%" stopColor="#b8b6ae" />
-          <stop offset="100%" stopColor="#6c6a64" />
-        </radialGradient>
-        <radialGradient id={darkGradId} cx="35%" cy="30%" r="70%">
-          <stop offset="0%" stopColor="#52525b" />
-          <stop offset="60%" stopColor="#27272c" />
-          <stop offset="100%" stopColor="#0e0e11" />
+        <radialGradient id={gradId} cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="var(--vf-screw-light)" />
+          <stop offset="55%" stopColor="var(--vf-screw-mid)" />
+          <stop offset="100%" stopColor="var(--vf-screw-dark)" />
         </radialGradient>
       </defs>
-      <circle cx="10" cy="10" r="8.8" className="fill-black/15 dark:fill-black/60" />
+      <circle cx="10" cy="10" r="8.8" fill="var(--vf-screw-well)" />
       <circle
         cx="10"
         cy="10"
         r="7.4"
-        style={{ fill: `url(#${lightGradId})` }}
-        className="stroke-black/25 dark:hidden"
-        strokeWidth="0.7"
-      />
-      <circle
-        cx="10"
-        cy="10"
-        r="7.4"
-        style={{ fill: `url(#${darkGradId})` }}
-        className="hidden stroke-white/15 dark:block"
+        style={{ fill: `url(#${gradId})` }}
+        stroke="var(--vf-screw-stroke)"
         strokeWidth="0.7"
       />
       <g
         transform={`rotate(${rotation} 10 10)`}
-        className="stroke-black/55 dark:stroke-black/85"
+        stroke="var(--vf-screw-slot)"
         strokeWidth="1.5"
         strokeLinecap="round"
       >
@@ -174,10 +160,10 @@ function Exhibit({
 }) {
   const { t } = useApp();
   return (
-    <article className="flex min-w-0 flex-col rounded-xl border border-border/75 bg-card p-3.5 text-card-foreground shadow-[0_12px_26px_-17px_rgb(0_0_0/0.35)] sm:p-4">
+    <article className="flex min-w-0 flex-col rounded-xl border border-border/75 bg-card p-3.5 text-card-foreground shadow-vf-exhibit sm:p-4">
       <div className="mb-3 flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-[13.5px] font-semibold tracking-tight">{title}</h3>
+          <h3 className="text-[13px] font-semibold tracking-tight">{title}</h3>
           <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{description}</p>
         </div>
         <SiteLink
@@ -383,7 +369,7 @@ export default function OpticalViewfinderHero() {
           onClick={toggleTone}
           onPointerEnter={warmCueIrisTheme}
           onFocus={warmCueIrisTheme}
-          className="mx-auto mb-2 flex h-9 cursor-pointer items-center justify-center gap-3 rounded-lg px-2 text-[11.5px] font-medium tracking-tight focus-visible:outline-2 focus-visible:outline-ring"
+          className="mx-auto mb-2 flex h-9 cursor-pointer items-center justify-center gap-3 rounded-lg px-2 text-xs font-medium tracking-tight focus-visible:outline-2 focus-visible:outline-ring"
         >
           <span className={!isDarkroom ? "text-foreground" : "text-muted-foreground"}>{t("日光", "Daylight")}</span>
           <span className="cuekit-vf-switch-track inline-flex h-6 w-12 items-center rounded-full p-0.5">
@@ -434,7 +420,7 @@ export default function OpticalViewfinderHero() {
 
         {/* Bottom Bezel Engraved Telemetry */}
         <div className="mt-3 flex items-center justify-center">
-          <p className="cuekit-telemetry text-[11px] font-semibold tracking-[0.18em] text-foreground/60 sm:text-[11.5px]">
+          <p className="cuekit-telemetry text-[11px] font-semibold tracking-[0.18em] text-foreground/60">
             {t(`3 个可玩展品 · ${REGISTERED_COMPONENTS.length} 个组件`, `3 LIVE EXHIBITS · ${REGISTERED_COMPONENTS.length} COMPONENTS`)}
           </p>
         </div>

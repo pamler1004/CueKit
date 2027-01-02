@@ -161,7 +161,7 @@ export default function WorkflowPage() {
               const current = position === index;
               const content = (
                 <>
-                  <span aria-hidden="true" className="cuekit-exhibit-control grid size-6 shrink-0 place-items-center rounded-md cuekit-telemetry text-[10px]">
+                  <span aria-hidden="true" className="cuekit-exhibit-control grid size-6 shrink-0 place-items-center rounded-md cuekit-telemetry text-[11px]">
                     {completed ? <Check className="size-3" /> : String(index + 1).padStart(2, "0")}
                   </span>
                   <Icon aria-hidden="true" className="ml-auto hidden size-3.5 shrink-0 text-muted-foreground lg:order-last lg:block" />

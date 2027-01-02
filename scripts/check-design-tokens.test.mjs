@@ -32,14 +32,37 @@ test("catches max-w-[*ch] and single/multi-line <p> max-w-lg half-clamps", () =>
   }
 });
 
-test("allows standard semantic tokens, single-line truncate command spans, and comments", () => {
+test("catches hardcoded hex colors, non-semantic neutrals, half-pixel fonts, and arbitrary shadows in site TSX", () => {
+  const cases = [
+    `<svg><stop stopColor="#f8f7f3" /></svg>`,
+    `<div className="bg-white text-gray-500 border-zinc-200" />`,
+    `<p className="text-[13.5px] leading-relaxed">半像素字号</p>`,
+    `<div className="shadow-[0_12px_36px_rgba(0,0,0,0.12)]" />`,
+    `<img className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)]" />`,
+  ];
+  for (const sample of cases) {
+    const errs = checkSourceText(sample, "site.tsx", { scope: "site" });
+    assert.ok(errs.length > 0, `Expected failure for: ${sample}`);
+  }
+});
+
+test("catches non-semantic neutrals and arbitrary radii in registry components while allowing standalone light shadows", () => {
+  assert.ok(checkSourceText(`<button className="text-white bg-rose-600" />`, "comp.tsx", { scope: "component" }).length > 0);
+  assert.ok(checkSourceText(`<div className="rounded-[5px]" />`, "comp.tsx", { scope: "component" }).length > 0);
+  assert.deepEqual(
+    checkSourceText(`<div className="rounded-2xl bg-card text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)]" />`, "comp.tsx", { scope: "component" }),
+    [],
+  );
+});
+
+test("allows standard semantic tokens, single-line truncate command spans, anchors, and comments", () => {
   const valid = `
-    // rounded-[39px] max-w-[64ch]
+    // rounded-[39px] max-w-[64ch] #ffffff text-[13.5px] shadow-[0_1px_2px_rgba(0,0,0,0.1)]
     /* <p className="max-w-lg">comment</p> */
     export function Ok() {
       return (
-        <div className="rounded-frame p-2">
-          <div className="rounded-xl rounded-2xl rounded-full" />
+        <div className="rounded-frame bg-card p-2 text-foreground shadow-floating">
+          <a href="#preview" className="rounded-xl text-sm">Preview</a>
           <span className="max-w-[22ch] truncate sm:max-w-[28ch]">npx skills add cuekit</span>
           <p className="mt-2 text-sm leading-relaxed">自然铺展的中文副标题</p>
         </div>

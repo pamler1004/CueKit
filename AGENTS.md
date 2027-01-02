@@ -23,9 +23,10 @@
 2. 运行：
    ```sh
    npm run build
+   npm run test:design
    npm run test:ai
    ```
-3. 启动本地预览并实测亮/暗主题、语言切换、窄屏与宽屏显示后，更新 [docs/PROGRESS.md](docs/PROGRESS.md) 与 [docs/COMPONENTS-ROADMAP.md](docs/COMPONENTS-ROADMAP.md)。
+3. **默认直接部署线上（2027-01-02 Leon 长期授权）**：完成**实质性改动**（新组件、视觉/设计体系改版、功能或交互大改）并跑通上述构建、设计令牌门禁、AI 测试与 Chrome 双极端视口实测后，更新 [docs/PROGRESS.md](docs/PROGRESS.md)（新增组件时同步 [docs/COMPONENTS-ROADMAP.md](docs/COMPONENTS-ROADMAP.md)），**直接提交推送 GitHub 并执行 `npm run deploy:cf` 部署到正式站 `https://cuekit-ddi.pages.dev/` + 核验线上主包哈希**，无需停在本地等确认；**特别小的改动**（如纯文档、注释、内部脚本微调或零星小修）则只本地提交，不必每次单独部署。
 
 ## 3. 文档职责分工
 

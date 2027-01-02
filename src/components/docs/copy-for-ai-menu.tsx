@@ -254,7 +254,7 @@ export function CopyForAiMenu({ entry }: { entry: RegisteredComponent }) {
               ...MENU_POPUP_MOTION.closed,
               transition: reduced ? { duration: 0 } : MENU_POPUP_MOTION.exit,
             }}
-            className="absolute left-0 top-full z-40 mt-2 w-56 max-w-[calc(100vw-2rem)] origin-top-left rounded-xl bg-popover p-1 shadow-[0_12px_36px_rgba(0,0,0,0.12)] ring-1 ring-foreground/[0.08] sm:left-auto sm:right-0 sm:origin-top-right dark:shadow-[0_12px_36px_rgba(0,0,0,0.45)]"
+            className="absolute left-0 top-full z-40 mt-2 w-56 max-w-[calc(100vw-2rem)] origin-top-left rounded-xl bg-popover p-1 shadow-floating ring-1 ring-foreground/[0.08] sm:left-auto sm:right-0 sm:origin-top-right"
           >
             {actions.map((item) => {
               const isCopied = copiedId === item.id;

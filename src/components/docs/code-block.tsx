@@ -89,7 +89,7 @@ export function CodeBlock({
       ) : (
         <pre
           className={cn(
-            "overflow-auto p-4 font-mono text-[12.5px] leading-6 text-foreground/85",
+            "overflow-auto p-4 font-mono text-xs leading-6 text-foreground/85",
             maxHeightClass,
           )}
         >

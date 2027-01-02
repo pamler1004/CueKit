@@ -252,15 +252,15 @@ export function HoldToConfirm({
 
   const baseVariantClasses = isConfirmed
     ? variant === "danger"
-      ? "border-rose-600 bg-rose-600 text-white dark:border-rose-500 dark:bg-rose-500"
-      : "border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500"
+      ? "border-rose-600 bg-rose-600 text-rose-50 dark:border-rose-500 dark:bg-rose-500"
+      : "border-emerald-600 bg-emerald-600 text-emerald-50 dark:border-emerald-500 dark:bg-emerald-500"
     : variant === "danger"
       ? "border-rose-500/35 bg-card text-rose-600 hover:border-rose-500/55 dark:text-rose-400"
       : "border-border bg-card text-foreground hover:border-foreground/30";
 
   const sweepOverlayClasses =
     variant === "danger"
-      ? "bg-rose-600 text-white dark:bg-rose-500"
+      ? "bg-rose-600 text-rose-50 dark:bg-rose-500"
       : "bg-foreground text-background";
 
   const renderContent = (inverted: boolean) => (

@@ -421,7 +421,7 @@ export function TactileSelect({
                       }
                       transition={SPRING_DETENT}
                       className={[
-                        "flex min-h-[38px] w-full min-w-0 items-center justify-between gap-2.5 rounded-[10px] px-2.5 py-2 transition-colors duration-100",
+                        "flex min-h-[38px] w-full min-w-0 items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 transition-colors duration-100",
                         isSelected
                           ? "border border-dashed border-border/90 bg-background/55"
                           : "bg-card/85 ring-1 ring-inset ring-foreground/[0.05]",

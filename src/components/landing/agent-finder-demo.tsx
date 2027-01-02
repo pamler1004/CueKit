@@ -107,7 +107,7 @@ export function AgentFinderDemo() {
       <div className="mt-6 rounded-frame bg-muted/40 p-4 sm:p-6">
         {/* Interactive Query Input Bar */}
         <div>
-          <div className="flex items-center gap-2.5 rounded-2xl bg-background px-4 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-inset ring-foreground/[0.05] focus-within:ring-foreground/20">
+          <div className="flex items-center gap-2.5 rounded-2xl bg-background px-4 py-2.5 shadow-card ring-1 ring-inset ring-foreground/[0.05] focus-within:ring-foreground/20">
             <Search className="size-4 shrink-0 text-muted-foreground" />
             <input
               value={query}
@@ -153,7 +153,7 @@ export function AgentFinderDemo() {
               <Terminal className="size-3.5" />
               <span>cuekit.mjs recommend</span>
             </div>
-            <div className="mt-3 text-[11.5px] text-foreground/90">
+            <div className="mt-3 text-xs text-foreground/90">
               <div className="text-muted-foreground">
                 $ node cuekit.mjs recommend {JSON.stringify(query.trim() || "AI")} --limit 3
               </div>
@@ -192,7 +192,7 @@ export function AgentFinderDemo() {
                     <span className="text-sm font-medium text-foreground group-hover:underline">
                       {entry.meta.name[locale]}
                     </span>
-                    <span className="rounded-full bg-muted/70 px-2 py-0.5 font-mono text-[10.5px] text-muted-foreground">
+                    <span className="rounded-full bg-muted/70 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
                       {entry.meta.slug}
                     </span>
                   </div>
