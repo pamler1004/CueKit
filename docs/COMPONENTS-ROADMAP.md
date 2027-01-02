@@ -1,8 +1,8 @@
-# CueKit 组件总清单与路线图（100 个）
+# CueKit 组件总清单与路线图（124 个）
 
 > 所有组件严格遵循 [DESIGN.md](../DESIGN.md) 第零节《体验一致性感官文法》与第一节《组件本体六大顶层设计宪法》：纯中性 OKLCH 语义令牌、亮/暗双主题、中/英双语 Demo、60fps GPU/rAF 优先、尊重 `prefers-reduced-motion`、1:1 原生 `compact` 预览、100% 原创 MIT 源码。
 
-## 1. AI 思考与反馈（`ai-feedback` · 12 个）
+## 1. AI 思考与反馈（`ai-feedback` · 15 个）
 
 | Slug | 中文名 | 核心卖点与交互 |
 | --- | --- | --- |
@@ -18,8 +18,11 @@
 | `run-recovery-card` | 任务恢复卡 | 展示最近存档与已保留的进度，由调用方接入继续或重新开始 |
 | `render-pass-meter` | 渲染分道进度尺 | 独立展示各渲染阶段的实际进度与失败状态。 |
 | `response-rating-scale` | 回答评估标尺 | 按自定义标准评分，选中时展开展示评价依据。 |
+| `ambient-voice-glow` | 语音边缘浮光 | 柔和光学声场浮光从画框边缘有机升起，随音量与待机/聆听/思考/回复状态实时呼吸 |
+| `agent-expression-avatar` | 智能体表情头像 | 光学仪器风机械眼头像，支持 5 种状态表情、3 种几何外壳与阻尼指针视线跟随 |
+| `focal-dot-field` | 双焦点点阵场 | 18×18 高精度点阵围绕双运动引力焦点呼吸缩放，支持指针牵引与三态显影 |
 
-## 2. AI 输入与指令（`ai-composer` · 12 个）
+## 2. AI 输入与指令（`ai-composer` · 13 个）
 
 | Slug | 中文名 | 核心卖点与交互 |
 | --- | --- | --- |
@@ -35,8 +38,9 @@
 | `model-selector-card` | 模型对比选择卡 | 下拉或常开对比面板，直观展示上下文窗口、能力标签与四档速度/智能仪表 |
 | `prompt-variable-form` | 提示词变量表单 | 在变量标记旁填写实际值，通过表单校验后交给模板渲染。 |
 | `output-format-picker` | 输出格式预览器 | 在格式选择旁实时展示对应的纯文本样例。 |
+| `inline-phrase-morph` | 内联词组变形 | 句子内嵌可点击切换的词组胶囊，相同字符平滑重排，实测宽度弹性过渡并保持句式自然居中 |
 
-## 3. AI 工具与协作（`ai-workflow` · 20 个）
+## 3. AI 工具与协作（`ai-workflow` · 22 个）
 
 | Slug | 中文名 | 核心卖点与交互 |
 | --- | --- | --- |
@@ -60,8 +64,10 @@
 | `handoff-transfer` | 任务交接传输条 | 把传输起点、接收端和可中止的进度放在同一条轨道。 |
 | `access-invite` | 协作者邀请表单 | 用邮箱邀请协作者，选定权限并识别已有访问权的邮箱。 |
 | `presence-roster` | 协作者在场名册 | 头像与在线人数一眼可见，展开后逐人读取状态。 |
+| `stacked-metadata-strip` | 叠放元数据标签条 | 优先级、代理、耗时与状态芯片默认紧凑叠放省空间，悬停、聚焦或点击时以快阻尼弹簧平滑展开 |
+| `inertial-reorder-list` | 惯性微倾排序列表 | 拖拽卡片随速度克制微倾（≤ 3.2°）与邻项快阻尼让位；内置空格抓取+方向键与上下按钮键盘排序并保持焦点 |
 
-## 4. 创意物理与动效（`creative-motion` · 12 个）
+## 4. 创意物理与动效（`creative-motion` · 18 个）
 
 | Slug | 中文名 | 核心卖点与交互 |
 | --- | --- | --- |
@@ -77,8 +83,14 @@
 | `canvas-bounding-box` | 设计工具缩放选区框 | 8 方向缩放句柄 + 顶部旋转柄 + 实时等宽 `W × H` / 角度读数 + Shift 等比锁 |
 | `split-flap-board` | 机械翻页信息牌 | 600px 3D 透视上下双瓣独立翻板、真实 `rotateX` 跌落与错峰级联翻转 |
 | `layer-explode-view` | 分层拆解视图 | 滑动控制图层间距，同时保留图层顺序和文字索引。 |
+| `optical-shade-toggle` | 光学遮光帘开关 | 带精密垂直遮光帘与阻尼手柄的建筑取景窗，下拉遮光帘平滑过渡昼夜画面与内嵌状态卡 |
+| `ascii-inspection-lens` | ASCII 字符检视镜 | 随指针阻尼跟随的圆形光学检视镜，实时采样像素明度并重绘为等宽 ASCII 密度字符与坐标遥测 |
+| `frosted-reveal-surface` | 凝霜擦拭画布 | 覆于影像或卡片上的冰霜光学玻璃层，划过指针融化冰霜显露清晰底层，移开后缓慢重新凝结 |
+| `ink-spread-gallery` | 墨晕扩散画廊 | 点击画面任意位置，下一幅作品从落点沿不规则墨水边界羽化晕开，伴随微边缘透镜折射 |
+| `tear-strip-reveal` | 封条撕开揭晓卡 | 带顶边齿孔封条的触感凭证卡片，横向拖动撕开可中途停顿回弹，越过 88% 阈值揭晓内容与单色纸屑消散 |
+| `hold-to-burn-card` | 长按灼烧确认卡 | 面向不可逆高危操作的长按确认卡，Canvas 2D 程序噪声驱动炭灰与微光边界从按钮外蔓，松手平滑退回 |
 
-## 5. 导航与空间定位（`navigation` · 8 个）
+## 5. 导航与空间定位（`navigation` · 10 个）
 
 | Slug | 中文名 | 核心卖点与交互 |
 | --- | --- | --- |
@@ -90,8 +102,10 @@
 | `scroll-edge-dock` | 动态岛多态操作栏 | `ResizeObserver` 实测宽度在待机/多选批量操作/保存中/已保存间丝滑形变 |
 | `ambient-spotlight-tabs` | 顶光漫射标签栏 | 快阻尼底部细线指示器 + 顶部光学聚光追踪指针 X 轴与方向键导航 |
 | `collection-display-switch` | 集合视图切换器 | 在网格、列表和紧凑三种布局间切换，条目随布局原位移动。 |
+| `expanding-pill-menu` | 胶囊展开导航菜单 | 紧凑悬浮胶囊导航栏，点击触发键基于实测宽高快阻尼形变为多列分组面板，文字全程零拉伸 |
+| `pushed-canvas-drawer` | 推拉画布抽屉导航 | 展开时主画布向侧方推开或向下沉降微缩至 94.5%，露出底层错峰入场的目录面板 |
 
-## 6. 卡片与画廊材质（`surfaces` · 13 个）
+## 6. 卡片与画廊材质（`surfaces` · 17 个）
 
 | Slug | 中文名 | 核心卖点与交互 |
 | --- | --- | --- |
@@ -108,8 +122,12 @@
 | `metadata-drawer` | 参数抽屉 | 收拢技术参数，展开后对齐显示字段和值。 |
 | `foldout-note` | 折页便笺 | 将长备注折叠在一句摘要下，打开时纸面逐步展开。 |
 | `asset-contact-sheet` | 素材选片接触表 | 保留相片编号、预览与当前选择说明，支持键盘选片。 |
+| `spring-accordion` | 实测快阻尼手风琴 | 基于 ResizeObserver 实测高度的触感折叠面板组，展开平滑让位、收起利落零畸变 |
+| `optical-loupe-lens` | 光学放大检视镜 | 阻尼跟随指针或方向键对摄影作品或排版样张 1.6×–3.0× 光学放大，带十字准星与倍率徽章 |
+| `fluted-glass-surface` | 棱纹玻璃画布 | 轻量 Canvas 2D 长虹棱纹玻璃表面，缓动光波经竖向圆柱棱条光学折射，前景插槽保持锐利清晰 |
+| `orbital-card-carousel` | 3D 轨道环形卡片阵 | 3D 透视椭圆轨道展品阵围绕中心视觉慢速巡航，悬停、聚焦或横向拖拽暂停并抬升选中卡片 |
 
-## 7. 精密表单与控件（`controls` · 16 个）
+## 7. 精密表单与控件（`controls` · 21 个）
 
 | Slug | 中文名 | 核心卖点与交互 |
 | --- | --- | --- |
@@ -129,8 +147,13 @@
 | `shortcut-recorder` | 快捷键录制器 | 聚焦时记录带修饰键的按键组合，可按 Esc 取消或清除绑定。 |
 | `waveform-trimmer` | 波形选段器 | 直接拖动波形上的入出点，也可分别用滑块微调边界。 |
 | `data-redaction-toggle` | 字段遮罩开关 | 用固定遮罩收起字段，主动显示后可按 Esc 再隐藏。 |
+| `inertial-date-reel` | 惯性滚轮日期选择器 | 多列触感机械滚轮，支持轻扫惯性滑行、越界弹性阻尼、滚轮与方向键定位并磁吸中央读数窗 |
+| `tactile-action-button` | 实体键程形变按钮 | 实体键程下沉与实测宽度平滑形变跨越待命、加载、成功与错误四态，文字绝不拉伸变形 |
+| `morphing-search-input` | 呼吸形变搜索框 | 静默态紧凑收敛展示快捷键帽，聚焦平滑展宽，非空弹簧浮现清除按钮（清空保持焦点）与计数胶囊 |
+| `tactile-select` | 槽位轻弹选择器 | 凹槽卡位式下拉选择器，选中轻弹装入触发器并完整支持 WAI-ARIA 键盘与防裁切定位 |
+| `curved-symbol-picker` | 曲面折边符号选择器 | 圆柱透视滚筒符号与图标选择器，滚入上下边缘物理内弯折淡出，顶部搜索与分类固定清晰 |
 
-## 8. 通知浮层与数据（`feedback` · 7 个）
+## 8. 通知浮层与数据（`feedback` · 8 个）
 
 | Slug | 中文名 | 核心卖点与交互 |
 | --- | --- | --- |
@@ -141,6 +164,7 @@
 | `skeleton-shimmer-card` | 骨架屏丝滑溶解卡 | 零布局偏移同几何覆层网格，从微光骨架屏平滑溶解为真实内容 |
 | `undo-action-notice` | 限时撤销提示 | 按绝对截止时间提供撤销入口，由调用方执行恢复 |
 | `quota-ledger` | 用量预算账本 | 把用量分项和剩余额度对齐显示，超出预算时强调差额。 |
+| `processing-veil-card` | 光雾确认回执卡 | 高风险确认卡提交时以柔雾与上浮微粒遮罩细节，经两段状态播报后揭示清晰回执 |
 
 ---
 
@@ -148,4 +172,4 @@
 
 - 补问卡和收件箱吸收了将人工问题直接放进任务、将待办集中展示的思路。CueKit 分别提供可验证的表单和跨任务的状态入口。[assistant-ui 工具审批](https://www.assistant-ui.com/docs/tools/tool-approvals) · [AI Elements Question](https://elements.ai-sdk.dev/components/question) · [Queue](https://elements.ai-sdk.dev/components/queue)
 - 引用校对、版本对照和限时撤销把查看原文、采用结果和恢复变成连续操作。对照与撤销由接入方持有状态。[AI Elements Inline Citation](https://elements.ai-sdk.dev/components/inline-citation) · [Checkpoint](https://elements.ai-sdk.dev/components/checkpoint)
-- 待排期的键盘排序控件用于调整任务步骤或素材顺序，应支持焦点保留及位置提示。
+- 键盘排序控件已落地为 `inertial-reorder-list`，支持指针速度微倾拖拽与空格抓取/上下键排序、焦点保留及 `aria-live` 位次播报。

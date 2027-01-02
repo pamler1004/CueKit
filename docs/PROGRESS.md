@@ -1,7 +1,7 @@
 # CueKit 项目进度记录
 
-> 最后更新：2027-01-18（北京时间）· Cloudflare Pages 生产环境已部署 80 个组件、交互首页及摄影展简报试玩，构建提交为 `cd52b5f`。新版「光学 01」已在本地实现。
-> 本地组件记录 · 2026-12-31（北京时间）新增 20 项，Registry 与 AI 索引各 100 项，待发布。
+> 最后更新：2027-01-02（北京时间）· Cloudflare Pages 生产环境已部署 100 个组件（提交 `19365e9`）。
+> 本地组件记录 · 2027-01-02（北京时间）新增 24 项，Registry 与 AI 索引各 124 项，待发布。
 
 ## 总体进度仪表盘
 
@@ -19,6 +19,12 @@
 ---
 
 ## 详细迭代日志
+
+### 2027-01-02 · 组件扩充（100 → 124 · 双 Antigravity 协同交付）
+
+- 结合 LeiBox 120 项交互缺口对照与 CueKit 路线图，新增 24 个原创组件（AI 感官表达 5 个、精工表单与键盘排序 6 个、光学材质与创意表面 6 个、导航/滚筒/轨道/揭晓 7 个），涵盖 `ambient-voice-glow`、`agent-expression-avatar`、`focal-dot-field`、`inline-phrase-morph`、`processing-veil-card`、`stacked-metadata-strip`、`inertial-date-reel`、`tactile-action-button`、`morphing-search-input`、`tactile-select`、`spring-accordion`、`inertial-reorder-list`、`optical-shade-toggle`、`ascii-inspection-lens`、`frosted-reveal-surface`、`optical-loupe-lens`、`fluted-glass-surface`、`ink-spread-gallery`、`expanding-pill-menu`、`pushed-canvas-drawer`、`tear-strip-reveal`、`curved-symbol-picker`、`orbital-card-carousel`、`hold-to-burn-card`。完整清单见 [组件路线图](COMPONENTS-ROADMAP.md)。
+- 全部 24 项完成 Chrome 亮/暗双主题、中/英双语、320px 窄屏与目录紧凑卡逐张目视核验；检出并修复 `curved-symbol-picker` 在 320px 下分类条裁切及紧凑卡留白问题。
+- 构建（124 项）、AI Skill 单测及全部 24 项 `cuekit.mjs pull` SHA-256 逐字节比对通过。
 
 ### 2026-12-31 · 官网全页体验走查与精修
 
