@@ -146,8 +146,8 @@ export function HomePage() {
           className={cn(
             "mt-4 font-semibold text-foreground",
             locale === "zh"
-              ? "text-[clamp(1.95rem,4.75vw,4.35rem)] leading-[1.12] tracking-[-0.045em] whitespace-pre-line"
-              : "text-balance text-[clamp(2.5rem,6vw,4.75rem)] leading-[1.04] tracking-[-0.055em] whitespace-pre-line",
+              ? "text-[clamp(1.95rem,4.75vw,4.35rem)] leading-[1.12] tracking-[-0.035em] whitespace-pre-line"
+              : "text-balance text-[clamp(2.5rem,6vw,4.75rem)] leading-[1.04] tracking-[-0.04em] whitespace-pre-line",
           )}
         >
           {t("让每一次 AI 响应，\n都有恰到好处的反馈", "Tactile cues for\nAI interfaces.")}
@@ -195,7 +195,7 @@ export function HomePage() {
 
       {/* Full-Width Panoramic Machined Aluminum Optical Viewfinder */}
       <React.Suspense fallback={
-        <div role="status" className="cuekit-vf-chassis mt-8 grid min-h-[730px] place-items-center rounded-[22px] lg:min-h-[340px]">
+        <div role="status" className="cuekit-vf-chassis mt-8 grid min-h-[730px] place-items-center rounded-frame lg:min-h-[340px]">
           <span className="text-sm text-muted-foreground">{t("正在加载取景器…", "Loading the viewfinder…")}</span>
         </div>
       }>
@@ -233,7 +233,7 @@ export function HomePage() {
             return (
               <article
                 key={slug}
-                className="cuekit-exhibit-frame relative grid min-w-0 items-stretch gap-4 rounded-[28px] p-2.5 sm:grid-cols-[minmax(0,0.84fr)_minmax(0,1.16fr)]"
+                className="cuekit-exhibit-frame relative grid min-w-0 items-stretch gap-4 rounded-frame p-2 sm:grid-cols-[minmax(0,0.84fr)_minmax(0,1.16fr)]"
               >
                 <div className="flex min-w-0 flex-col justify-between gap-4 p-2.5 sm:p-3">
                   <div>
@@ -257,7 +257,7 @@ export function HomePage() {
                   </SiteLink>
                 </div>
 
-                <div className="cuekit-exhibit-stage cuekit-stage-grid flex min-h-[244px] min-w-0 items-center justify-center rounded-[18px] p-4 sm:p-5 text-foreground">
+                <div className="cuekit-exhibit-stage cuekit-stage-grid flex min-h-[244px] min-w-0 items-center justify-center rounded-xl p-4 sm:p-5 text-foreground">
                   <LazyDemoStage entry={entry} compact eager locale={locale} />
                 </div>
               </article>
@@ -297,7 +297,7 @@ export function HomePage() {
           </span>
         </div>
 
-        <div className="cuekit-exhibit-frame mt-6 grid grid-cols-1 gap-6 rounded-[33px] p-4 sm:grid-cols-2 sm:rounded-[37px] sm:p-5 lg:grid-cols-4">
+        <div className="cuekit-exhibit-frame mt-6 grid grid-cols-1 gap-6 rounded-frame p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
           {EXHIBITION_STEPS.map((step, index) => {
             const Icon = step.icon;
             return (
@@ -307,7 +307,7 @@ export function HomePage() {
               >
                 <div>
                   {/* Number badge + Icon badge + Horizontal Rail Connector */}
-                  <div className="cuekit-exhibit-slot flex items-center gap-2 rounded-[16px] p-1.5">
+                  <div className="cuekit-exhibit-slot flex items-center gap-2 rounded-xl p-1.5">
                     <span aria-hidden="true" className={cn(
                       "inline-flex size-8 shrink-0 items-center justify-center rounded-lg cuekit-telemetry text-[12px] font-semibold",
                       index === 0 ? "bg-foreground text-background" : "cuekit-exhibit-control text-muted-foreground",

@@ -23,7 +23,7 @@ export function WorkflowShowcase() {
     <section
       aria-label={t("摄影展简报工作流预览", "Exhibition brief workflow preview")}
       onPointerMove={illuminate}
-      className="cuekit-hero-preview relative isolate flex min-h-[360px] min-w-0 flex-col overflow-hidden rounded-[28px] bg-stage sm:min-h-[416px] lg:min-h-[476px]"
+      className="cuekit-hero-preview relative isolate flex min-h-[360px] min-w-0 flex-col overflow-hidden rounded-frame bg-stage sm:min-h-[416px] lg:min-h-[476px]"
     >
       <div aria-hidden="true" className="absolute inset-0">
         <img
@@ -81,7 +81,7 @@ export function WorkflowShowcase() {
             aria-pressed={active === index}
             onClick={() => setActive(index)}
             className={cn(
-              "flex min-h-10 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[16px] px-0.5 py-1.5 text-center text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none sm:flex-row sm:gap-1.5 sm:text-xs",
+              "flex min-h-10 min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-center text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none sm:flex-row sm:gap-1.5 sm:text-xs",
               active === index ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >

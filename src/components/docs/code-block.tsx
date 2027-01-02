@@ -41,7 +41,7 @@ export function CodeBlock({
   return (
     <div
       className={cn(
-        "cuekit-exhibit-slot overflow-hidden rounded-2xl",
+        "cuekit-exhibit-slot overflow-hidden rounded-xl",
         className,
       )}
     >
@@ -52,7 +52,7 @@ export function CodeBlock({
           <button
             type="button"
             onClick={() => void handleCopy()}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[12px] px-3.5 text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:active:scale-[0.96] motion-reduce:transition-none"
           >
             {status === "copied" ? (
               <>

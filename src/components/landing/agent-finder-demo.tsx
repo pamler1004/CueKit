@@ -104,7 +104,7 @@ export function AgentFinderDemo() {
         </button>
       </div>
 
-      <div className="mt-6 rounded-3xl bg-muted/40 p-4 sm:p-6">
+      <div className="mt-6 rounded-frame bg-muted/40 p-4 sm:p-6">
         {/* Interactive Query Input Bar */}
         <div>
           <div className="flex items-center gap-2.5 rounded-2xl bg-background px-4 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-inset ring-foreground/[0.05] focus-within:ring-foreground/20">

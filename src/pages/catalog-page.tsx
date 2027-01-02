@@ -50,7 +50,7 @@ export function CatalogPage({ state }: { state: CatalogState }) {
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             {categoryInfo?.label[locale] ?? t("组件库", "Components")}
           </h1>
-          <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             {categoryInfo?.description[locale] ?? t(
               "按用途浏览组件，用展台流直接试玩和查看源码。",
               "Browse by purpose, or switch to Feed to try components and see their source in place.",

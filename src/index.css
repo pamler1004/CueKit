@@ -22,11 +22,13 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-stage: var(--stage);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-frame: 1.25rem;
   --font-sans: var(--font-site-sans);
   --font-mono: var(--font-site-mono);
 }
@@ -97,6 +99,11 @@
     margin: 0;
     min-height: 100vh;
     background-color: var(--background);
+    color: var(--foreground);
+    caret-color: var(--foreground);
+  }
+  ::selection {
+    background-color: color-mix(in oklch, var(--foreground) 15%, transparent);
     color: var(--foreground);
   }
 }
@@ -285,7 +292,7 @@ html[data-cuekit-vf-iris="active"]::view-transition-new(root) {
 html[data-cuekit-vf-iris="active"]::view-transition-group(cue-vf-cavity),
 html[data-cuekit-vf-iris="active"]::view-transition-group(cue-vf-wave) {
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--radius-xl);
 }
 
 html[data-cuekit-vf-iris="active"]::view-transition-new(cue-vf-cavity) {
@@ -304,7 +311,7 @@ html[data-cuekit-vf-iris="active"]::view-transition-group(cue-vf-wave) {
 .cue-vf-wave {
   position: absolute;
   z-index: 2;
-  border-radius: 14px;
+  border-radius: var(--radius-xl);
 }
 
 /* The cover photograph stays still. Light tracks the pointer on fine-input devices. */

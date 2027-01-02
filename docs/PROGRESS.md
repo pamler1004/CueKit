@@ -1,7 +1,7 @@
 # CueKit 项目进度记录
 
-> 最后更新：2027-01-02（北京时间）· Cloudflare Pages 生产环境已部署 100 个组件（提交 `19365e9`）。
-> 本地组件记录 · 2027-01-02（北京时间）新增 24 项，Registry 与 AI 索引各 124 项，待发布。
+> 最后更新：2027-01-02（北京时间）· Cloudflare Pages 生产环境已部署 124 个组件（提交 `4083b71`）。
+> 本地待发布改动 · 2027-01-02（北京时间）完成 Design System v2.0 全站收束（`20px / 12px` 圆角封顶、静态 Token 门禁与双极端视口实测）。
 
 ## 总体进度仪表盘
 
@@ -19,6 +19,13 @@
 ---
 
 ## 详细迭代日志
+
+### 2027-01-02 · Design System v2.0 定稿、全站 `20px / 12px` 收束与防漂移门禁
+
+- 重写 [DESIGN.md](../DESIGN.md)（v2.0，含机器可读 YAML Frontmatter 与 `.impeccable/design.json` sidecar），完整确立 95/5 OKLCH 色板、五阶光学展陈材质、三字体与 9 阶字阶、`4–20px` 圆角硬封顶与两层同心规则，以及反中文半栏折行死白铁律。
+- 统一 [src/index.css](../src/index.css) 精确圆角令牌（`4/6/8/10/12/16/20px`）与浏览器选区/光标定制；全面清除 `src/` 中全部 17 种任意像素圆角（组件库外框 `39px / 30px` → `20px / 12px`，首页精选卡与工作流框 `37px / 28px` → `20px`，详情/展台流 `27px` → `20px / 12px`，取景器 `26/18/14px` → `20/16/12px`）及页头中文副标题 `max-w-lg` / `max-w-xl` 半栏截断。
+- 新增零依赖构建门禁 [scripts/check-design-tokens.mjs](../scripts/check-design-tokens.mjs) 并挂入 `npm run build`，自动校验 `DESIGN.md ↔ src/index.css` 一致性并拦截野圆角与中文 `<p>` 半栏限宽。
+- 通过 `npm run build`、`npm run test:ai`（3/3）及 Chrome 1440px 宽屏 + 320px 极窄屏亮/暗双极端实测（7 组路由 0 报错、0 溢出，实测圆角全部精确对齐 `20px / 16px / 12px`）。
 
 ### 2027-01-02 · 组件扩充（100 → 124 · 双 Antigravity 协同交付）
 

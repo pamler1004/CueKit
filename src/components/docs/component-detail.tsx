@@ -179,7 +179,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
           <div
             data-stage-light={stageInverted && theme === "dark" ? "" : undefined}
             className={cn(
-              "cuekit-exhibit-frame relative flex flex-col gap-1 rounded-[27px] p-2 text-foreground",
+              "cuekit-exhibit-frame relative flex flex-col gap-1 rounded-frame p-2 text-foreground",
               stageInverted && theme === "light" && "dark",
             )}
           >
@@ -193,7 +193,7 @@ export function ComponentDetail({ slug }: { slug: string }) {
             </header>
             <div
               style={{ minHeight: meta.stageHeight ?? 340 }}
-              className="cuekit-exhibit-stage cuekit-stage-grid flex w-full flex-1 items-center justify-center overflow-x-clip rounded-2xl p-2.5 sm:p-8"
+              className="cuekit-exhibit-stage cuekit-stage-grid flex w-full flex-1 items-center justify-center overflow-x-clip rounded-xl p-2.5 sm:p-8"
             >
               <React.Fragment key={demoSeed}>
                 <LazyDemoStage entry={entry} locale={locale} eager />

@@ -133,10 +133,10 @@ export default function WorkflowPage() {
             <ArrowLeft aria-hidden="true" className="size-3.5" />
             <span className="cuekit-optical-label">{t("组件库", "Components")}</span>
           </SiteLink>
-          <h1 className="mt-2 text-balance text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">
+          <h1 className="mt-2 text-balance text-3xl font-semibold tracking-[-0.035em] sm:text-5xl">
             {t("从待处理到交付", "From attention to delivery")}
           </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
             {t("用示例资料完成一份建筑摄影展简报。选择受众、校对引用，再下载你采用的版本。", "Prepare an architectural photography brief using sample material. Choose an audience, verify the citations, and download the version you adopt.")}
           </p>
           {isSampleEntry && (
@@ -155,7 +155,7 @@ export default function WorkflowPage() {
 
       <div className="mt-6 grid min-w-0 items-start gap-4 lg:mt-8 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-5">
         <div className="min-w-0">
-          <ol aria-label={t("任务步骤", "Workflow steps")} className="cuekit-exhibit-frame grid grid-cols-4 gap-1 rounded-[19px] p-1 lg:grid-cols-1 lg:gap-1.5 lg:rounded-[23px] lg:p-2">
+          <ol aria-label={t("任务步骤", "Workflow steps")} className="cuekit-exhibit-frame grid grid-cols-4 gap-1 rounded-frame p-1.5 lg:grid-cols-1 lg:gap-1.5 lg:p-2">
             {EXHIBITION_STEPS.map(({ id, label, icon: Icon }, index) => {
               const completed = index < position;
               const current = position === index;
@@ -196,7 +196,7 @@ export default function WorkflowPage() {
             })}
           </ol>
 
-          <figure className="cuekit-exhibit-frame mt-4 hidden rounded-[23px] p-2 lg:block">
+          <figure className="cuekit-exhibit-frame mt-4 hidden rounded-frame p-2 lg:block">
             <div className="cuekit-exhibit-stage aspect-[5/4] overflow-hidden rounded-xl">
               <img key={step.image} src={step.image} alt="" className="cuekit-hero-photo size-full object-cover" />
             </div>
@@ -206,13 +206,13 @@ export default function WorkflowPage() {
           </figure>
         </div>
 
-        <section aria-labelledby="active-workflow-step" className="cuekit-exhibit-frame min-w-0 rounded-[25px] p-2.5 sm:rounded-[27px] sm:p-3">
+        <section aria-labelledby="active-workflow-step" className="cuekit-exhibit-frame min-w-0 rounded-frame p-2 sm:p-2.5">
           <div className="flex items-start justify-between gap-3 px-2 pb-3 pt-1 sm:px-3 sm:pb-4">
             <div>
               <h2 id="active-workflow-step" ref={heading} tabIndex={-1} className="scroll-mt-20 text-xl font-semibold tracking-tight focus:outline-none">
                 {step.label[locale]}
               </h2>
-              <p className="mt-1 max-w-lg text-xs leading-relaxed text-muted-foreground">{step.summary[locale]}</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{step.summary[locale]}</p>
             </div>
             <span aria-hidden="true" className="cuekit-exhibit-slot shrink-0 rounded-lg px-2 py-1 cuekit-telemetry text-[11px] text-muted-foreground">
               {String(position + 1).padStart(2, "0")} / {String(EXHIBITION_STEPS.length).padStart(2, "0")}

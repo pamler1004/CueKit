@@ -122,7 +122,7 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
         data-component-demo-panel
         data-stage-light={tab === "preview" && stageInverted && theme === "dark" ? "" : undefined}
         className={cn(
-          "cuekit-exhibit-frame relative flex flex-col gap-1 rounded-[27px] p-2 text-foreground",
+          "cuekit-exhibit-frame relative flex flex-col gap-1 rounded-frame p-2 text-foreground",
           tab === "preview" && stageInverted && theme === "light" && "dark",
         )}
       >
@@ -224,7 +224,7 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
         {tab === "preview" ? (
           <div
             style={{ minHeight: Math.max(320, meta.stageHeight ?? 340) }}
-            className="cuekit-exhibit-stage cuekit-stage-grid flex w-full items-center justify-center overflow-x-clip rounded-2xl p-2.5 sm:p-8"
+            className="cuekit-exhibit-stage cuekit-stage-grid flex w-full items-center justify-center overflow-x-clip rounded-xl p-2.5 sm:p-8"
           >
             <React.Fragment key={seed}>
               <LazyDemoStage entry={entry} locale={locale} eager={false} />
@@ -232,7 +232,7 @@ export function FeedStageCard({ entry, href }: FeedStageCardProps) {
           </div>
         ) : (
           <div>
-            <div className="cuekit-exhibit-slot overflow-hidden rounded-2xl">
+            <div className="cuekit-exhibit-slot overflow-hidden rounded-xl">
               <div className="flex items-center justify-between border-b border-border/65 px-3.5 py-2 font-mono text-[11px] text-muted-foreground">
                 <span>{activeFile?.fileName ?? entry.fileNames[0] ?? `${meta.slug}.tsx`}</span>
               </div>

@@ -174,7 +174,7 @@ function Exhibit({
 }) {
   const { t } = useApp();
   return (
-    <article className="flex min-w-0 flex-col rounded-[14px] border border-border/75 bg-card p-3.5 text-card-foreground shadow-[0_12px_26px_-17px_rgb(0_0_0/0.35)] sm:p-4">
+    <article className="flex min-w-0 flex-col rounded-xl border border-border/75 bg-card p-3.5 text-card-foreground shadow-[0_12px_26px_-17px_rgb(0_0_0/0.35)] sm:p-4">
       <div className="mb-3 flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="text-[13.5px] font-semibold tracking-tight">{title}</h3>
@@ -367,7 +367,7 @@ export default function OpticalViewfinderHero() {
       aria-label={t("全宽全景光学取景器互动剧场", "Panoramic optical viewfinder interactive stage")}
       className="mt-8"
     >
-      <div className="cuekit-vf-chassis relative overflow-hidden rounded-[22px] px-3 py-3.5 sm:rounded-[26px] sm:px-5 sm:py-4">
+      <div className="cuekit-vf-chassis relative overflow-hidden rounded-frame px-3 py-3.5 sm:px-5 sm:py-4">
         {/* 4 Machined Corner Screws */}
         <MachinedScrew rotation={16} className="pointer-events-none absolute left-3 top-3 sm:left-3.5 sm:top-3.5" />
         <MachinedScrew rotation={-22} className="pointer-events-none absolute right-3 top-3 sm:right-3.5 sm:top-3.5" />
@@ -402,18 +402,18 @@ export default function OpticalViewfinderHero() {
         <div className="flex items-center gap-1 sm:gap-2">
           <MillimeterRuler side="left" />
 
-          <div className="cuekit-vf-bezel-lip min-w-0 flex-1 rounded-[18px] p-[4px] sm:p-[5px]">
+          <div className="cuekit-vf-bezel-lip min-w-0 flex-1 rounded-2xl p-[4px]">
             <div
               ref={cavityRef}
               className={cn(
-                "relative overflow-hidden rounded-[14px] p-3.5 transition-colors duration-300 motion-reduce:transition-none sm:p-4",
+                "relative overflow-hidden rounded-xl p-3.5 transition-colors duration-300 motion-reduce:transition-none sm:p-4",
                 isDarkroom ? "cuekit-vf-cavity-darkroom" : "cuekit-vf-cavity-daylight",
               )}
             >
               {/* Subtle Optical Hairline Crosshair Registration Frame */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-3 hidden rounded-[12px] border border-foreground/[0.08] lg:block"
+                className="pointer-events-none absolute inset-3 hidden rounded-xl border border-foreground/[0.08] lg:block"
               />
 
               {/* 3 Live Interactive 1:1 Exhibits */}

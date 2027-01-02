@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2027-01-02T06:55:00Z",
+  "title": "Design System: CueKit (v2.0)",
+  "extensions": {
+    "colorMeta": {
+      "alabaster-canvas": {
+        "role": "neutral",
+        "displayName": "Alabaster Canvas",
+        "canonical": "oklch(0.975 0.004 88)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.28 0.003 88)",
+          "oklch(0.42 0.004 88)",
+          "oklch(0.56 0.004 88)",
+          "oklch(0.72 0.004 88)",
+          "oklch(0.892 0.005 88)",
+          "oklch(0.954 0.004 88)",
+          "oklch(0.996 0.002 88)"
+        ]
+      },
+      "obsidian-canvas": {
+        "role": "neutral",
+        "displayName": "Obsidian Darkroom",
+        "canonical": "oklch(0.135 0 0)",
+        "tonalRamp": [
+          "oklch(0.10 0 0)",
+          "oklch(0.135 0 0)",
+          "oklch(0.175 0 0)",
+          "oklch(0.215 0 0)",
+          "oklch(0.32 0 0)",
+          "oklch(0.52 0 0)",
+          "oklch(0.72 0 0)",
+          "oklch(0.975 0 0)"
+        ]
+      },
+      "signal-success": {
+        "role": "semantic",
+        "displayName": "Emerald Signal",
+        "canonical": "oklch(0.62 0.17 152)",
+        "tonalRamp": [
+          "oklch(0.25 0.06 152)",
+          "oklch(0.42 0.12 152)",
+          "oklch(0.55 0.16 152)",
+          "oklch(0.62 0.17 152)",
+          "oklch(0.72 0.15 152)",
+          "oklch(0.84 0.09 152)",
+          "oklch(0.92 0.04 152)",
+          "oklch(0.97 0.02 152)"
+        ]
+      },
+      "signal-info": {
+        "role": "semantic",
+        "displayName": "Optical Sky",
+        "canonical": "oklch(0.62 0.15 245)",
+        "tonalRamp": [
+          "oklch(0.25 0.06 245)",
+          "oklch(0.42 0.11 245)",
+          "oklch(0.53 0.16 245)",
+          "oklch(0.62 0.15 245)",
+          "oklch(0.73 0.13 245)",
+          "oklch(0.85 0.08 245)",
+          "oklch(0.93 0.03 245)",
+          "oklch(0.97 0.015 245)"
+        ]
+      },
+      "signal-warning": {
+        "role": "semantic",
+        "displayName": "Calibration Amber",
+        "canonical": "oklch(0.72 0.16 75)",
+        "tonalRamp": [
+          "oklch(0.28 0.06 75)",
+          "oklch(0.45 0.11 75)",
+          "oklch(0.60 0.15 75)",
+          "oklch(0.72 0.16 75)",
+          "oklch(0.80 0.14 75)",
+          "oklch(0.88 0.09 75)",
+          "oklch(0.94 0.04 75)",
+          "oklch(0.98 0.015 75)"
+        ]
+      },
+      "signal-danger": {
+        "role": "semantic",
+        "displayName": "Shutter Rose",
+        "canonical": "oklch(0.60 0.21 20)",
+        "tonalRamp": [
+          "oklch(0.25 0.08 20)",
+          "oklch(0.42 0.15 20)",
+          "oklch(0.53 0.19 20)",
+          "oklch(0.60 0.21 20)",
+          "oklch(0.70 0.17 20)",
+          "oklch(0.83 0.10 20)",
+          "oklch(0.92 0.04 20)",
+          "oklch(0.97 0.015 20)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display Hero", "purpose": "Homepage primary statement only." },
+      "h1": { "displayName": "Page Title", "purpose": "Top heading of catalog, detail, workflow, and docs pages." },
+      "h2": { "displayName": "Section Title", "purpose": "Primary sections on landing and documentation." },
+      "h3": { "displayName": "Card Title", "purpose": "Gallery tiles, exhibit headers, and panels." },
+      "body": { "displayName": "Body Copy", "purpose": "Documentation paragraphs and explanations (65-75ch)." },
+      "control": { "displayName": "Control Label", "purpose": "Buttons, tabs, nav links, and segmented switches." },
+      "caption": { "displayName": "Card Caption", "purpose": "Component descriptions and helper prose." },
+      "micro": { "displayName": "Micro Meta", "purpose": "Counts, table headers, badges, footer links." },
+      "telemetry": { "displayName": "Optical Telemetry", "purpose": "Frame indices, ruler scales, latency and token readouts." },
+      "code": { "displayName": "Code & CLI", "purpose": "Shiki code blocks, inline props, and install commands." }
+    },
+    "shadows": [
+      {
+        "name": "exhibit-recessed",
+        "value": "inset 0 1px 5px oklch(0.18 0 0 / 5.5%), inset 0 -1px oklch(1 0 0 / 90%), inset 0 0 0 1px oklch(0.22 0 0 / 8.5%)",
+        "purpose": "Recessed exhibit stage and input slots."
+      },
+      {
+        "name": "exhibit-frame",
+        "value": "inset 0 1px oklch(1 0 0 / 90%), 0 1px 2px oklch(0.18 0 0 / 7%), 0 10px 22px -16px oklch(0.18 0 0 / 7%)",
+        "purpose": "Outer gallery frame cards (20px max radius)."
+      },
+      {
+        "name": "exhibit-control",
+        "value": "inset 0 1px oklch(1 0 0 / 90%), inset 0 0 0 1px oklch(0.22 0 0 / 8.5%), 0 1px 2px oklch(0.18 0 0 / 7%)",
+        "purpose": "Tactile raised controls and active segmented tabs."
+      },
+      {
+        "name": "floating-popover",
+        "value": "0 12px 32px -10px rgb(0 0 0 / 0.14), 0 0 0 1px oklch(0.22 0 0 / 9%)",
+        "purpose": "Dropdowns, Copy-for-AI menus, and tooltips."
+      },
+      {
+        "name": "modal-dialog",
+        "value": "0 24px 64px -20px rgb(0 0 0 / 0.22), 0 0 0 1px oklch(0.22 0 0 / 10%)",
+        "purpose": "Command palette (⌘K) and blocking dialogs."
+      }
+    ],
+    "motion": [
+      { "name": "press-tactile", "value": "120ms cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Immediate button press compression (scale 0.96-0.97)." },
+      { "name": "ease-enter", "value": "220ms cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Popovers, tooltips, and state reveal." },
+      { "name": "ease-exit", "value": "140ms cubic-bezier(0.4, 0, 1, 1)", "purpose": "Crisp dismissal, 30-40% faster than enter." },
+      { "name": "spring-snappy", "value": "spring(stiffness: 460, damping: 34, mass: 0.85)", "purpose": "Shared tabs, slider detents, mechanical toggles." },
+      { "name": "spring-gentle", "value": "spring(stiffness: 360, damping: 30)", "purpose": "Card settles and smooth container reveals." },
+      { "name": "cue-prism-iris", "value": "900ms cubic-bezier(0.28, 0.02, 0.36, 1)", "purpose": "WebGL2 feathered radial daylight/darkroom transition." }
+    ],
+    "breakpoints": [
+      { "name": "min-mobile", "value": "320px" },
+      { "name": "filter-row", "value": "380px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary CTA Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast monochrome pill CTA for hero and primary workflow entry.",
+      "html": "<button class=\"ds-btn-primary\">浏览 124 个组件 <svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 24px;border-radius:9999px;border:none;background:oklch(0.145 0 0);color:oklch(0.996 0.002 88);font-size:13px;font-weight:500;cursor:pointer;transition:transform 130ms cubic-bezier(0.22,1,0.36,1),opacity 160ms}.ds-btn-primary:hover{opacity:0.9}.ds-btn-primary:active{transform:scale(0.97)}.ds-btn-primary:focus-visible{outline:2px solid oklch(0.68 0 0);outline-offset:2px}"
+    },
+    {
+      "name": "Tactile Control Pill",
+      "kind": "button",
+      "refersTo": "button-control",
+      "description": "Raised neutral studio control for secondary actions and active view tabs.",
+      "html": "<button class=\"ds-btn-control\">查看组件</button>",
+      "css": ".ds-btn-control{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:9999px;border:none;background:linear-gradient(oklch(0.998 0.001 88),oklch(0.988 0.002 88));color:oklch(0.145 0 0);font-size:13px;font-weight:500;cursor:pointer;box-shadow:inset 0 1px oklch(1 0 0 / 90%),inset 0 0 0 1px oklch(0.22 0 0 / 8.5%),0 1px 2px oklch(0.18 0 0 / 7%);transition:transform 120ms,background 160ms}.ds-btn-control:active{transform:scale(0.96)}.ds-btn-control:focus-visible{outline:2px solid oklch(0.68 0 0);outline-offset:2px}"
+    },
+    {
+      "name": "Recessed Search Slot",
+      "kind": "input",
+      "refersTo": "input-slot",
+      "description": "Inset full-pill filter input with subtle optical depth.",
+      "html": "<input class=\"ds-input-slot\" placeholder=\"按名称或用途筛选\" />",
+      "css": ".ds-input-slot{height:36px;width:240px;padding:0 14px;border-radius:9999px;border:none;background:oklch(0.956 0.003 88);color:oklch(0.145 0 0);font-size:13px;box-shadow:inset 0 1px 3px oklch(0.18 0 0 / 5.5%),inset 0 0 0 1px oklch(0.22 0 0 / 8.5%),0 1px oklch(1 0 0 / 90%)}.ds-input-slot:focus-visible{outline:2px solid oklch(0.68 0 0);outline-offset:2px}"
+    },
+    {
+      "name": "Gallery Exhibit Frame (20px / 12px)",
+      "kind": "card",
+      "refersTo": "exhibit-frame",
+      "description": "Capped 20px outer frame with 8px padding and concentric 12px recessed stage.",
+      "html": "<div class=\"ds-exhibit-frame\"><div class=\"ds-exhibit-stage\">1:1 Live Component</div><div class=\"ds-exhibit-meta\"><strong>智能体表情头像</strong><span>极简光学机械眼，支持五态与视线跟随。</span></div></div>",
+      "css": ".ds-exhibit-frame{width:300px;padding:8px;border-radius:20px;border:1px solid oklch(0.22 0 0 / 8.5%);background:oklch(0.988 0.002 88);box-shadow:inset 0 1px oklch(1 0 0 / 90%),0 1px 2px oklch(0.18 0 0 / 7%)}.ds-exhibit-stage{height:140px;border-radius:12px;display:grid;place-items:center;font-size:12px;color:oklch(0.5 0.004 88);background:radial-gradient(ellipse at 50% 44%,oklch(0.976 0.002 88),oklch(0.948 0.003 88));box-shadow:inset 0 1px 5px oklch(0.18 0 0 / 5.5%),inset 0 0 0 1px oklch(0.22 0 0 / 8.5%)}.ds-exhibit-meta{padding:10px 8px 6px;display:flex;flex-direction:column;gap:4px}.ds-exhibit-meta strong{font-size:15px;font-weight:600;color:oklch(0.145 0 0)}.ds-exhibit-meta span{font-size:13px;color:oklch(0.5 0.004 88)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Precision Optical Instrument × Naoshima White-Wall Gallery",
+    "overview": "CueKit combines the quiet spatial restraint of a Naoshima white-wall gallery with the crisp mechanical tactility of Leica and Braun optical instruments. Surfaces step through five subtle neutral levels while semantic color stays within 5% of the viewport.",
+    "keyCharacteristics": [
+      "95% OKLCH neutral gallery palette with 5% semantic status signals",
+      "Five-level optical exhibit surface system replacing heavy card borders",
+      "Strict 20px outer frame cap with two-layer concentric radii (12px stage + 8px padding = 20px)",
+      "Self-hosted Geist + Barlow telemetry + IBM Plex Mono typography triad",
+      "Crisp fast-damping tactile motion with zero font-scaling distortion"
+    ],
+    "rules": [
+      { "name": "The 95/5 Neutral Rule", "body": "Keep at least 95% of any screen in neutral OKLCH grays; use emerald, sky, amber, and rose strictly for semantic state.", "section": "colors" },
+      { "name": "The Calm Selection Rule", "body": "List, sidebar, and command selections use soft neutral tinting rather than glaring white bars in dark mode.", "section": "colors" },
+      { "name": "The -0.04em Tracking Floor", "body": "Display tracking never tightens past -0.04em to preserve optical legibility.", "section": "typography" },
+      { "name": "The 20px Outer Cap Rule", "body": "No rectangular container exceeds 20px radius; never hardcode arbitrary pixel radii in page TSX.", "section": "shapes" },
+      { "name": "The Two-Layer Concentric Rule", "body": "Apply R_outer = R_inner + padding only to directly nested frame+stage shells; never accumulate inner component radii outward.", "section": "shapes" }
+    ],
+    "dos": [
+      "Use semantic radius tokens capped at 20px for outer gallery frames and 12px for recessed stages.",
+      "Keep 95% of the surface neutral and reserve color for explicit semantic state.",
+      "Apply Barlow with tabular-nums to all telemetry counters, frame indices, and timings.",
+      "Verify 320px to 1440px across light/dark and zh/en with zero overflow or clipping."
+    ],
+    "donts": [
+      "Never hardcode arbitrary pixel radii like rounded-[39px] or stack three concentric layers.",
+      "Never scatter half-pixel font sizes outside the 9-step scale.",
+      "Never use glaring solid white highlight rows in dark-mode lists or menus.",
+      "Never copy viewfinder screws or aluminum bezels onto ordinary gallery cards."
+    ]
+  }
+}
